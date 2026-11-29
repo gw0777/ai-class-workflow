@@ -62,9 +62,18 @@ special-pe-practicum/
 ├── manual/
 │   ├── practicum-manual.md                # 현장 교육실습 5영역 매뉴얼
 │   └── practicum-journal-4mode.md         # 네 칸 실습 일지 (야생 학습 4모드, ⑤ 성찰일지 확장)
-└── n8n/
-    └── ape-practicum-diagnosis.workflow.json  # n8n 워크플로 정의 (import 가능)
+├── n8n/
+│   └── ape-practicum-diagnosis.workflow.json  # n8n 워크플로 정의 (import 가능)
+└── code-mode-lab/                         # Claude Code「Code Mode」켜고·끄고 비교 실습 (따라하기)
+    ├── README.md                          # 영상↔공식 문서 대조, 실험 설계, macOS 따라하기 9단계
+    ├── lab.py                             # 점검·설정 추가·실험 폴더·채점·세션 집계·보고서
+    └── tests/test_lab.py
 ```
+
+## 부록 — Code Mode 비교 실습 ([`code-mode-lab/`](code-mode-lab/README.md))
+같은 연습용 진단 기록 40건을 Code Mode **켜고 한 번, 끄고 한 번** 똑같이 판정시켜 정확도·도구 호출·토큰·시간을 비교합니다.
+판정 정답은 위 n8n `Competency Engine`(65/40 컷오프·결손 5종·장애유형 5종)을 그대로 옮긴 엔진이며,
+`lab.py check`가 워크플로 JSON과 규칙이 같은지 매번 대조합니다.
 
 > ⚠️ 본 산출물은 실습 지도·자기개발 참고용이며 공식 평가를 대체하지 않습니다.
 > 준비도 가중치·컷오프(65/40)는 연구 기반 제안값이며, Data Table 누적 기록으로 현장 보정이 가능합니다.
