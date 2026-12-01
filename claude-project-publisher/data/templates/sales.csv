@@ -1,0 +1,2 @@
+sale_id,sale_date,channel,edition_id,quantity,gross_krw,fee_krw,net_krw,is_refund,source
+S2027001,2027-02-01,자사몰,W2027001-EPUB-1,1,15000,561,14439,false,웹훅

@@ -1,0 +1,30 @@
+name: CI (claude-project-publisher)
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["claude-project-publisher/**", ".github/workflows/claude-project-publisher.yml"]
+  pull_request:
+    paths: ["claude-project-publisher/**", ".github/workflows/claude-project-publisher.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: claude-project-publisher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install pytest ruff
+      - name: Lint and format
+        run: |
+          ruff check tools tests
+          ruff format --check tools tests
+      - name: Pack check (schema, templates, terms, bundle sync)
+        run: python tools/pack.py check
+      - name: Unit tests
+        run: python -m pytest -q tests

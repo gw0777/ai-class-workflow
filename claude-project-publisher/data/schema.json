@@ -1,0 +1,135 @@
+{
+  "version": "0.1.0",
+  "as_of": "2026-12-01",
+  "description": "전자데이터 기반 출판사 데이터 스키마. 모든 표는 work_id → edition_id(ISBN 단위) → unit_id(장·절) ID 체계로 연결된다.",
+  "tables": {
+    "works": {
+      "description": "저작(내용 단위). 형태(EPUB/PDF/POD)와 무관한 '책 한 권의 내용'.",
+      "columns": [
+        {"name": "work_id", "type": "string", "required": true, "pattern": "^W\\d{7}$", "description": "W+연도4자리+일련번호3자리 (예: W2027001)"},
+        {"name": "title", "type": "string", "required": true, "description": "서명"},
+        {"name": "subtitle", "type": "string", "required": false, "description": "부제"},
+        {"name": "series", "type": "string", "required": false, "description": "총서명"},
+        {"name": "authors", "type": "string", "required": true, "description": "저자, 여러 명은 ; 로 구분"},
+        {"name": "subject_area", "type": "enum", "required": true, "enum": ["특수체육", "체육교육", "스포츠교육", "기타"], "description": "주제 영역"},
+        {"name": "disability_tags", "type": "tags", "required": false, "enum": ["자폐성장애", "지적장애", "지체장애", "시각장애", "청각장애", "공통"], "description": "다루는 장애유형, ; 로 구분"},
+        {"name": "audience", "type": "string", "required": false, "description": "대상 독자, ; 로 구분 (예: 예비교사;현직교사)"},
+        {"name": "source_asset", "type": "string", "required": false, "description": "원천 자료 경로 또는 설명"},
+        {"name": "rights_status", "type": "enum", "required": true, "enum": ["본인저작", "확인필요", "허락완료", "일부제외"], "description": "저작권 처리 상태"},
+        {"name": "status", "type": "enum", "required": true, "enum": ["기획", "원고", "편집", "출간", "개정중", "절판"], "description": "진행 상태"},
+        {"name": "created_date", "type": "date", "required": true, "description": "기획 등록일 (YYYY-MM-DD)"}
+      ]
+    },
+    "editions": {
+      "description": "판·형태 단위. ISBN이 붙는 단위다. 같은 저작이라도 EPUB·PDF·POD는 각각 별도 행.",
+      "columns": [
+        {"name": "edition_id", "type": "string", "required": true, "pattern": "^W\\d{7}-(EPUB|PDF|POD|PRINT|AUDIO)-\\d+$", "description": "{work_id}-{format}-{edition_no} (예: W2027001-EPUB-1)"},
+        {"name": "work_id", "type": "string", "required": true, "ref": "works.work_id", "description": "저작 ID"},
+        {"name": "format", "type": "enum", "required": true, "enum": ["EPUB", "PDF", "POD", "PRINT", "AUDIO"], "description": "형태"},
+        {"name": "edition_no", "type": "int", "required": true, "min": 1, "description": "판 번호 (내용이 바뀐 개정판이면 +1)"},
+        {"name": "isbn13", "type": "isbn13", "required": false, "description": "ISBN-13 (발급 전에는 비움)"},
+        {"name": "pub_date", "type": "date", "required": false, "description": "발행일 (납본 기한 계산 기준)"},
+        {"name": "list_price_krw", "type": "int", "required": false, "min": 0, "description": "정가(원)"},
+        {"name": "page_count", "type": "int", "required": false, "min": 1, "description": "쪽수"},
+        {"name": "status", "type": "enum", "required": true, "enum": ["준비", "ISBN신청", "ISBN발급", "발행", "판매중", "판매중지"], "description": "진행 상태"}
+      ]
+    },
+    "isbn_requests": {
+      "description": "ISBN 신청·발급 이력.",
+      "columns": [
+        {"name": "request_id", "type": "string", "required": true, "pattern": "^R\\d{7}$", "description": "R+연도4자리+일련번호3자리"},
+        {"name": "edition_id", "type": "string", "required": true, "ref": "editions.edition_id", "description": "대상 판·형태"},
+        {"name": "requested_date", "type": "date", "required": false, "description": "신청일"},
+        {"name": "issued_date", "type": "date", "required": false, "description": "발급일"},
+        {"name": "isbn13", "type": "isbn13", "required": false, "description": "발급된 ISBN-13"},
+        {"name": "status", "type": "enum", "required": true, "enum": ["예정", "신청", "발급", "반려", "취소"], "description": "상태"},
+        {"name": "note", "type": "string", "required": false, "description": "메모"}
+      ]
+    },
+    "deposits": {
+      "description": "납본 관리. 기한은 발행일부터 30일.",
+      "columns": [
+        {"name": "deposit_id", "type": "string", "required": true, "pattern": "^D\\d{7}$", "description": "D+연도4자리+일련번호3자리"},
+        {"name": "edition_id", "type": "string", "required": true, "ref": "editions.edition_id", "description": "대상 판·형태"},
+        {"name": "isbn13", "type": "isbn13", "required": false, "description": "ISBN-13"},
+        {"name": "pub_date", "type": "date", "required": true, "description": "발행일"},
+        {"name": "due_date", "type": "date", "required": true, "description": "납본 기한 = 발행일 + 30일 (도구가 자동 검증)"},
+        {"name": "submitted_date", "type": "date", "required": false, "description": "실제 납본일"},
+        {"name": "copies", "type": "int", "required": false, "min": 1, "description": "납본 부수 (민간 발행 인쇄자료 2부)"},
+        {"name": "method", "type": "enum", "required": true, "enum": ["온라인", "우편", "방문"], "description": "납본 방법"},
+        {"name": "status", "type": "enum", "required": true, "enum": ["대기", "제출", "완료", "지연"], "description": "상태"}
+      ]
+    },
+    "channel_listings": {
+      "description": "유통 채널 등록. 도서정가제 할인 한도를 함께 기록한다.",
+      "columns": [
+        {"name": "listing_id", "type": "string", "required": true, "pattern": "^L\\d{7}$", "description": "L+연도4자리+일련번호3자리"},
+        {"name": "edition_id", "type": "string", "required": true, "ref": "editions.edition_id", "description": "대상 판·형태"},
+        {"name": "channel", "type": "enum", "required": true, "enum": ["교보문고", "교보POD", "예스24", "알라딘", "리디", "스마트스토어", "자사몰", "기타"], "description": "채널"},
+        {"name": "channel_product_id", "type": "string", "required": false, "description": "채널 상품번호"},
+        {"name": "listed_date", "type": "date", "required": false, "description": "등록일"},
+        {"name": "sale_price_krw", "type": "int", "required": false, "min": 0, "description": "판매가(원)"},
+        {"name": "direct_discount_rate", "type": "number", "required": false, "min": 0, "max": 1, "description": "직접 할인율 (0.10 = 10%, 한도 10%)"},
+        {"name": "indirect_benefit_rate", "type": "number", "required": false, "min": 0, "max": 1, "description": "적립·쿠폰 등 간접 혜택율 (직접+간접 한도 15%)"},
+        {"name": "status", "type": "enum", "required": true, "enum": ["신청", "심사중", "판매중", "중지"], "description": "상태"}
+      ]
+    },
+    "sales": {
+      "description": "판매·정산. 채널 정산 파일, 결제 웹훅, 수기 입력을 같은 형식으로 정규화한다.",
+      "columns": [
+        {"name": "sale_id", "type": "string", "required": true, "pattern": "^S\\d{7}$", "description": "S+연도4자리+일련번호3자리"},
+        {"name": "sale_date", "type": "date", "required": true, "description": "판매일"},
+        {"name": "channel", "type": "enum", "required": true, "enum": ["교보문고", "교보POD", "예스24", "알라딘", "리디", "스마트스토어", "자사몰", "기타"], "description": "채널"},
+        {"name": "edition_id", "type": "string", "required": true, "ref": "editions.edition_id", "description": "판매된 판·형태"},
+        {"name": "quantity", "type": "int", "required": true, "description": "수량 (환불은 음수)"},
+        {"name": "gross_krw", "type": "int", "required": true, "description": "총매출(원)"},
+        {"name": "fee_krw", "type": "int", "required": true, "description": "수수료(원, 부가세 포함)"},
+        {"name": "net_krw", "type": "int", "required": true, "description": "순매출 = gross - fee (도구가 자동 검증)"},
+        {"name": "is_refund", "type": "bool", "required": true, "description": "환불 여부 (true/false)"},
+        {"name": "source", "type": "enum", "required": true, "enum": ["정산파일", "웹훅", "수기"], "description": "데이터 출처"}
+      ]
+    },
+    "content_units": {
+      "description": "원고의 장·절 단위. 검색·분석·AI 활용(RAG)의 최소 단위.",
+      "columns": [
+        {"name": "unit_id", "type": "string", "required": true, "pattern": "^W\\d{7}-c\\d{2}-s\\d{2}$", "description": "{work_id}-c{장 2자리}-s{절 2자리}"},
+        {"name": "work_id", "type": "string", "required": true, "ref": "works.work_id", "description": "저작 ID"},
+        {"name": "chapter_no", "type": "int", "required": true, "min": 0, "description": "장 번호"},
+        {"name": "section_no", "type": "int", "required": true, "min": 0, "description": "절 번호"},
+        {"name": "heading", "type": "string", "required": true, "description": "제목"},
+        {"name": "learning_objective", "type": "string", "required": false, "description": "학습 목표"},
+        {"name": "disability_tags", "type": "tags", "required": false, "enum": ["자폐성장애", "지적장애", "지체장애", "시각장애", "청각장애", "공통"], "description": "관련 장애유형"},
+        {"name": "keywords", "type": "string", "required": false, "description": "키워드, ; 로 구분"},
+        {"name": "text_path", "type": "string", "required": false, "description": "원고 파일 경로"},
+        {"name": "word_count", "type": "int", "required": false, "min": 0, "description": "단어 수"}
+      ]
+    },
+    "outcomes": {
+      "description": "결과 데이터(교육 성과·진단 결과). 가명 ID만 사용한다.",
+      "columns": [
+        {"name": "record_id", "type": "string", "required": true, "pattern": "^O\\d{7}$", "description": "O+연도4자리+일련번호3자리"},
+        {"name": "work_id", "type": "string", "required": false, "ref": "works.work_id", "description": "관련 교재(있으면)"},
+        {"name": "cohort_id", "type": "string", "required": false, "description": "집단·기수 (예: C2027-1)"},
+        {"name": "pseudonym_id", "type": "string", "required": true, "pattern": "^P-[A-Za-z0-9]{4,}$", "description": "가명 ID (실명·학번 금지)"},
+        {"name": "target_disability_type", "type": "enum", "required": false, "enum": ["자폐성장애", "지적장애", "지체장애", "시각장애", "청각장애", "해당없음"], "description": "지도 대상 장애유형"},
+        {"name": "measure", "type": "string", "required": true, "description": "측정 항목 (예: readiness_score)"},
+        {"name": "value", "type": "number", "required": true, "description": "값"},
+        {"name": "unit", "type": "string", "required": false, "description": "단위"},
+        {"name": "collected_date", "type": "date", "required": true, "description": "수집일"},
+        {"name": "consent_scope", "type": "enum", "required": true, "enum": ["내부분석", "연구", "공개데이터셋"], "description": "동의 범위 (이 범위를 넘는 활용 금지)"},
+        {"name": "source", "type": "enum", "required": true, "enum": ["n8n역량진단", "설문", "수기"], "description": "데이터 출처"}
+      ]
+    },
+    "usage_events": {
+      "description": "자사몰 뷰어 이용 로그. 장·절 단위 이탈·완독 분석용.",
+      "columns": [
+        {"name": "event_id", "type": "string", "required": true, "pattern": "^U\\d{7,}$", "description": "U+일련번호"},
+        {"name": "event_ts", "type": "datetime", "required": true, "description": "발생 시각 (ISO 8601, 예: 2027-02-01T10:00:00+09:00)"},
+        {"name": "reader_pseudonym", "type": "string", "required": true, "pattern": "^P-[A-Za-z0-9]{4,}$", "description": "독자 가명 ID"},
+        {"name": "edition_id", "type": "string", "required": true, "ref": "editions.edition_id", "description": "판·형태"},
+        {"name": "unit_id", "type": "string", "required": false, "ref": "content_units.unit_id", "description": "장·절"},
+        {"name": "event_type", "type": "enum", "required": true, "enum": ["open", "read_section", "complete_section", "highlight", "quiz_submit"], "description": "이벤트 종류"}
+      ]
+    }
+  }
+}
