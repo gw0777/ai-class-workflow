@@ -33,6 +33,8 @@
 | `data/templates/*.csv` | 표별 템플릿과 예시 행 (`(예시)`·`EX` 행은 실제 기록 전에 삭제) |
 | `tools/pack.py` | 검증과 번들 생성 도구 (표준 라이브러리만 사용) |
 | `dist/PUBLISHER_CONTEXT_BUNDLE.md` | 자동 생성 통합본 (직접 수정 금지) |
+| `study/STUDY_GUIDE_v1.0.md` | 학습 노트 마크다운 (버전별 정리, 퀴즈, 체크리스트 포함) |
+| `study/publisher-study-guide.html` | 같은 내용의 반응형 학습 페이지 (아티팩트 원본) |
 
 ## 꼬리표 규칙
 
