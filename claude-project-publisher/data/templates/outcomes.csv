@@ -1,0 +1,2 @@
+record_id,work_id,cohort_id,pseudonym_id,target_disability_type,measure,value,unit,collected_date,consent_scope,source
+O2027001,W2027001,C2027-1,P-EX0001,자폐성장애,readiness_score,68,점(0-100),2027-03-02,내부분석,n8n역량진단

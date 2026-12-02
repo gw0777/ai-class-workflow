@@ -1,0 +1,337 @@
+<title>출판사 설립 학습노트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday — 학습용 교재
+   IDEA 천 장정 교재: 붉은 표지 띠, 흰 본문 종이, 형광펜 표시, 단원 색인
+   PICTURE 설립 0~7단계 노선도, 정거장을 누르면 그 단계의 할 일이 펼쳐짐
+   COLOUR 종이 흰색, 먹색 잉크, 장정 빨강(지배), 형광 노랑(강조)
+   TYPE Noto Serif KR 900 + IBM Plex Sans KR
+   LAYOUT 노트북: 붉은 띠에 제목·핵심 숫자, 그 아래 노선도 전체 폭 + 상세 패널 / 휴대폰: 세로 노선도 */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#141312);--ink:light-dark(#1b1a19,#efeae4);--muted:light-dark(#5b5650,#a9a29a);--cloth:light-dark(#a3201b,#7a1913);--hi:light-dark(#ffe14d,#e3c018);--rule:light-dark(#e3ded8,#2f2b28);--panel:light-dark(#f7f4f0,#1d1b19);--ok:light-dark(#1d7a3c,#62c584);--bad:light-dark(#b3261e,#ff8579);--warn:light-dark(#8a5a00,#f0b440)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{font-family:"Noto Serif KR",serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:6px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);max-width:64ch;margin-bottom:18px}
+mark{background:var(--hi);color:#1b1a19;padding:0 .15em}
+.hero{background:var(--cloth);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero p{color:#fbe9e7;max-width:56ch}
+.ver{display:inline-block;border:1.5px solid #fff;padding:2px 10px;font-weight:700;font-size:14px;margin-bottom:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fig{background:rgba(255,255,255,.1);border-top:3px solid var(--hi);padding:10px 12px}
+.fig b{display:block;font:900 clamp(24px,3vw,30px)/1.1 "Noto Serif KR",serif;white-space:nowrap}
+.fig span{font-size:13.5px;color:#fbe9e7}
+.toc{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.35)}
+.toc a{color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.route{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;left:6%;right:6%;top:27px;height:6px;background:var(--cloth);border-radius:3px}
+.stop{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 2px 8px;position:relative;width:100%}
+.dot{width:60px;height:60px;border-radius:50%;background:var(--paper);border:6px solid var(--cloth);display:grid;place-items:center;font:900 22px "Noto Serif KR",serif;color:var(--ink)}
+.stop[aria-pressed=true] .dot{background:var(--hi);color:#1b1a19}
+.stop:focus-visible .dot{outline:3px solid var(--ink);outline-offset:3px}
+.stop:hover .nm{text-decoration:underline}
+.nm{font-weight:700;font-size:15px;line-height:1.3}
+.wk{font-size:13px;color:var(--muted);white-space:nowrap}
+.detail{margin-top:14px;background:var(--panel);border:1px solid var(--rule);padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px}
+.detail ul{grid-column:1/-1;margin:8px 0 0;padding-left:20px}
+.detail li{margin-bottom:6px}
+.btn{all:unset;cursor:pointer;border:1.5px solid var(--ink);padding:8px 14px;font-weight:600;font-size:15px;min-height:28px;text-align:center}
+.btn:hover{background:var(--hi);color:#1b1a19;border-color:#1b1a19}
+.btn:focus-visible{outline:3px solid var(--cloth);outline-offset:2px}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:0 6px;margin-left:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.t-ok{color:var(--ok)}.t-case{color:var(--muted)}.t-warn{color:var(--warn)}.t-gen{color:var(--muted)}
+.alt{background:var(--panel)}
+.mf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);border-top:2px solid var(--ink)}
+.mf>div{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}
+.mf .q{color:var(--muted)}
+.mf .q::before{content:"원문 · ";font-weight:700}
+.mf .a::before{content:"실제 · ";font-weight:700;color:var(--cloth)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.lab input{font:600 20px "IBM Plex Sans KR",sans-serif;width:100%;padding:10px 12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);letter-spacing:.04em}
+.cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:12px 0}
+.cell{border:1px solid var(--rule);text-align:center;padding:6px 0;font-variant-numeric:tabular-nums}
+.cell b{display:block;font-size:18px}
+.cell small{display:block;font-size:13px;color:var(--muted)}
+.cell.w3{background:color-mix(in srgb,var(--hi) 35%,transparent)}
+.res{font-size:18px}
+.res strong{font:900 40px "Noto Serif KR",serif;color:var(--cloth);vertical-align:-4px;margin-left:6px}
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin:16px 0}
+.node{flex:1 1 220px;border:2px solid var(--ink);padding:12px 14px;background:var(--paper)}
+.node code{display:block;font-size:14px;color:var(--cloth);font-weight:700;overflow-wrap:anywhere}
+.arrow{align-self:center;font-size:26px;font-weight:900;color:var(--cloth)}
+.tbls{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:8px 24px;margin:0;padding:0;list-style:none}
+.tbls li{border-bottom:1px solid var(--rule);padding:6px 0}
+.tbls b{color:var(--cloth)}
+.quizhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.score{font:900 28px "Noto Serif KR",serif}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.qc{border:1px solid var(--rule);background:var(--paper);padding:14px 16px}
+.qc p{font-weight:700}
+.opts{display:grid;gap:6px}
+.opt{all:unset;cursor:pointer;border:1px solid var(--rule);padding:8px 12px;font-size:15px}
+.opt:hover{border-color:var(--ink)}
+.opt:focus-visible{outline:3px solid var(--cloth)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);font-weight:700}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.why{margin-top:8px;font-size:14.5px;color:var(--muted)}
+.progress{height:10px;background:var(--rule);margin:10px 0 14px}
+.progress i{display:block;height:100%;background:var(--cloth);width:0;transition:width .3s}
+.checks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:3px;accent-color:var(--cloth);flex:none}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0}
+dl div{border-bottom:1px solid var(--rule);padding:9px 0}
+dt{font-weight:700}
+dd{margin:2px 0 0;color:var(--muted);font-size:15px}
+.tl{list-style:none;margin:0;padding:0;border-left:4px solid var(--cloth)}
+.tl li{padding:0 0 18px 20px;position:relative}
+.tl li::before{content:"";position:absolute;left:-12px;top:5px;width:20px;height:20px;border-radius:50%;background:var(--paper);border:4px solid var(--cloth)}
+.tl li.now::before{background:var(--hi)}
+.tl h3 span{color:var(--cloth);margin-right:8px}
+.tl ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.src{font-size:14.5px;padding-left:18px}
+.src a{color:var(--ink)}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
+@media(max-width:860px){.hero .top,.lab,.two{grid-template-columns:minmax(0,1fr)}.qs,.checks,dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:27px;right:auto;top:20px;bottom:20px;width:6px;height:auto}.stop{flex-direction:row;text-align:left;gap:14px;padding:2px 0}.dot{width:54px;height:54px;flex:none}.wk{margin-left:auto}.mf{grid-template-columns:minmax(0,1fr)}.mf .q{border-bottom:0;padding-bottom:2px}.cells{grid-template-columns:repeat(6,minmax(0,1fr))}.detail{grid-template-columns:minmax(0,1fr)}.chain{flex-direction:column}.node{flex:none}.arrow{transform:rotate(90deg);line-height:1}}
+@media(prefers-reduced-motion:reduce){.progress i{transition:none}}
+</style>
+
+<header class="band hero">
+  <div class="wrap top">
+    <div>
+      <span class="ver">v1.0 · 2026-12-01</span>
+      <h1>1인 출판사,<br>ISBN으로 달리기</h1>
+      <p style="margin-top:14px">스레드 사례에서 출발해 <b>전자데이터 기반 출판사</b> 설계까지 정리한 학습 노트다. 핵심은 세 가지다. 출판사 신고 → 발행자번호 → ISBN 순서, 발행 후 30일 납본, 그리고 책·판매·교육 결과를 하나의 ID로 잇는 데이터 구조.</p>
+    </div>
+    <div class="figs" aria-label="꼭 외울 숫자">
+      <div class="fig"><b>30일</b><span>발행일부터 납본 기한</span></div>
+      <div class="fig"><b>10% · 15%</b><span>정가제 직접 · 총 할인 한도</span></div>
+      <div class="fig"><b>5업무일</b><span>발행자번호 처리</span></div>
+      <div class="fig"><b>33만 원</b><span>토스 가입비 22 + 연 11</span></div>
+    </div>
+  </div>
+  <nav class="wrap toc" aria-label="단원">
+    <a href="#roadmap">설립 노선도</a><a href="#fix">바로잡기</a><a href="#isbn">ISBN 실습</a><a href="#data">데이터 구조</a><a href="#quiz">퀴즈</a><a href="#check">체크리스트</a><a href="#terms">용어</a><a href="#versions">버전 기록</a>
+  </nav>
+</header>
+
+<section class="band" id="roadmap">
+  <div class="wrap">
+    <h2>설립 노선도 0~7단계</h2>
+    <p class="lead">정거장을 누르면 그 단계의 할 일이 열린다. 주차는 순조로울 때 기준이다. 꼬리표: <span class="tag t-ok">확인됨</span> 공식 출처 <span class="tag t-case">사례</span> 경험담 <span class="tag t-warn">⚠️ 확인 필요</span></p>
+    <ol class="route" id="route"></ol>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band alt" id="fix">
+  <div class="wrap">
+    <h2>스레드 원문, 이렇게 바로잡는다</h2>
+    <p class="lead">경험담은 출발점일 뿐이다. 기한과 기관명은 공식 출처 기준으로 외운다.</p>
+    <div class="mf" id="mf"></div>
+  </div>
+</section>
+
+<section class="band" id="isbn">
+  <div class="wrap lab">
+    <div>
+      <h2>ISBN 체크디지트 실습</h2>
+      <p class="lead">앞 12자리에 가중치 <mark>1, 3</mark>을 번갈아 곱해 더한다. 체크디지트는 <mark>(10 − 합 % 10) % 10</mark>. 13자리를 넣으면 유효한지 판정한다.</p>
+      <label for="isbnIn" style="font-weight:700;display:block;margin-bottom:6px">ISBN 입력 (하이픈 가능)</label>
+      <input id="isbnIn" inputmode="numeric" autocomplete="off" value="978-0-306-40615">
+      <p style="margin-top:8px;font-size:14.5px;color:var(--muted)">예시 번호는 ISBN 설명에 널리 쓰이는 표본이다. 한국 접두는 978-89, 979-11.</p>
+    </div>
+    <div>
+      <div class="cells" id="cells"></div>
+      <p class="res" id="res"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="data">
+  <div class="wrap">
+    <h2>전자데이터 출판사의 뼈대: ID 세 단계</h2>
+    <p class="lead">모든 데이터는 이 사슬 중 하나에 매달린다. 그래서 판매·이용·교육 결과를 나중에 합쳐 분석할 수 있다. ISBN은 가운데 <b>판·형태</b>에 붙는다.</p>
+    <div class="chain">
+      <div class="node"><h3>저작 works</h3><code>W2027001</code>책 한 권의 내용. 형태와 무관.</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><h3>판·형태 editions</h3><code>W2027001-EPUB-1 + ISBN</code>EPUB·PDF·POD마다 따로. 납본 기한 기준.</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node"><h3>장·절 content_units</h3><code>W2027001-c01-s01</code>검색·분석·AI 활용의 최소 단위.</div>
+    </div>
+    <ul class="tbls" id="tbls"></ul>
+  </div>
+</section>
+
+<section class="band" id="quiz">
+  <div class="wrap">
+    <div class="quizhead">
+      <h2>확인 퀴즈 10문항</h2>
+      <div><span class="score" id="score">0 / 10</span> <button class="btn" id="qreset" type="button">다시 풀기</button></div>
+    </div>
+    <div class="qs" id="qs"></div>
+  </div>
+</section>
+
+<section class="band alt" id="check">
+  <div class="wrap">
+    <h2>이번 주 체크리스트</h2>
+    <p class="lead">0단계(사전 결정)와 Claude 프로젝트 설정. 체크 상태는 이 브라우저에만 저장된다.</p>
+    <div class="progress"><i id="bar"></i></div>
+    <ul class="checks" id="checks"></ul>
+  </div>
+</section>
+
+<section class="band" id="terms">
+  <div class="wrap">
+    <h2>용어 정리</h2>
+    <p class="lead">특수체육 교재 출판에서 자주 만나는 말.</p>
+    <dl id="dl"></dl>
+  </div>
+</section>
+
+<section class="band alt" id="versions">
+  <div class="wrap two">
+    <div>
+      <h2>버전 기록</h2>
+      <p class="lead">같은 날(2026-12-01) 대화 안에서 방향이 다섯 번 정리됐다.</p>
+      <ol class="tl" id="tl"></ol>
+    </div>
+    <div>
+      <h2>아직 결정할 것</h2>
+      <p class="lead">답이 정해지면 Claude 프로젝트의 06 파일을 갱신한다.</p>
+      <ol style="padding-left:20px;margin:0 0 24px">
+        <li><b>소속 대학이 국립인가 사립인가?</b> 국립이면 신고 전에 겸직 허가.</li>
+        <li><b>'결과 자료 데이터'의 범위</b>: 판매·이용 / 실습 역량진단 / 연구 결과.</li>
+        <li><b>레포 PDF·PPTX 자료의 저작권 귀속</b>: 출간 후보 4·5순위 결정.</li>
+        <li>출판사명과 사업장 주소, 첫 출간 형태(전자책만인가 POD도인가).</li>
+      </ol>
+      <h3>주요 출처</h3>
+      <ul class="src">
+        <li><a href="https://www.nl.go.kr/seoji/contents/S30101000000.do">국립중앙도서관 서지정보유통지원시스템: 발행자번호</a></li>
+        <li><a href="https://nl.go.kr/seoji/contents/S20102050000.do">국립중앙도서관 납본 안내</a></li>
+        <li><a href="https://www.mcst.go.kr/site/s_minwon/eMinwon/formatCivil/openProcessCivil/openProcView.jsp?pSeq=59609">문화체육관광부 출판사 신고 민원</a></li>
+        <li><a href="https://www.kyobobook.co.kr/partners/ebook-new-guide">교보문고 eBook 신규 거래</a> · <a href="https://www.kyobobook.co.kr/partners/pod-new-guide">바로출판 POD</a></li>
+        <li><a href="https://www.tosspayments.com/about/fee">토스페이먼츠 이용요금</a></li>
+        <li><a href="https://www.mpm.go.kr/mpm/info/infoService/BizService06">인사혁신처 겸직 허가</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">기준일 2026-12-01. 법·비용·절차는 실행 직전에 공식 출처로 다시 확인한다. 원본 자료: 레포 <b>claude-project-publisher/</b> (PR #13), Claude 프로젝트 "출판사 만들고 ISBN으로 달리기".</div></footer>
+
+<script>
+{
+const T={ok:'<span class="tag t-ok">확인됨</span>',cs:'<span class="tag t-case">사례</span>',w:'<span class="tag t-warn">⚠️ 확인 필요</span>',g:'<span class="tag t-gen">일반 원칙</span>'};
+const stages=[
+ ['사전 결정','1주차','신고 전에 막힐 일을 먼저 없앤다.',[['겸직 확인: 국립대 교원은 국가공무원법 제64조, 기관장 허가','ok'],['사립대는 학교 규정 확인','w'],['출판사명 중복·상표 확인','w'],['사업장 주소: 자택 가능 여부는 건물 용도에 따라 다름','cs'],['첫 출간 2종 선정 (교보 종이책 신규 거래는 최소 2종)','ok'],['원고 저작권 점검, works.csv에 후보 등록','']]],
+ ['출판사 신고','1~2주차','관할 시·군·구청 또는 정부24.',[['신고서 → 검토·수리 → 등록면허세 납부 → 신고확인증','ok'],['서류: 신고서, 신분증, 임차 시 임대차계약서','w'],['처리: 약 3영업일(후기) ~ 5일(원문)','cs'],['등록면허세 금액은 지역별로 다름','w']]],
+ ['사업자등록','2주차','신고확인증을 들고 홈택스로.',[['업종: 출판업(면세), 상담 사례 코드 221100','w'],['직접 판매하면 통신판매업 부업종 + 구청 신고','w'],['사업자명 표기 제1금융권 통장 (교보 eBook 조건)','ok'],['신고 전 판매분은 면세 안 될 수 있음 → 신고 전엔 팔지 않기','cs']]],
+ ['발행자번호·ISBN','2~3주차','서지정보유통지원시스템(한국서지표준센터).',[['발행자번호 신청: 신고확인증 첨부, 5업무일 이내','ok'],['담당자 ISBN 교육 이수 (신청 전후 언제나)','ok'],['책·형태별 ISBN 신청, 종이책과 전자책은 별개','cs'],['발급 즉시 editions에 기록하고 체크디지트 검증','']]],
+ ['제작·발행','3~6주차','원고 한 벌에서 EPUB·PDF를 뽑는다.',[['판권면: 저자, 발행인, 발행일, 정가, 출판사, ISBN (면세 요건과 직결)','ok'],['발행일 확정과 동시에 deposits 행 생성','']]],
+ ['납본','발행 + 30일','국립중앙도서관.',[['기한: 발행일부터 30일 (ISBN 발급일 아님)','ok'],['민간 발행 2부, ISBN 받은 전자책도 대상','ok'],['미이행: 정가 10배 이하 과태료 (벌금 아님)','ok'],['조문 번호(제20조/제21조)는 법제처 확인','w']]],
+ ['유통 채널','5~8주차','배본사 없이 시작한다.',[['1순위: 교보 eBook (1인 개인사업자 약관 동의·본인인증)','ok'],['1순위: 교보 바로출판 POD (본문·표지 PDF)','ok'],['2순위: 예스24, 스마트스토어','cs'],['3순위: 자사몰 + 토스 (가입 22만, 연 11만, 카드 3.4%+VAT)','ok'],['종이책 일반 거래는 판매 데이터로 수요 확인 후','']]],
+ ['데이터 레이어','1주차부터','처음부터 schema 형식으로 쌓는다.',[['1단계: CSV 템플릿 + Claude 프로젝트 검증','' ],['첫 판매 → sales, 자사몰 → usage_events, 실습 기수 → outcomes',''],['학생·독자는 가명 ID(P-)만, 동의 범위 안에서만','']]]
+];
+const route=document.getElementById('route'),detail=document.getElementById('detail');
+route.innerHTML=stages.map((s,i)=>`<li><button class="stop" type="button" data-i="${i}" aria-pressed="false"><span class="dot">${i}</span><span class="nm">${s[0]}</span><span class="wk">${s[1]}</span></button></li>`).join('');
+const stageHtml=(s,i)=>`<div><h3>${i}단계 · ${s[0]} <span class="wk">${s[1]}</span></h3><p style="margin:0">${s[2]}</p></div>`+`<ul>${s[3].map(([t,k])=>`<li>${t}${k?T[k]:''}</li>`).join('')}</ul>`;
+let all=false;
+function show(i){
+ route.querySelectorAll('.stop').forEach(b=>b.setAttribute('aria-pressed',String(!all&&+b.dataset.i===i)));
+ detail.innerHTML=all?stages.map((s,k)=>`<div style="grid-column:1/-1;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:6px;display:grid">${stageHtml(s,k)}</div>`).join('')+'<button class="btn" type="button" id="tog">한 단계씩 보기</button>':stageHtml(stages[i],i)+`<button class="btn" type="button" id="tog" style="grid-row:1;grid-column:2;align-self:start">전체 펼치기</button>`;
+ document.getElementById('tog').onclick=()=>{all=!all;show(cur)};
+}
+let cur=0;
+route.addEventListener('click',e=>{const b=e.target.closest('.stop');if(!b)return;all=false;cur=+b.dataset.i;show(cur)});
+show(0);
+
+const mf=[
+ ['구청에 신고하면 5일 안에 연락','후기마다 3~5일. 공식 처리기한은 정부24 민원 안내에서 확인'+T.w],
+ ['ISBN은 중앙도서관 납본센터에서','국립중앙도서관 서지정보유통지원시스템. 발행자번호를 먼저 받고 ISBN 신청'+T.ok],
+ ['ISBN 등록 후 한 달 안에 납본, 안 하면 벌금','발행일부터 30일. 위반은 정가 10배 이하 과태료'+T.ok],
+ ['처음 10개, 재신청 10개, 그다음 100개','공식 배정 기준은 미확인'+T.w],
+ ['토스 등록 33만 원','가입비 22만 원 + 연관리비 11만 원과 일치'+T.ok],
+ ['등록세 5만 원?','등록면허세는 지방세라 지역별로 다름'+T.w],
+ ['구독료 30만 원','무엇의 구독료인지 원문 1/2쪽만으로는 불명'+T.w],
+ ['교보 파트너 등록 일주일','교보는 종이책·eBook·POD 절차가 각각 다름'+T.ok]
+];
+document.getElementById('mf').innerHTML=mf.map(([q,a])=>`<div class="q">${q}</div><div class="a">${a}</div>`).join('');
+
+const inp=document.getElementById('isbnIn'),cells=document.getElementById('cells'),res=document.getElementById('res');
+function calc(){
+ const d=inp.value.replace(/[\s-]/g,'');
+ if(!/^\d{12,13}$/.test(d)){cells.innerHTML='';res.textContent='숫자 12자리 또는 13자리를 입력하세요. (지금 '+d.length+'자리)';return}
+ const f=d.slice(0,12).split('').map(Number);let sum=0;
+ cells.innerHTML=f.map((n,i)=>{const w=i%2?3:1;sum+=n*w;return `<div class="cell${w===3?' w3':''}"><b>${n}</b><small>×${w}</small></div>`}).join('');
+ const c=(10-sum%10)%10,pre=d.slice(0,3);
+ let msg=`합 ${sum} → (10 − ${sum%10}) % 10 = 체크디지트<strong>${c}</strong>`;
+ if(pre!=='978'&&pre!=='979')msg+='<br><span style="color:var(--bad)">접두는 978 또는 979여야 한다.</span>';
+ if(d.length===13)msg+=+d[12]===c?'<br><span style="color:var(--ok);font-weight:700">입력한 13번째 자리와 일치: 유효</span>':`<br><span style="color:var(--bad);font-weight:700">입력한 13번째 자리 ${d[12]} ≠ ${c}: 무효</span>`;
+ res.innerHTML=msg;
+}
+inp.addEventListener('input',calc);calc();
+
+const tbls=[['works','저작(내용)'],['editions','판·형태, ISBN'],['content_units','장·절'],['isbn_requests','ISBN 신청·발급 이력'],['deposits','납본, 기한 = 발행일 + 30일'],['channel_listings','채널 등록, 할인 10%·15% 점검'],['sales','판매·정산, net = gross − fee'],['usage_events','자사몰 뷰어 이용 로그'],['outcomes','교육 결과, 가명 ID와 동의 범위']];
+document.getElementById('tbls').innerHTML=tbls.map(([n,d])=>`<li><b>${n}</b> · ${d}</li>`).join('');
+
+const Q=[
+ ['납본 기한을 세는 기준일은?',['ISBN 발급일','발행일','출판사 신고일','사업자등록일'],1,'발행(제작)일부터 30일이다.'],
+ ['납본을 하지 않으면?',['형사 벌금','정가 10배 이하 과태료','ISBN 취소','제재 없음'],1,'과태료이며 문화체육관광부장관이 부과한다.'],
+ ['ISBN을 신청하기 전에 반드시 받아야 하는 번호는?',['사업자등록번호','통신판매업 번호','발행자번호','상품번호'],2,'출판사 신고확인증 → 발행자번호 → ISBN 순서.'],
+ ['도서정가제의 직접 할인 한도는?',['5%','10%','15%','20%'],1,'직접 10%, 적립·쿠폰을 합친 총 혜택은 15%.'],
+ ['같은 책의 종이책과 전자책 ISBN은?',['하나를 같이 쓴다','각각 별도로 받는다','전자책은 필요 없다','종이책만 받는다'],1,'형태마다 별도 번호. 데이터에서도 editions 행이 따로다.'],
+ ['978-0-306-40615-? 의 체크디지트는?',['3','5','7','9'],2,'가중합 93 → (10 − 3) % 10 = 7. 위 실습에서 직접 확인할 수 있다.'],
+ ['실습생 데이터를 기록할 때 사람을 가리키는 키는?',['실명','학번','가명 ID (P-로 시작)','전화번호'],2,'장애 관련 정보는 민감정보일 수 있으므로 가명과 동의 범위 안에서만 쓴다.'],
+ ['토스페이먼츠 33만 원의 구성은?',['가입비 33만 원','가입비 22만 + 연관리비 11만','연관리비 33만 원','카드 수수료 선납'],1,'공식 요금 페이지 기준이며 계약 형태에 따라 다를 수 있다.'],
+ ['1인 출판사가 처음 열기에 배본사가 필요 없는 교보 채널은?',['종이책 일반 거래','eBook과 바로출판 POD','오프라인 매장 입고','도매 납품'],1,'종이책 일반 거래는 배본사 계약서와 최소 2종이 필요하다.'],
+ ['claude.ai 프로젝트 화면에서 "프로젝트 지식"에 해당하는 메뉴는?',['메모리','예정됨','컨텍스트','폴더 추가'],2,'컨텍스트 → 추가로 파일을 올리고, 지침 → 편집에 00 파일을 붙여넣는다.']
+];
+const KEY='pubguide-quiz-v1';let ans={};
+try{ans=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ans={}}
+const qs=document.getElementById('qs'),score=document.getElementById('score');
+function renderQ(){
+ qs.innerHTML=Q.map(([q,o,c,w],i)=>{const a=ans[i];return `<div class="qc"><p>${i+1}. ${q}</p><div class="opts">${o.map((t,j)=>{let cl='opt';if(a!==undefined){if(j===c)cl+=' right';else if(j===a)cl+=' wrong'}return `<button class="${cl}" type="button" data-q="${i}" data-o="${j}" ${a!==undefined?'aria-disabled="true"':''}>${t}</button>`}).join('')}</div>${a!==undefined?`<div class="why">${a===c?'정답. ':'오답. '}${w}</div>`:''}</div>`}).join('');
+ const right=Object.entries(ans).filter(([i,a])=>Q[i]&&Q[i][2]===a).length;
+ score.textContent=`${right} / ${Q.length}`;
+}
+qs.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q;if(ans[i]!==undefined)return;ans[i]=+b.dataset.o;try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}renderQ()});
+document.getElementById('qreset').onclick=()=>{ans={};try{localStorage.removeItem(KEY)}catch(e){}renderQ()};
+renderQ();
+
+const C=['소속 대학 복무 담당 부서에 겸직 허가 절차 문의','출판사명 후보 3개 정하고 중복 확인','사업장 주소 결정 (자택이면 건물 용도 확인)','첫 출간 2종 확정 (매뉴얼 + 실습일지 워크북)','원고 저작권 점검표 통과 여부 확인','works.csv에 후보작 등록','Claude 프로젝트 컨텍스트에 00 파일과 통합본 업로드','지침 → 편집에 00 파일 내용 붙여넣기','결정 질문 Q1~Q3 답을 프로젝트 대화에 입력','관할 구청에 등록면허세 금액·처리기한 문의'];
+const CK='pubguide-check-v1';let done={};
+try{done=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){done={}}
+const checks=document.getElementById('checks'),bar=document.getElementById('bar');
+checks.innerHTML=C.map((t,i)=>`<li><label><input type="checkbox" id="ck${i}" data-i="${i}" ${done[i]?'checked':''}><span>${t}</span></label></li>`).join('');
+const prog=()=>{const n=C.filter((_,i)=>done[i]).length;bar.style.width=(n/C.length*100)+'%';bar.parentElement.setAttribute('aria-label',`${n}/${C.length} 완료`)};
+checks.addEventListener('change',e=>{const i=e.target.dataset.i;done[i]=e.target.checked;try{localStorage.setItem(CK,JSON.stringify(done))}catch(x){}prog()});
+prog();
+
+const G=[['출판사 신고확인증','시·군·구청이 발급. 사업자등록과 발행자번호 신청에 필요.'],['발행자번호','출판사마다 부여되는 번호. ISBN의 한 부분.'],['ISBN-13','책의 형태·판마다 붙는 국제표준도서번호. 978/979로 시작.'],['체크디지트','ISBN 13번째 자리. 오타를 잡는 검증 숫자.'],['납본','발행 후 30일 안에 국립중앙도서관에 자료를 내는 법정 의무.'],['도서정가제','정가 표시, 직접 할인 10%, 총 혜택 15% 한도. 전자책도 적용.'],['판권면','저자·발행인·발행일·정가·ISBN을 적는 면. 면세 요건과 연결.'],['POD','주문형 인쇄. 재고 없이 주문이 들어올 때 찍는다.'],['겸직 허가','교원이 영리업무를 겸할 때 받는 허가. 국립은 국가공무원법.'],['가명 ID','실명 대신 쓰는 식별자(P-로 시작). 결과 데이터의 기본 키.'],['consent_scope','동의 범위. 내부분석, 연구, 공개데이터셋 중 하나.'],['컨텍스트 / 지침','claude.ai 프로젝트의 지식 파일 칸 / 모든 대화에 적용되는 규칙 칸.']];
+document.getElementById('dl').innerHTML=G.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+
+const V=[
+ ['v0.1','출발: 스레드 사례 읽기',['1인 출판사 경험담(1/2쪽) 분석','레포의 교재관리 앱·토스 결제 모듈 확인']],
+ ['v0.2','방향 확정: 내 실행 로드맵',['답변: 내 실행용, 시작 전, 특수체육 교재·레포 연계·일반 노하우 모두','납본·ISBN·교보·토스·정가제·면세·겸직을 공식 출처로 확인']],
+ ['v0.3','확장: 전자데이터 기반 출판사',['Claude 프로젝트용 컨텍스트 팩: 지침, 지식 문서 7개, 데이터 표 9개','검증 도구(ISBN·납본 기한·정가제·정산식), PR #13, CI 통과']],
+ ['v0.4','설정: Claude 프로젝트 가동',['"출판사 만들고 ISBN으로 달리기" 프로젝트 생성','컨텍스트에 00 파일과 통합본 업로드 확인, 지침 편집 안내']],
+ ['v1.0','정리: 이 학습 노트',['반응형 학습 페이지 + 같은 내용의 마크다운','노선도, 바로잡기, ISBN 실습, 퀴즈, 체크리스트, 용어, 버전 기록']]
+];
+document.getElementById('tl').innerHTML=V.map(([v,t,b],i)=>`<li class="${i===V.length-1?'now':''}"><h3><span>${v}</span>${t}</h3><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
+}
+</script>
