@@ -2,14 +2,14 @@
   "version": 1,
   "candidate": {
     "file": "index.html",
-    "buildDigest": "sha256:e12596008e2c8498d53ef30d0bafc72ae831d4b0505eab28dec5ecd1ba53cac5"
+    "buildDigest": "sha256:060760589f47e25ec57f3435a07e1594dd9b72fe6dd39a4b1766b6be26809b0a"
   },
-  "ranAt": "2026-12-08T14:12:27.898Z",
+  "ranAt": "2026-12-08T14:33:32.509Z",
   "runner": "node v22.23.5, playwright chromium",
   "checks": [
     {
       "id": "opens-and-plays",
-      "title": "열리고, 끝까지 두고, 다시 할 수 있다",
+      "title": "열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출 포함)",
       "pass": true,
       "details": {
         "consoleErrors": [],
@@ -19,7 +19,61 @@
         "resultScore": 65,
         "band": "주도지도 수준",
         "retryHash": "53e74ad3",
-        "retrySame": true
+        "retrySame": true,
+        "motion": {
+          "motionOn": true,
+          "activityAnimations": [
+            "arc",
+            "shuttle",
+            "stride",
+            "throwArm",
+            "wobble"
+          ],
+          "first": {
+            "busy": true,
+            "fxNodes": 10,
+            "endLabel": "건너뛰기 ▶▶",
+            "hiddenWhilePlaying": true,
+            "settleMs": 2717,
+            "idleAfter": true,
+            "fxClearedAfter": true
+          },
+          "hazard": {
+            "freezeOrBump": 2,
+            "labels": [
+              "신호 보고 멈춤",
+              "신호 보고 멈춤"
+            ],
+            "ballPath": 1
+          },
+          "skip": {
+            "turnBefore": 4,
+            "turnAfter": 4,
+            "busyAfter": false,
+            "noExtraTurn": true
+          },
+          "final": {
+            "browser": "66b20d5b",
+            "node": "66b20d5b",
+            "same": true,
+            "resultVisible": true,
+            "timelineCells": 40
+          },
+          "missed": {
+            "bump": 2,
+            "labels": [
+              "신호 없음",
+              "신호를 놓쳐 쿵!",
+              "신호를 놓쳐 쿵!"
+            ]
+          }
+        },
+        "reducedMotionFx": {
+          "motion": false,
+          "busy": false,
+          "fxNodes": 0,
+          "log": 6
+        }
       }
     },
     {
@@ -90,7 +144,9 @@
           "local/phone-light-3-result.png",
           "local/phone-dark-1-start.png",
           "local/phone-dark-2-hazard.png",
-          "local/phone-dark-3-result.png"
+          "local/phone-dark-3-result.png",
+          "local/motion-result.png",
+          "local/motion-missed-signal.png"
         ],
         "reducedMotionAnimation": "none"
       },

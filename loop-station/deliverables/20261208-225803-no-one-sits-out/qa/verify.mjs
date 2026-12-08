@@ -24,6 +24,11 @@ function loadPlaywright() {
   try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
 }
 
+// 연출(모션)이 끝날 때까지 기다린다. 동작 줄이기·fast 모드에서는 바로 돌아온다.
+async function waitIdle(page, timeout = 12000) {
+  await page.waitForFunction(() => !window.__game.busy(), null, { timeout, polling: 100 });
+}
+
 async function browserChecks(pw) {
   mkdirSync(LOCAL, { recursive: true });
   const browser = await pw.chromium.launch();
@@ -50,6 +55,8 @@ async function browserChecks(pw) {
     await page.locator('.sbtn[data-sup]:not([disabled])').first().click();
     out.newcomer.hintAfterSupport = (await page.textContent('#hint')).trim();
     await page.click('#endBtn');
+    // 모션이 켜져 있으면 원인→결과 연출이 끝난 뒤에 기록·결과가 나온다
+    await waitIdle(page);
     out.play.logAfterFirstTurn = await page.locator('#log li').count();
     out.newcomer.hintGoneAfterFirstTurn = !(await page.isVisible('#hint'));
     // 나머지는 정보 기반 정책으로 끝까지 (같은 엔진, 같은 창구)
@@ -58,6 +65,7 @@ async function browserChecks(pw) {
       let guard = 400;
       while (!g.observe().done && guard-- > 0) g.act(g.suggest());
     });
+    await waitIdle(page);
     out.play.resultVisible = await page.isVisible('#endOv.show');
     out.play.resultScore = Number(await page.textContent('#endScore'));
     out.play.band = (await page.textContent('#endBand')).trim();
@@ -133,7 +141,7 @@ async function browserChecks(pw) {
     }
   }
 
-  // 4) 동작 줄이기 환경
+  // 4) 동작 줄이기 환경: 몸짓 애니메이션도, 원인→결과 연출도 없이 바로 결과가 나온다
   {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await ctx.newPage();
@@ -141,7 +149,104 @@ async function browserChecks(pw) {
     await page.goto(`${URL0}?tier=3&seed=5`);
     await page.click('#goBtn');
     out.reducedMotion = await page.evaluate(() => getComputedStyle(document.querySelector('.kid .fig')).animationName);
+    await page.click('#endBtn');
+    out.reducedMotionFx = await page.evaluate(() => ({
+      motion: window.__game.motion(), busy: window.__game.busy(),
+      fxNodes: document.querySelectorAll('#fx > *').length, log: document.querySelectorAll('#log li').length,
+    }));
     await ctx.close();
+  }
+
+  // 5) 모션 그래픽: 원인→결과 연출이 실제로 돌고, 엔진 결과는 그대로다
+  {
+    const node = episode({ tier: 2, seed: 17, policy: 'informed' });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    watch(page, 'motion');
+    await page.goto(`${URL0}?tier=2&seed=17`);
+    await page.click('#goBtn');
+    const m = { motionOn: await page.evaluate(() => window.__game.motion()) };
+    m.activityAnimations = await page.evaluate(() => {
+      const names = new Set();
+      document.querySelectorAll('.kid .fig, .kid .arm, .kid .leg, .kid .tball').forEach((el) => {
+        getComputedStyle(el).animationName.split(',').map((x) => x.trim()).filter((x) => x && x !== 'none').forEach((x) => names.add(x));
+      });
+      return [...names].sort();
+    });
+    const turn = () => page.evaluate(() => window.__game.observe().turn);
+    let i = 0;
+    const playUntilEnd = async () => { // 다음 '끝내기' 직전까지 기록된 행동 그대로
+      while (i < node.actions.length && node.actions[i].type !== 'end') {
+        const a = node.actions[i++];
+        await page.evaluate((x) => window.__game.act(x), a);
+      }
+    };
+    // (가) 첫 5분: 실제 클릭 → 연출 중 → 저절로 끝남
+    await playUntilEnd();
+    await page.click('#endBtn'); i++;
+    await page.waitForTimeout(500);
+    m.first = await page.evaluate(() => ({
+      busy: window.__game.busy(),
+      fxNodes: document.querySelectorAll('#fx > *').length,
+      endLabel: document.querySelector('#endBtn').textContent.trim(),
+      hiddenWhilePlaying: document.body.classList.contains('playing'),
+    }));
+    const t0 = Date.now();
+    await waitIdle(page);
+    m.first.settleMs = Date.now() - t0 + 500;
+    m.first.idleAfter = !(await page.evaluate(() => window.__game.busy()));
+    m.first.fxClearedAfter = (await page.locator('#fx > *').count()) === 0;
+    // (나) 공 사건이 있는 5분: 신호 → 멈춤/쿵 이 학생 몸에 보인다
+    while (i < node.actions.length) {
+      await playUntilEnd();
+      if (i >= node.actions.length) break;
+      const hz = await page.evaluate(() => window.__game.observe().hazardStation);
+      await page.click('#endBtn'); i++;
+      if (hz !== null && !m.hazard) {
+        await page.waitForTimeout(1500);
+        m.hazard = await page.evaluate(() => ({
+          freezeOrBump: document.querySelectorAll('.kid.freeze, .kid.bump').length,
+          labels: [...document.querySelectorAll('#fx .tag2')].map((t) => t.textContent),
+          ballPath: document.querySelectorAll('#fx .rball').length,
+        }));
+        // (다) 연출 중에 '다음 5분'을 다시 누르면 건너뛰기만 하고 5분이 더 흐르지 않는다
+        const before = await turn();
+        await page.click('#endBtn');
+        m.skip = { turnBefore: before, turnAfter: await turn(), busyAfter: await page.evaluate(() => window.__game.busy()) };
+        m.skip.noExtraTurn = m.skip.turnAfter === before;
+        break;
+      }
+      await waitIdle(page);
+    }
+    // (라) 나머지는 창구로 빠르게, 마지막 연출은 건너뛰기 → 브라우저 결과 = 헤드리스 결과
+    while (i < node.actions.length) { const a = node.actions[i++]; await page.evaluate((x) => window.__game.act(x), a); }
+    await page.evaluate(() => window.__game.skip());
+    m.final = { browser: await page.evaluate(() => window.__game.hash()), node: node.hash };
+    m.final.same = m.final.browser === m.final.node;
+    m.final.resultVisible = await page.isVisible('#endOv.show');
+    m.final.timelineCells = await page.locator('#endOv .tl .c').count();
+    await page.screenshot({ path: path.join(LOCAL, 'motion-result.png') });
+    out.shots.push('local/motion-result.png');
+    // (마) 같은 수업에서 신호를 하나도 안 고르면: 공이 지나가며 학생이 '쿵' 하고 흔들린다
+    await page.evaluate(() => window.__game.start(2, 17));
+    for (const a of node.actions) {
+      if (a.type === 'signal') continue;
+      if (a.type === 'end') {
+        const hz = await page.evaluate(() => window.__game.observe().hazardStation);
+        if (hz !== null) break;
+      }
+      await page.evaluate((x) => { window.__game.act(x); window.__game.skip(); }, a);
+    }
+    await page.click('#endBtn');
+    await page.waitForTimeout(1500);
+    m.missed = await page.evaluate(() => ({
+      bump: document.querySelectorAll('.kid.bump').length,
+      labels: [...document.querySelectorAll('#fx .tag2')].map((t) => t.textContent),
+    }));
+    await page.screenshot({ path: path.join(LOCAL, 'motion-missed-signal.png') });
+    out.shots.push('local/motion-missed-signal.png');
+    await page.evaluate(() => window.__game.skip());
+    out.motion = m;
+    await page.close();
   }
 
   await browser.close();
@@ -161,10 +266,18 @@ let b = null;
 if (pw) b = await browserChecks(pw);
 else console.log('Playwright 없음: 브라우저 검사 건너뜀 (헤드리스 검사만 실행)');
 
-// ① 열리고 플레이된다
-record('opens-and-plays', '열리고, 끝까지 두고, 다시 할 수 있다',
-  !!b && b.errors.length === 0 && b.play.startVisible && b.play.logAfterFirstTurn > 0 && b.play.resultVisible && b.play.retrySame,
-  b ? { consoleErrors: b.errors, ...b.play } : 'browser not run');
+// ① 열리고 플레이된다 — 모션 연출을 켠 채로, 연출이 게임 결과를 바꾸지 않는다
+const mo = b && b.motion;
+const motionOk = !!mo && mo.motionOn && mo.first.busy && mo.first.fxNodes > 0 && mo.first.idleAfter && mo.first.fxClearedAfter
+  && ['throwArm', 'stride', 'beam'].some((n) => mo.activityAnimations.includes(n))
+  && !!mo.hazard && mo.hazard.freezeOrBump > 0 && mo.hazard.ballPath === 1
+  && !!mo.missed && mo.missed.bump > 0 && mo.missed.labels.includes('신호를 놓쳐 쿵!') && mo.missed.labels.includes('신호 없음')
+  && !!mo.skip && mo.skip.noExtraTurn && !mo.skip.busyAfter
+  && mo.final.same && mo.final.resultVisible && mo.final.timelineCells > 0
+  && b.reducedMotionFx && !b.reducedMotionFx.motion && !b.reducedMotionFx.busy && b.reducedMotionFx.fxNodes === 0 && b.reducedMotionFx.log > 0;
+record('opens-and-plays', '열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출 포함)',
+  !!b && b.errors.length === 0 && b.play.startVisible && b.play.logAfterFirstTurn > 0 && b.play.resultVisible && b.play.retrySame && motionOk,
+  b ? { consoleErrors: b.errors, ...b.play, motion: b.motion, reducedMotionFx: b.reducedMotionFx } : 'browser not run');
 
 // ② 처음 보는 사람이 할 일을 안다 (자동 대리 지표 — 사람 관찰은 대기)
 record('newcomer-knows', '처음 보는 사람이 첫 화면에서 할 일을 안다 (자동 대리 지표)',

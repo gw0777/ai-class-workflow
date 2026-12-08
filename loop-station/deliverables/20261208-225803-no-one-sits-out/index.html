@@ -90,12 +90,46 @@ main.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-t
 .fig .head::before, .fig .head::after { content: ""; position: absolute; top: 9px; width: 3px; height: 3px; border-radius: 50%; background: #222; }
 .fig .head::before { left: 6px; } .fig .head::after { right: 6px; }
 .fig .body { position: absolute; left: 7px; top: 24px; width: 30px; height: 26px; border-radius: 10px 10px 6px 6px; background: var(--shirt); border: 2px solid rgba(0,0,0,.35); }
-.kid.high .fig { animation: hop .9s ease-in-out infinite; }
-.kid.mid .fig { animation: sway 1.8s ease-in-out infinite; }
-.kid.low .fig { transform: translateY(10px) scale(.92); filter: grayscale(.8); }
-.kid.low .fig::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -6px; height: 8px; border-radius: 3px; background: #7c5a35; }
-@keyframes hop { 50% { transform: translateY(-7px); } }
+.fig .leg { position: absolute; top: 44px; width: 8px; height: 13px; border-radius: 3px; background: #3b4252; transform-origin: 50% 0; }
+.fig .leg.l { left: 12px; } .fig .leg.r { left: 24px; }
+.fig .arm { position: absolute; top: 26px; width: 7px; height: 19px; border-radius: 4px; background: var(--shirt); border: 2px solid rgba(0,0,0,.35); transform-origin: 50% 3px; }
+.fig .arm.l { left: 2px; } .fig .arm.r { left: 35px; }
+.fig .tball { position: absolute; left: 38px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #e8590c 65%); border: 1px solid #7a2e05; opacity: 0; }
+/* 던지기: 팔을 뒤로 젖혔다가 던지고, 공이 과녁 쪽으로 포물선 */
+.kid.act-0.high .arm.r { animation: throwArm 1.4s ease-in-out infinite; }
+.kid.act-0.high .tball { animation: arc 1.4s ease-in infinite; }
+.kid.act-0.mid .arm.r { animation: throwArm 2.8s ease-in-out infinite; }
+.kid.act-0.mid .fig { animation: sway 1.8s ease-in-out infinite; }
+@keyframes throwArm { 0%, 15% { transform: rotate(0); } 40% { transform: rotate(140deg); } 52% { transform: rotate(-110deg); } 70% { transform: rotate(-40deg); } 100% { transform: rotate(0); } }
+@keyframes arc { 0%, 50% { transform: translate(0, 0); opacity: 0; } 54% { opacity: 1; } 78% { transform: translate(30px, -26px); opacity: 1; } 100% { transform: translate(60px, 4px); opacity: 0; } }
+/* 달리기: 레인을 왕복하며 다리·팔을 엇갈려 흔든다 */
+.kid.act-1.high .fig { animation: shuttle 1.6s ease-in-out infinite; }
+.kid.act-1.high .leg.l, .kid.act-1.high .arm.r { animation: stride .4s ease-in-out infinite alternate; }
+.kid.act-1.high .leg.r, .kid.act-1.high .arm.l { animation: stride .4s ease-in-out infinite alternate-reverse; }
+.kid.act-1.mid .leg.l { animation: stride .9s ease-in-out infinite alternate; }
+.kid.act-1.mid .leg.r { animation: stride .9s ease-in-out infinite alternate-reverse; }
+@keyframes shuttle { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+@keyframes stride { from { transform: rotate(28deg); } to { transform: rotate(-28deg); } }
+/* 균형: 팔을 벌리고 평균대를 건넌다 (중간이면 흔들흔들) */
+.kid.act-2.high .arm.l, .kid.act-2.mid .arm.l { transform: rotate(80deg); }
+.kid.act-2.high .arm.r, .kid.act-2.mid .arm.r { transform: rotate(-80deg); }
+.kid.act-2.high .fig { animation: beam 2.6s ease-in-out infinite; }
+.kid.act-2.mid .fig { animation: wobble 1.3s ease-in-out infinite; }
+@keyframes beam { 0%, 100% { transform: translateX(-10px) rotate(-4deg); } 50% { transform: translateX(10px) rotate(4deg); } }
+@keyframes wobble { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
 @keyframes sway { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+/* 벤치: 앉아서 다리를 앞으로 */
+.kid.low .fig { transform: translateY(10px) scale(.92); filter: grayscale(.8); }
+.kid.low .leg { transform: rotate(-70deg); }
+.kid.low .fig::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -6px; height: 8px; border-radius: 3px; background: #7c5a35; }
+/* 결과 연출 상태 */
+.kid.freeze .fig, .kid.freeze .arm, .kid.freeze .leg, .kid.freeze .tball { animation: none !important; }
+.kid.freeze .arm.l { transform: rotate(165deg) !important; } .kid.freeze .arm.r { transform: rotate(-165deg) !important; }
+.kid.bump .fig { animation: bump .18s linear 4 !important; filter: drop-shadow(0 0 6px var(--bad)); }
+.kid.glow .fig { filter: drop-shadow(0 0 8px var(--good)); }
+.kid.dim .fig { opacity: .5; }
+.kid.confused .fig { animation: wobble .35s ease-in-out 4 !important; }
+@keyframes bump { 25% { transform: translate(-5px, 1px) rotate(-10deg); } 75% { transform: translate(5px, -1px) rotate(10deg); } }
 .kid .nm { display: block; font-size: .76rem; font-weight: 700; background: var(--card); border-radius: 6px; padding: 0 4px; margin-top: 2px; }
 .kid .tag { display: block; font-size: .66rem; color: var(--muted); background: var(--card); border-radius: 6px; margin-top: 1px; }
 .bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 15%, transparent); overflow: hidden; margin-top: 2px; }
@@ -163,13 +197,49 @@ aside.panel { display: flex; flex-direction: column; gap: .7rem; }
 .fine { font-size: .74rem; color: var(--muted); }
 .row { display: flex; gap: .5rem; flex-wrap: wrap; }
 
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
+.fx > * { position: absolute; left: 0; top: 0; }
+.fx .ring { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid var(--accent); }
+.fx .ring.miss { border-style: dashed; border-color: var(--muted); }
+.fx .ring.bad { border-color: var(--bad); }
+.fx .fi { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+.fx .fi svg { width: 100%; height: 100%; display: block; }
+.fx .fi.miss { filter: grayscale(1); opacity: .6; }
+.fx .tag2 { font-size: .74rem; font-weight: 800; padding: 1px 7px; border-radius: 8px; background: var(--card); border: 2px solid var(--muted); color: var(--muted); white-space: nowrap; }
+.fx .tag2.good { border-color: var(--good); color: var(--good); } .fx .tag2.bad { border-color: var(--bad); color: var(--bad); }
+.fx .card3 { width: 14px; height: 18px; margin: -9px 0 0 -7px; border-radius: 3px; border: 1px solid rgba(0,0,0,.3); }
+.fx .stair { width: 12px; height: 7px; margin: -3px 0 0 -6px; border-radius: 2px; background: #8250df; }
+.fx .stair.miss { background: var(--line); }
+.fx .dot { width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--ink); }
+.fx .rball, .fx .lite { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #e8590c 60%); border: 2px solid #7a2e05; }
+.fx .heavy { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c9d1d9, #39414b 70%); border: 2px solid #1f2328; }
+body.playing .zone .ball, body.playing .kid .delta, body.playing .hint { display: none; }
+body.playing #log { opacity: .4; transition: opacity .2s; }
+.flyer { position: fixed; left: 0; top: 0; z-index: 30; width: 30px; height: 30px; pointer-events: none; }
+.flyer svg { width: 100%; height: 100%; display: block; }
+.tl { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; margin-top: 4px; }
+.tl .c { position: relative; height: 18px; border-radius: 4px; border: 1px solid var(--line); display: grid; place-items: center; animation: cellIn .35s ease-out both; }
+.tl .c svg { width: 13px; height: 13px; }
+.tl .c.good { background: color-mix(in srgb, var(--good) 28%, transparent); border-color: var(--good); }
+.tl .c.miss { background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.tl .c.miss svg { filter: grayscale(1); opacity: .6; }
+.tl .c.bad { background: color-mix(in srgb, var(--bad) 28%, transparent); border-color: var(--bad); }
+.tl .c i { position: absolute; top: -4px; right: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); }
+.tl .c i.ok { background: var(--good); }
+@keyframes cellIn { from { transform: scale(.3); opacity: 0; } }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: .74rem; color: var(--muted); margin: .2rem 0 .4rem; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--line); }
+.legend .lg::before { background: color-mix(in srgb, var(--good) 28%, transparent); border-color: var(--good); }
+.legend .lm::before { background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.legend .lb::before { background: color-mix(in srgb, var(--bad) 28%, transparent); border-color: var(--bad); }
+
 @media (prefers-reduced-motion: reduce) {
   .kid, .bar > i { transition: none; }
-  .kid.high .fig, .kid.mid .fig, .zone.hazard, .ball, .delta.pop { animation: none; }
+  .kid .fig, .kid .arm, .kid .leg, .kid .tball, .zone.hazard, .ball, .delta.pop, .tl .c { animation: none !important; }
   .ball { left: 45%; }
 }
 body.fast .kid, body.fast .bar > i { transition: none; }
-body.fast .kid.high .fig, body.fast .kid.mid .fig, body.fast .zone.hazard, body.fast .ball, body.fast .delta.pop { animation: none; }
+body.fast .kid .fig, body.fast .kid .arm, body.fast .kid .leg, body.fast .kid .tball, body.fast .zone.hazard, body.fast .ball, body.fast .delta.pop, body.fast .tl .c { animation: none !important; }
 body.fast .ball { left: 45%; }
 </style>
 </head>
@@ -204,6 +274,7 @@ body.fast .ball { left: 45%; }
       <div class="zone" data-i="0"><h3>던지기</h3><span class="prop target"></span></div>
       <div class="zone" data-i="1"><h3>달리기</h3><span class="prop lane"></span><span class="prop cone" style="left:12%"></span><span class="prop cone" style="right:12%"></span></div>
       <div class="zone" data-i="2"><h3>균형</h3><span class="prop beam"></span></div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
       <div class="hint" id="hint" hidden></div>
     </div>
   </section>
@@ -265,6 +336,7 @@ body.fast .ball { left: 45%; }
     <h2 id="endTitle">수업 끝</h2>
     <p><span class="score" id="endScore">0</span><span class="band" id="endBand"></span></p>
     <p id="endAllIn" style="font-weight:700"></p>
+    <div class="legend" aria-hidden="true"><span class="lg">효과</span><span class="lm">반응 없음</span><span class="lb">부딪힘·흔들림</span><span>칸 = 5분, 아이콘 = 쓴 지원</span></div>
     <div class="tracks" id="endTracks"></div>
     <h3 style="font-size:1rem;margin:.4rem 0 0">수석교사 한마디</h3>
     <ul class="tips" id="endTips"></ul>
@@ -690,6 +762,7 @@ body.fast .ball { left: 45%; }
   // ---------- 시작·재구성 ----------
   function startGame(t, s) {
     tier = t; seed = s; actions = []; lastEvents = {}; selected = null;
+    fx.busy = false; fx.done = null; clearFx(); document.body.classList.remove('playing');
     game = E.createGame({ tier: tier, seed: seed });
     buildKids();
     selected = 0;
@@ -709,10 +782,10 @@ body.fast .ball { left: 45%; }
       b.type = 'button';
       b.className = 'kid';
       b.style.setProperty('--shirt', SHIRTS[i % SHIRTS.length]);
-      b.innerHTML = '<span class="chips"></span><div class="fig"><span class="head"></span><span class="body"></span></div>' +
+      b.innerHTML = '<span class="chips"></span><div class="fig"><span class="leg l"></span><span class="leg r"></span><span class="arm l"></span><span class="arm r"></span><span class="body"></span><span class="head"></span><span class="tball"></span></div>' +
         '<span class="nm">' + esc(s.name) + '</span><span class="tag">' + esc(E.TYPES[s.type].label) + '</span>' +
         '<div class="bar"><i></i></div><span class="delta" hidden></span>';
-      b.addEventListener('click', function () { selected = i; render(); });
+      b.addEventListener('click', function () { if (fx.busy) finishFx(); selected = i; render(); });
       gym.appendChild(b);
       return b;
     });
@@ -723,21 +796,260 @@ body.fast .ball { left: 45%; }
     return E.legalActions(game).some(function (b) { return b.type === a.type && b.student === a.student && b.support === a.support && b.signal === a.signal; });
   }
   function act(a) {
+    if (fx.busy) finishFx(); // 연출 중이면 즉시 마무리하고 다음 행동으로
     if (paused || game.done || !legal(a)) return false;
+    var before = a.type === 'end' ? E.observe(game) : null;
     var res = E.step(game, a);
     actions.push(a);
     if (a.type === 'support' && hintStep < 2) hintStep = 2;
-    if (a.type === 'end') {
-      if (hintStep < 3) hintStep = 3;
-      lastEvents = {};
-      res.turnResult.events.forEach(function (ev) { lastEvents[ev.student] = ev; });
-      writeLog(res.turnResult);
-    }
-    render(a.type === 'end');
-    if (game.done) showEnd();
+    if (a.type !== 'end') { render(); return true; }
+    if (hintStep < 3) hintStep = 3;
+    var tr = res.turnResult;
+    lastEvents = {};
+    tr.events.forEach(function (ev) { lastEvents[ev.student] = ev; });
+    var settle = function () { writeLog(tr); render(true); };
+    var finish = function () { if (game.done) showEnd(); };
+    if (!MOTION) { settle(); finish(); return true; }
+    playTurn(tr, before, settle, finish);
     return true;
   }
+  // 사람 입력: 연출 중에 누르면 그 누름은 '건너뛰기'로만 쓴다
+  function userAct(a) {
+    if (fx.busy) { finishFx(); return false; }
+    return act(a);
+  }
+
+  // ---------- 모션 그래픽: 원인 → 결과를 눈으로 ----------
+  var MOTION = !FAST && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) && !!document.body.animate;
+  var fx = { timers: [], anims: [], busy: false, done: null, rendered: false };
+  var CARD_COLORS = ['#4c8bf5', '#f5a524', '#2fb36d'];
+  function pt(el, dx, dy) {
+    var g = $('#gym').getBoundingClientRect(), f = (el.querySelector('.fig') || el).getBoundingClientRect();
+    return { x: f.left - g.left + f.width / 2 + (dx || 0), y: f.top - g.top + f.height / 2 + (dy || 0) };
+  }
+  function spawn(cls, x, y, html) {
+    var d = document.createElement('div');
+    d.className = cls; d.style.left = x + 'px'; d.style.top = y + 'px';
+    if (html) d.innerHTML = html;
+    $('#fx').appendChild(d);
+    return d;
+  }
+  function anim(el, frames, opts) { var a = el.animate(frames, opts); fx.anims.push(a); return a; }
+  function later(ms, fn) { fx.timers.push(setTimeout(fn, ms)); }
+  function wipe() {
+    fx.anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* 이미 끝남 */ } });
+    fx.anims = [];
+    var l = $('#fx'); if (l) l.innerHTML = '';
+    kids.forEach(function (k) { k.classList.remove('freeze', 'bump', 'glow', 'dim', 'confused'); });
+  }
+  function clearFx() { fx.timers.forEach(clearTimeout); fx.timers = []; wipe(); }
+  function finishFx() {
+    if (!fx.busy) return;
+    var done = fx.done;
+    fx.busy = false; fx.done = null;
+    clearFx();
+    document.body.classList.remove('playing');
+    if (done) { done(); render(); }
+  }
+  function label(x, y, text, cls, delay) {
+    later(delay || 0, function () {
+      var t = spawn('tag2 ' + (cls || ''), x, y);
+      t.textContent = text;
+      anim(t, [
+        { transform: 'translate(-50%, -20%) scale(.6)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: .2 },
+        { transform: 'translate(-50%, -90%)', opacity: 1, offset: .85 },
+        { transform: 'translate(-50%, -110%)', opacity: 0 }
+      ], { duration: 1400, easing: 'ease-out', fill: 'forwards' });
+    });
+  }
+
+  // 지원 카드 한 장이 학생에게 닿는 모습 — 맞으면 또렷하게 닿고, 안 맞으면 흐려지며 사라진다
+  function motif(kid, sid, hit, delay, repeat) {
+    later(delay, function () {
+      var p = pt(kid), m = hit ? '' : ' miss';
+      if (sid === 'SOUND') {
+        var sx = p.x - 46;
+        var src = spawn('fi' + m, sx, p.y, icon('SOUND'));
+        anim(src, [{ opacity: 0 }, { opacity: 1, offset: .15 }, { opacity: 1, offset: .8 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' });
+        for (var k = 0; k < 3; k++) {
+          var r = spawn('ring' + m, sx, p.y);
+          anim(r, [{ transform: 'translateX(0) scale(.4)', opacity: 1 },
+            { transform: 'translateX(' + (hit ? 46 : 26) + 'px) scale(' + (hit ? 2.2 : 1.4) + ')', opacity: hit ? .9 : 0 },
+            { transform: 'translateX(' + (hit ? 46 : 26) + 'px) scale(' + (hit ? 2.4 : 1.4) + ')', opacity: 0 }],
+            { duration: 750, delay: k * 160, easing: 'ease-out', fill: 'forwards' });
+        }
+      } else if (sid === 'SHOW') {
+        var h = spawn('fi' + m, p.x - 42, p.y - 8, icon('SHOW'));
+        anim(h, [{ transform: 'rotate(0)', opacity: 0 }, { transform: 'rotate(-25deg)', opacity: 1, offset: .2 },
+          { transform: 'rotate(25deg)', offset: .4 }, { transform: 'rotate(-25deg)', offset: .6 },
+          { transform: 'rotate(12deg)', opacity: 1, offset: .82 }, { transform: 'rotate(0)', opacity: 0 }], { duration: 1150, fill: 'forwards' });
+        if (hit) later(500, function () { kid.classList.add('freeze'); later(450, function () { kid.classList.remove('freeze'); }); });
+      } else if (sid === 'STRUCT') {
+        CARD_COLORS.forEach(function (c, k) {
+          var cd = spawn('card3', p.x - 20 + k * 20, p.y - 48);
+          cd.style.background = hit ? c : 'var(--line)';
+          anim(cd, [{ transform: 'scale(0) rotate(-20deg)', opacity: 0 }, { transform: 'scale(1.15) rotate(0)', opacity: 1, offset: .3 },
+            { transform: 'scale(1)', opacity: 1, offset: .7 },
+            hit ? { transform: 'translate(' + (20 - k * 20) + 'px, 40px) scale(.3)', opacity: 0 } : { transform: 'translateY(10px) scale(.9)', opacity: 0 }],
+            { duration: 1050, delay: k * 140, easing: 'ease-out', fill: 'forwards' });
+        });
+      } else if (sid === 'STEP') {
+        var n = repeat ? 4 : 3, frames = [];
+        for (var s2 = 0; s2 < n; s2++) {
+          var sx2 = p.x + 26 + s2 * 9, sy2 = p.y + 22 - s2 * 9;
+          var stp = spawn('stair' + m, sx2, sy2);
+          anim(stp, [{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1, offset: .25 }, { opacity: 1, offset: .85 }, { opacity: 0 }],
+            { duration: 1300, delay: s2 * 120, fill: 'forwards' });
+          frames.push({ transform: 'translate(' + (s2 * 9) + 'px,' + (-s2 * 9 - 7) + 'px)', offset: (s2 + 1) / (n + 1) });
+        }
+        var dot = spawn('dot', p.x + 26, p.y + 22);
+        frames.unshift({ transform: 'translate(0, 0)', opacity: 0, offset: 0 });
+        frames.push({ transform: 'translate(' + ((n - 1) * 9) + 'px,' + (-(n - 1) * 9 - (hit ? 18 : 2)) + 'px)', opacity: hit ? 1 : 0, offset: 1 });
+        anim(dot, frames, { duration: 1100, delay: 300, easing: 'ease-in-out', fill: 'forwards' });
+      } else if (sid === 'GEAR') {
+        var hv = spawn('heavy', p.x + 34, p.y + 16);
+        anim(hv, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1)', opacity: 1, offset: .35 }, { transform: 'scale(.3)', opacity: 0 }], { duration: 700, fill: 'forwards' });
+        var lt = spawn('lite' + m, p.x + 34, p.y + 16);
+        anim(lt, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(.75)', opacity: hit ? 1 : .4 }], { duration: 400, delay: 500, easing: 'ease-out', fill: 'forwards' });
+      }
+    });
+  }
+
+  // 공 사건: 신호가 퍼지고, 지각한 학생은 멈추고, 못 한 학생은 공과 부딪힌다
+  function hazardFx(tr, before) {
+    var g = $('#gym').getBoundingClientRect();
+    var z = document.querySelector('.zone[data-i="' + tr.hazard + '"]').getBoundingClientRect();
+    var zl = z.left - g.left, zr = z.right - g.left, zt = z.top - g.top, cx = (zl + zr) / 2;
+    var sigs = game.log[game.log.length - 1].signals;
+    if (!sigs.length) label(cx, zt + 56, '신호 없음', 'bad', 100);
+    sigs.forEach(function (sg, k) {
+      var sx = cx + (sigs.length > 1 ? (k ? 24 : -24) : 0), sy = zt + 58;
+      var ic = spawn('fi', sx, sy, icon(sg));
+      if (sg === 'WHISTLE') {
+        anim(ic, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .15 }, { transform: 'scale(1)', opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 1700, fill: 'forwards' });
+        for (var k2 = 0; k2 < 3; k2++) {
+          var r = spawn('ring', sx, sy);
+          anim(r, [{ transform: 'scale(.5)', opacity: 1 }, { transform: 'scale(7)', opacity: 0 }], { duration: 950, delay: 120 + k2 * 200, easing: 'ease-out', fill: 'forwards' });
+        }
+      } else {
+        anim(ic, [{ transform: 'rotate(0) scale(.5)', opacity: 0 }, { transform: 'rotate(-18deg) scale(1.25)', opacity: 1, offset: .15 },
+          { transform: 'rotate(18deg) scale(1.25)', offset: .35 }, { transform: 'rotate(-18deg) scale(1.25)', offset: .55 },
+          { transform: 'rotate(10deg) scale(1.1)', opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 1700, fill: 'forwards' });
+      }
+    });
+    var there = tr.events.filter(function (ev) { return before.students[ev.student].station === tr.hazard; })
+      .map(function (ev) { var q = pt(kids[ev.student]); return { x: q.x, y: q.y + 20, ev: ev }; })
+      .sort(function (a, b) { return a.y - b.y; });
+    var midY = zt + z.height * .55;
+    var path = [{ x: zl - 16, y: there.length ? there[0].y - 30 : midY }].concat(there)
+      .concat([{ x: zr + 16, y: there.length ? there[there.length - 1].y + 30 : midY }]);
+    var ball = spawn('rball', 0, 0);
+    anim(ball, path.map(function (q, k) {
+      return { transform: 'translate(' + q.x + 'px,' + q.y + 'px) rotate(' + (k * 260) + 'deg)', offset: k / (path.length - 1) };
+    }), { duration: 1400, delay: 250, easing: 'linear', fill: 'forwards' });
+    there.forEach(function (q, k) {
+      var tHit = 250 + 1400 * ((k + 1) / (path.length - 1));
+      var kid = kids[q.ev.student];
+      if (q.ev.notes.indexOf('safe-stop') >= 0) {
+        later(420, function () { kid.classList.add('freeze'); });
+        label(q.x, q.y - 78, '신호 보고 멈춤', 'good', tHit - 200);
+      } else if (q.ev.notes.indexOf('incident') >= 0) {
+        later(tHit, function () {
+          kid.classList.add('bump');
+          var r = spawn('ring bad', q.x, q.y - 14);
+          anim(r, [{ transform: 'scale(.5)', opacity: 1 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 520, fill: 'forwards' });
+        });
+        label(q.x, q.y - 78, '신호를 놓쳐 쿵!', 'bad', tHit);
+      }
+    });
+  }
+
+  function supportFx(tr, before) {
+    tr.events.forEach(function (ev, i) {
+      var kid = kids[ev.student], p = pt(kid);
+      var applied = before.students[ev.student].applied, notes = ev.notes;
+      var delay = i * 140, anyHit = false;
+      applied.forEach(function (sid, k) {
+        var hit = sid === 'GEAR' ? notes.indexOf('gear-on') >= 0 : notes.indexOf('miss:' + sid) < 0;
+        var rep2 = notes.indexOf('hit-repeat') >= 0;
+        if (hit) anyHit = true;
+        motif(kid, sid, hit, delay + k * 260, rep2);
+        label(p.x, p.y - 56 - k * 22, hit ? (sid === 'GEAR' ? '용구 바뀜' : rep2 ? '반복 효과!' : '효과!') : '반응 없음', hit ? 'good' : '', delay + k * 260 + 620);
+      });
+      if (!applied.length && notes.indexOf('gear-hold') >= 0) {
+        later(delay, function () {
+          var lt = spawn('lite', p.x + 34, p.y + 16);
+          anim(lt, [{ transform: 'scale(.75)' }, { transform: 'scale(.95)' }, { transform: 'scale(.75)' }], { duration: 600, iterations: 2 });
+        });
+        label(p.x, p.y - 56, '바뀐 용구로 계속', 'good', delay + 400);
+        anyHit = true;
+      }
+      later(delay + 700, function () { kid.classList.add(anyHit ? 'glow' : 'dim'); });
+    });
+  }
+
+  function rotationFx(tr) {
+    tr.events.forEach(function (ev) {
+      var kid = kids[ev.student];
+      if (ev.notes.indexOf('rotation-shock') >= 0) {
+        later(820, function () { kid.classList.add('confused'); var p = pt(kid); label(p.x, p.y - 58, '갑작스러운 이동?!', 'bad', 0); });
+      } else if (ev.notes.indexOf('rotation-ready') >= 0) {
+        later(820, function () {
+          var p = pt(kid);
+          CARD_COLORS.forEach(function (c, k) {
+            var cd = spawn('card3', p.x - 20 + k * 20, p.y - 46);
+            cd.style.background = c;
+            anim(cd, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1, offset: .8 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 1100, delay: k * 120, fill: 'forwards' });
+          });
+          label(p.x, p.y - 72, '순서 알고 이동', 'good', 300);
+        });
+      }
+    });
+  }
+
+  function playTurn(tr, before, settle, finish) {
+    clearFx();
+    fx.busy = true; fx.rendered = false;
+    document.body.classList.add('playing');
+    $('#endBtn').textContent = '건너뛰기 ▶▶';
+    // 휴대폰처럼 체육관이 화면 밖이면, 연출이 보이도록 체육관으로 올라간다
+    var gr = $('#gym').getBoundingClientRect();
+    if (gr.top < 0 || gr.bottom > window.innerHeight) $('#gym').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var rendered = function () { if (!fx.rendered) { fx.rendered = true; settle(); } };
+    fx.done = function () { rendered(); finish(); };
+    var t = 0;
+    if (tr.hazard !== null) { hazardFx(tr, before); t += 1900; }
+    var maxSup = before.students.reduce(function (m, s) { return Math.max(m, s.applied.length); }, 0);
+    later(t, function () { supportFx(tr, before); });
+    t += 1000 + tr.events.length * 140 + maxSup * 260;
+    later(t, function () { wipe(); rendered(); $('#endBtn').textContent = '건너뛰기 ▶▶'; if (tr.rotation) rotationFx(tr); });
+    t += tr.rotation ? 2200 : 700;
+    later(t, finishFx);
+  }
+
+  // 지원 카드를 고르면 그 아이콘이 학생에게 날아간다
+  function flyIcon(sid, from, kid) {
+    if (!MOTION) return;
+    var chips = kid.querySelector('.chips');
+    var to = chips.getBoundingClientRect();
+    var x0 = from.left + 6, y0 = from.top + from.height / 2 - 15;
+    var dx = to.right - 16 - x0, dy = to.top - 6 - y0;
+    var f = document.createElement('div');
+    f.className = 'flyer'; f.innerHTML = icon(sid);
+    document.body.appendChild(f);
+    var a = f.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1.3)', opacity: 1 },
+      { transform: 'translate(' + (x0 + dx * .5) + 'px,' + (y0 + dy * .5 - 60) + 'px) scale(1.1)', opacity: 1, offset: .5 },
+      { transform: 'translate(' + (x0 + dx) + 'px,' + (y0 + dy) + 'px) scale(.55)', opacity: .9 }
+    ], { duration: 520, easing: 'ease-in-out' });
+    a.onfinish = a.oncancel = function () {
+      f.remove();
+      chips.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 280, easing: 'ease-out' });
+    };
+  }
   function undo() {
+    if (fx.busy) finishFx();
     if (!actions.length || actions[actions.length - 1].type === 'end' || paused) return;
     actions.pop();
     rebuild();
@@ -822,7 +1134,7 @@ body.fast .ball { left: 45%; }
       var pos = slotPos(s.station, list.indexOf(s.id), list.length);
       b.style.left = pos.left + '%';
       b.style.top = pos.top + '%';
-      b.className = 'kid ' + lvl(s.participation);
+      b.className = 'kid ' + lvl(s.participation) + ' act-' + s.station;
       b.setAttribute('aria-pressed', selected === s.id ? 'true' : 'false');
       b.setAttribute('aria-label', game.students[s.id].name + ', ' + E.TYPES[s.type].label + ', 참여도 ' + s.participation + ', ' + E.STATIONS[s.station] + ' 스테이션' + (s.gear ? ', 용구 바뀜' : ''));
       var bar = b.querySelector('.bar');
@@ -863,7 +1175,11 @@ body.fast .ball { left: 45%; }
         '<span class="cost">' + S.cost + '포인트<br><kbd>' + (k + 1) + '</kbd></span></button>';
     }).join('');
     document.querySelectorAll('.sbtn').forEach(function (btn) {
-      btn.addEventListener('click', function () { if (sel) act({ type: 'support', student: sel.id, support: btn.dataset.sup }); });
+      btn.addEventListener('click', function () {
+        if (!sel) return;
+        var from = btn.getBoundingClientRect();
+        if (userAct({ type: 'support', student: sel.id, support: btn.dataset.sup })) flyIcon(btn.dataset.sup, from, kids[sel.id]);
+      });
     });
 
     // 정지 신호
@@ -875,7 +1191,7 @@ body.fast .ball { left: 45%; }
         icon(sg) + '<span><b>' + E.SIGNALS[sg].label + (on ? '<span class="used">✓</span>' : '') + '</b><small>1포인트 · 키 ' + (k + 6) + '</small></span></button>';
     }).join('');
     document.querySelectorAll('[data-sig]').forEach(function (btn) {
-      btn.addEventListener('click', function () { act({ type: 'signal', signal: btn.dataset.sig }); });
+      btn.addEventListener('click', function () { userAct({ type: 'signal', signal: btn.dataset.sig }); });
     });
 
     $('#endBtn').disabled = obs.done;
@@ -923,13 +1239,37 @@ body.fast .ball { left: 45%; }
     var pts = track.map(function (v, i) { return (n === 1 ? 0 : (i * w / (n - 1))).toFixed(1) + ',' + (h - v / 100 * h).toFixed(1); }).join(' ');
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="' + w + '" y1="' + (h - 0.3 * h) + '" y2="' + (h - 0.3 * h) + '" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="' + pts + '"/></svg>';
   }
+  function turnSupports() {
+    var out = [], cur = game.students.map(function () { return []; });
+    actions.forEach(function (a) {
+      if (a.type === 'support') cur[a.student].push(a.support);
+      if (a.type === 'end') { out.push(cur); cur = game.students.map(function () { return []; }); }
+    });
+    return out;
+  }
+  function timeline(i, per) {
+    var cnt = { good: 0, miss: 0, bad: 0 };
+    var cells = game.log.map(function (l, t) {
+      var n = l.events[i].notes, sids = per[t] ? per[t][i] : [];
+      var has = function (x) { return n.indexOf(x) >= 0; };
+      var cls = has('incident') || has('rotation-shock') ? 'bad'
+        : (has('hit') || has('hit-repeat') || has('gear-on') || has('gear-hold')) ? 'good'
+          : n.some(function (x) { return x.indexOf('miss:') === 0; }) ? 'miss' : '';
+      if (cls) cnt[cls] += 1;
+      var mark = has('incident') ? '<i></i>' : has('safe-stop') ? '<i class="ok"></i>' : '';
+      var ic = sids.length ? icon(sids[0]) : (has('gear-hold') ? icon('GEAR') : '');
+      return '<span class="c ' + cls + '" style="animation-delay:' + ((i * 8 + t) * 25) + 'ms">' + ic + mark + '</span>';
+    }).join('');
+    return '<div class="tl" role="img" aria-label="5분 단위 기록: 효과 ' + cnt.good + '번, 반응 없음 ' + cnt.miss + '번, 부딪힘·흔들림 ' + cnt.bad + '번">' + cells + '</div>';
+  }
   function showEnd() {
     var sc = E.score(game);
     $('#endScore').textContent = sc.score;
     var band = $('#endBand'); band.textContent = sc.band.label; band.className = 'band ' + sc.band.id;
     $('#endAllIn').textContent = sc.allIn ? '한 명도 빠짐없이 달성! 40분 내내 벤치에 앉은 학생이 없었다.' : '벤치에 앉은 학생이 있었다 (참여도 30 아래). 다시 해서 모두를 지켜 보자.';
-    $('#endTracks').innerHTML = game.students.map(function (s) {
-      return '<div class="trk"><b>' + esc(s.name) + '</b> <span class="fine">' + E.TYPES[s.type].label + ' · 최저 ' + s.minSeen + '</span>' + spark(s.track) + '</div>';
+    var per = turnSupports();
+    $('#endTracks').innerHTML = game.students.map(function (s, i) {
+      return '<div class="trk"><b>' + esc(s.name) + '</b> <span class="fine">' + E.TYPES[s.type].label + ' · 최저 ' + s.minSeen + '</span>' + spark(s.track) + timeline(i, per) + '</div>';
     }).join('');
     $('#endTips').innerHTML = tipsFor().map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     $('#nextTierBtn').disabled = !E.TIERS[game.tier + 1];
@@ -958,7 +1298,8 @@ body.fast .ball { left: 45%; }
 
   $('#goBtn').addEventListener('click', function () { close('#startOv'); startGame(tier, seed); $('#endBtn').focus({ preventScroll: true }); });
   $('#seedBtn').addEventListener('click', function () { seed = randomSeed(); renderTiers(); });
-  $('#endBtn').addEventListener('click', function () { act({ type: 'end' }); });
+  $('#endBtn').addEventListener('click', function () { userAct({ type: 'end' }); });
+  $('#gym').addEventListener('click', function (e) { if (fx.busy && !e.target.closest('.kid')) finishFx(); });
   $('#undoBtn').addEventListener('click', undo);
   $('#pauseBtn').addEventListener('click', function () { pause(true); });
   $('#resumeBtn').addEventListener('click', function () { pause(false); });
@@ -973,11 +1314,11 @@ body.fast .ball { left: 45%; }
     if (e.key === 'Escape') { if ($('#pauseOv').classList.contains('show')) pause(false); else if (!$('#startOv').classList.contains('show') && !$('#endOv').classList.contains('show')) pause(true); return; }
     if (paused || !game || game.done || $('#startOv').classList.contains('show')) return;
     var n = Number(e.key);
-    if (n >= 1 && n <= 5 && selected !== null) act({ type: 'support', student: selected, support: E.SUPPORT_IDS[n - 1] });
-    else if (n === 6) act({ type: 'signal', signal: 'WHISTLE' });
-    else if (n === 7) act({ type: 'signal', signal: 'FLAG' });
-    else if (e.key === 'n' || e.key === 'N') act({ type: 'end' });
-    else if (e.key === 'z' || e.key === 'Z') undo();
+    if (n >= 1 && n <= 5 && selected !== null) userAct({ type: 'support', student: selected, support: E.SUPPORT_IDS[n - 1] });
+    else if (n === 6) userAct({ type: 'signal', signal: 'WHISTLE' });
+    else if (n === 7) userAct({ type: 'signal', signal: 'FLAG' });
+    else if (e.key === 'n' || e.key === 'N') userAct({ type: 'end' });
+    else if (e.key === 'z' || e.key === 'Z') { if (fx.busy) finishFx(); else undo(); }
   });
   window.addEventListener('resize', function () { if (game) renderHint(E.observe(game)); });
 
@@ -990,6 +1331,9 @@ body.fast .ball { left: 45%; }
     score: function () { return E.score(game); },
     hash: function () { return E.hash(game); },
     suggest: function () { return E.informedPolicy(game); },
+    busy: function () { return fx.busy; },
+    skip: function () { finishFx(); },
+    motion: function () { return MOTION; },
     engine: E
   };
 

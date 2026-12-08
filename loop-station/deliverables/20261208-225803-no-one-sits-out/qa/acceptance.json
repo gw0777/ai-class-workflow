@@ -9,14 +9,36 @@
     "interactionFeedback": "pending"
   },
   "referenceAttainment": "pending",
-  "visualReview": { "reviewer": "pending", "verdict": "pending", "note": "에이전트가 qa/local 스크린샷 12장을 직접 보고 겹침·잘림·줄바꿈 결함 3건을 고쳤다. 사람 시각 검토는 아직 없다." },
-  "ownerAcceptance": { "owner": "pending", "verdict": "pending" },
+  "visualReview": {
+    "reviewer": "pending",
+    "verdict": "pending",
+    "note": "에이전트가 qa/local 스크린샷(정적 12장 + 모션 연출 2장)을 직접 보고 겹침·잘림·줄바꿈 결함과, 연출 중 지난 수치·안내 말풍선이 남는 결함, 휴대폰에서 체육관이 화면 밖에 있는 결함을 고쳤다. 사람 시각 검토는 아직 없다."
+  },
+  "ownerAcceptance": {
+    "owner": "pending",
+    "verdict": "pending"
+  },
   "rounds": [
     {
       "round": 0,
       "kind": "provisional build (owner asked for forced execution, clarify skipped)",
       "ownerWords": "내가 하는 일에 이 스킬 깔고 갈만한 것 지금 햊해줘 / 적극 수행 강제 실행 결과까지",
       "status": "awaiting first play"
+    },
+    {
+      "round": 1,
+      "kind": "owner feedback → motion revision",
+      "ownerWords": "K3·K4 해석 맞아, 카드 이름도 그대로 가자 다ㄴ 모모션션그그을 적적ㄱ극 사사용용한 움움직직임임과 이이해 중중심심의",
+      "interpretation": "글자가 두 번씩 찍히고 끝이 잘린 메시지를 '다만 모션그래픽을 적극 사용한, 움직임과 이해 중심의 (게임으로)'로 읽었다. 잘린 뒷부분이 다른 뜻이면 다음 라운드에서 고친다.",
+      "decisions": [
+        "K3·K4 해석과 카드 이름은 그대로 확정(design/knowledge.json ownerAnswers).",
+        "규칙 엔진은 건드리지 않는다: 모션은 표현 층에만 넣어 결정성·브라우저=헤드리스 동일성을 유지한다.",
+        "움직임: 학생이 스테이션 활동(던지기 팔 휘두름·달리기 왕복·균형 팔 벌림)을 몸으로 하고, 참여도가 낮으면 앉아 있다.",
+        "이해: '다음 5분'을 누르면 원인→결과를 순서대로 보여 준다 — ① 공 사건(신호 파동/깃발, 공이 실제 경로로 굴러가며 지각한 학생은 멈추고 못 한 학생은 '쿵'), ② 지원 카드가 학생에게 닿는 모습(맞으면 또렷하게 '효과!', 안 맞으면 흐려지며 '반응 없음'), ③ 자리 이동(예고 없으면 '갑작스러운 이동?!').",
+        "연출은 건너뛸 수 있고(버튼·체육관 클릭·키), 동작 줄이기 환경에서는 연출 없이 바로 결과를 보여 준다.",
+        "결과 화면에 학생별 8칸 타임라인(5분마다 효과/반응 없음/흔들림, 신호 표시)을 넣어 어떤 결정이 어떤 결과를 냈는지 되짚게 한다."
+      ],
+      "status": "awaiting owner play"
     }
   ]
 }
