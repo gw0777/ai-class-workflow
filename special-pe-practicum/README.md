@@ -70,6 +70,12 @@ special-pe-practicum/
     └── tests/test_lab.py
 ```
 
+## 부록 — 수업 운영 게임 「한 명도 빠짐없이」 ([`loop-station/deliverables/20261208-225803-no-one-sits-out/`](../loop-station/deliverables/20261208-225803-no-one-sits-out/README.md))
+[HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything)(MIT) 방법론을 이 파이프라인에 적용한 브라우저 게임입니다.
+위 n8n `Competency Engine`의 장애유형별 핵심 적합화 5종과 65/40 컷오프가 그대로 게임의 결정 규칙(K1–K6)이 됩니다.
+실습생은 스테이션 수업 40분 동안 5분마다 지원 포인트를 나눠 쓰고, 공이 굴러오면 학생이 지각할 수 있는 정지 신호(호루라기·깃발)를 고릅니다.
+`index.html` 한 파일로 열리며, 헤드리스 에이전트 환경(`agents/run.mjs`)과 6가지 자동 검증(`qa/verify.mjs`, 6/6 통과)을 함께 제공합니다.
+
 ## 부록 — Code Mode 비교 실습 ([`code-mode-lab/`](code-mode-lab/README.md))
 같은 연습용 진단 기록 40건을 Code Mode **켜고 한 번, 끄고 한 번** 똑같이 판정시켜 정확도·도구 호출·토큰·시간을 비교합니다.
 판정 정답은 위 n8n `Competency Engine`(65/40 컷오프·결손 5종·장애유형 5종)을 그대로 옮긴 엔진이며,

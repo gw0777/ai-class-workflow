@@ -1,0 +1,213 @@
+#!/usr/bin/env node
+// Game-Anything 방식 6가지 검사를 이 게임에 맞게 자동으로 돌리고 qa/verification.json에 남긴다.
+//   node qa/verify.mjs            (스크린샷은 qa/local/ — 커밋하지 않는 로컬 증거)
+// 자동 결과는 입장 관문(entry gate)일 뿐이다. 사람 플레이 판정은 qa/acceptance.json에서 따로 받는다.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import { GAME_HTML, buildDigest, loadEngine } from '../agents/engine-loader.mjs';
+import { baselines, ablation, episode } from '../agents/run.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL = path.join(HERE, 'local');
+const URL0 = pathToFileURL(GAME_HTML).href;
+const E = loadEngine();
+
+const checks = [];
+function record(id, title, pass, details, pendingHuman = null) {
+  checks.push({ id, title, pass, details, ...(pendingHuman ? { human: { status: 'pending', needs: pendingHuman } } : {}) });
+  console.log(`${pass ? 'PASS' : 'FAIL'} ${id} — ${title}`);
+}
+
+function loadPlaywright() {
+  try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
+}
+
+async function browserChecks(pw) {
+  mkdirSync(LOCAL, { recursive: true });
+  const browser = await pw.chromium.launch();
+  const out = { errors: [], shots: [], parity: [], layout: [], newcomer: {}, play: {} };
+  const watch = (page, tag) => {
+    page.on('console', (m) => { if (m.type() === 'error') out.errors.push(`${tag}: ${m.text()}`); });
+    page.on('pageerror', (e) => out.errors.push(`${tag}: ${e.message}`));
+  };
+
+  // 1) 실제 입력으로 열고, 고르고, 끝까지 두고, 다시 하기
+  {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    watch(page, 'play');
+    await page.goto(`${URL0}?tier=2&seed=17`);
+    out.play.startVisible = await page.isVisible('#startOv.show');
+    out.newcomer.goalText = (await page.textContent('#startOv .lead')).trim();
+    out.newcomer.hook = (await page.textContent('#startOv .hook')).trim();
+    await page.click('#goBtn');
+    out.newcomer.hintAfterStart = await page.isVisible('#hint');
+    out.newcomer.hintText = (await page.textContent('#hint')).trim();
+    const firstHash = await page.evaluate(() => window.__game.hash());
+    // 학생 → 지원 카드 → 다음 5분 (사람이 하는 클릭 그대로)
+    await page.locator('.kid').nth(0).click();
+    await page.locator('.sbtn[data-sup]:not([disabled])').first().click();
+    out.newcomer.hintAfterSupport = (await page.textContent('#hint')).trim();
+    await page.click('#endBtn');
+    out.play.logAfterFirstTurn = await page.locator('#log li').count();
+    out.newcomer.hintGoneAfterFirstTurn = !(await page.isVisible('#hint'));
+    // 나머지는 정보 기반 정책으로 끝까지 (같은 엔진, 같은 창구)
+    await page.evaluate(() => {
+      const g = window.__game;
+      let guard = 400;
+      while (!g.observe().done && guard-- > 0) g.act(g.suggest());
+    });
+    out.play.resultVisible = await page.isVisible('#endOv.show');
+    out.play.resultScore = Number(await page.textContent('#endScore'));
+    out.play.band = (await page.textContent('#endBand')).trim();
+    await page.click('#againBtn');
+    out.play.retryHash = await page.evaluate(() => window.__game.hash());
+    out.play.retrySame = out.play.retryHash === firstHash;
+    await page.close();
+  }
+
+  // 2) 브라우저 ↔ 헤드리스 동일성 (같은 시드·같은 행동)
+  {
+    const page = await browser.newPage();
+    watch(page, 'parity');
+    await page.goto(`${URL0}?fast=1&autostart=1&tier=1&seed=1`);
+    for (const [tier, seed] of [[1, 17], [2, 17], [3, 17], [2, 100003], [3, 100042]]) {
+      const node = episode({ tier, seed, policy: 'informed' });
+      const browserHash = await page.evaluate(({ tier, seed, actions }) => {
+        window.__game.start(tier, seed);
+        actions.forEach((a) => window.__game.act(a));
+        return window.__game.hash();
+      }, { tier, seed, actions: node.actions });
+      out.parity.push({ tier, seed, node: node.hash, browser: browserHash, same: node.hash === browserHash });
+    }
+    await page.close();
+  }
+
+  // 3) 화면: 데스크톱·휴대폰 × 라이트·다크 — 첫 화면, 공 사건이 있는 한복판, 결과
+  const viewports = [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]];
+  for (const [vp, size] of viewports) {
+    for (const scheme of ['light', 'dark']) {
+      const ctx = await browser.newContext({ viewport: size, colorScheme: scheme, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      watch(page, `${vp}-${scheme}`);
+      await page.goto(`${URL0}?fast=1&tier=2&seed=17`);
+      const tag = `${vp}-${scheme}`;
+      const shot = async (name) => { const f = path.join(LOCAL, `${tag}-${name}.png`); await page.screenshot({ path: f }); out.shots.push(path.relative(HERE, f)); };
+      await shot('1-start');
+      await page.click('#goBtn');
+      // 공이 굴러오는 5분까지 진행 (정보 기반 정책으로 그 전까지 둔다)
+      await page.evaluate(() => {
+        const g = window.__game;
+        let guard = 300;
+        while (g.observe().hazardStation === null && !g.observe().done && guard-- > 0) g.act(g.suggest());
+        // 공이 굴러오는 5분: 끝내기 직전까지만 두고 멈춘다
+        while (guard-- > 0) { const a = g.suggest(); if (a.type === 'end') break; g.act(a); }
+        const hz = g.observe().hazardStation;
+        const i = g.observe().students.findIndex((s) => s.station === hz);
+        if (i >= 0) g.select(i);
+      });
+      await shot('2-hazard');
+      const layout = await page.evaluate(() => {
+        const gym = document.querySelector('#gym').getBoundingClientRect();
+        const ks = [...document.querySelectorAll('.kid')].map((k) => k.getBoundingClientRect());
+        let overlaps = 0;
+        for (let a = 0; a < ks.length; a++) for (let b = a + 1; b < ks.length; b++) {
+          const A = ks[a], Bx = ks[b];
+          const ix = Math.min(A.right, Bx.right) - Math.max(A.left, Bx.left);
+          const iy = Math.min(A.bottom, Bx.bottom) - Math.max(A.top, Bx.top);
+          if (ix > 6 && iy > 6) overlaps++;
+        }
+        const outside = ks.filter((r) => r.left < gym.left - 2 || r.right > gym.right + 2 || r.top < gym.top - 30 || r.bottom > gym.bottom + 2).length;
+        const tooSmall = [...document.querySelectorAll('.kid, .sbtn, .btn')].filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && (r.height < 40 || r.width < 40);
+        }).length;
+        const unnamed = [...document.querySelectorAll('button')].filter((b) => !(b.getAttribute('aria-label') || b.textContent).trim()).length;
+        return { overlaps, outside, tooSmall, unnamed, hscroll: document.scrollingElement.scrollWidth > window.innerWidth + 1 };
+      });
+      out.layout.push({ tag, ...layout });
+      await page.evaluate(() => { const g = window.__game; let guard = 300; while (!g.observe().done && guard-- > 0) g.act(g.suggest()); });
+      await shot('3-result');
+      await ctx.close();
+    }
+  }
+
+  // 4) 동작 줄이기 환경
+  {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    watch(page, 'reduced-motion');
+    await page.goto(`${URL0}?tier=3&seed=5`);
+    await page.click('#goBtn');
+    out.reducedMotion = await page.evaluate(() => getComputedStyle(document.querySelector('.kid .fig')).animationName);
+    await ctx.close();
+  }
+
+  await browser.close();
+  return out;
+}
+
+const digest = buildDigest();
+console.log(`candidate ${digest}`);
+
+const base = baselines({ split: 'heldout', n: 100 });
+const abl = ablation({ split: 'heldout', n: 100 });
+writeFileSync(path.join(HERE, 'baselines.json'), JSON.stringify(base, null, 2) + '\n');
+writeFileSync(path.join(HERE, 'ablation.json'), JSON.stringify(abl, null, 2) + '\n');
+
+const pw = loadPlaywright();
+let b = null;
+if (pw) b = await browserChecks(pw);
+else console.log('Playwright 없음: 브라우저 검사 건너뜀 (헤드리스 검사만 실행)');
+
+// ① 열리고 플레이된다
+record('opens-and-plays', '열리고, 끝까지 두고, 다시 할 수 있다',
+  !!b && b.errors.length === 0 && b.play.startVisible && b.play.logAfterFirstTurn > 0 && b.play.resultVisible && b.play.retrySame,
+  b ? { consoleErrors: b.errors, ...b.play } : 'browser not run');
+
+// ② 처음 보는 사람이 할 일을 안다 (자동 대리 지표 — 사람 관찰은 대기)
+record('newcomer-knows', '처음 보는 사람이 첫 화면에서 할 일을 안다 (자동 대리 지표)',
+  !!b && !!b.newcomer.goalText && b.newcomer.hintAfterStart && b.newcomer.hintGoneAfterFirstTurn && b.layout.every((l) => l.unnamed === 0),
+  b ? b.newcomer : 'browser not run',
+  '처음 보는 실습생 1명이 5초 시점에 자기 할 일을 말하고, 1분 안에 첫 지원을 쓰는지 관찰');
+
+// ③ 선택한 스타일로 보기 좋다 (자동: 겹침·넘침·터치 크기 / 사람: 시각 검토 대기)
+record('looks-good', '데스크톱·휴대폰, 라이트·다크에서 깨지지 않는다 (자동 배치 검사)',
+  !!b && b.layout.every((l) => l.overlaps === 0 && l.outside === 0 && l.tooSmall === 0 && !l.hscroll),
+  b ? { layout: b.layout, screenshots: b.shots, reducedMotionAnimation: b.reducedMotion } : 'browser not run',
+  '시각 검토자가 qa/local/ 스크린샷 12장을 보고 판정');
+
+// ④ 재미있고 공정하다: 정보 기반 > 무작위, 난도 상승
+const tiers = ['tier1', 'tier2', 'tier3'];
+const informedBeats = tiers.every((t) => base[t].informed.mean > base[t].random.mean + 30);
+const ramps = base.tier1.informed.mean > base.tier2.informed.mean && base.tier2.informed.mean > base.tier3.informed.mean;
+record('fun-and-fair', '규칙을 아는 플레이가 무작위보다 확실히 낫고, 수업이 갈수록 어려워진다',
+  informedBeats && ramps,
+  { split: base.split, means: Object.fromEntries(tiers.map((t) => [t, { random: base[t].random.mean, informed: base[t].informed.mean }])) },
+  '실습생이 같은 시드를 1회차·5회차로 플레이한 점수 기록');
+
+// ⑤ 기록된 규칙이 결과를 결정한다: 규칙을 섞으면 같은 행동의 결과가 바뀌고 점수가 무너진다
+const ruleDecides = tiers.every((t) => abl[t].outcomeChangedRate === 1 && abl[t].sourcedRules.mean - abl[t].sameActionsAblatedRules.mean >= 30);
+record('rules-decide', '결정 규칙을 섞으면(절제) 같은 시드·같은 행동의 결과가 달라진다',
+  ruleDecides,
+  Object.fromEntries(tiers.map((t) => [t, { sourced: abl[t].sourcedRules.mean, sameActionsAblated: abl[t].sameActionsAblatedRules.mean, informedUnderAblated: abl[t].informedUnderAblatedRules.mean, changedRate: abl[t].outcomeChangedRate }])));
+
+// ⑥ 재현·학습 가능: 헤드리스 2회 동일 + 브라우저와 동일
+const again = [[1, 17], [2, 17], [3, 17]].every(([tier, seed]) => episode({ tier, seed }).hash === episode({ tier, seed }).hash);
+record('replays-and-trains', '같은 시드·같은 행동은 헤드리스 두 번, 브라우저와도 같은 결과',
+  again && !!b && b.parity.every((p) => p.same),
+  { headlessRepeat: again, parity: b ? b.parity : 'browser not run', legalActionMask: true, observationHidesRules: !/core|perceives/.test(JSON.stringify(E.observe(E.createGame({ tier: 3, seed: 1 })))) });
+
+const report = {
+  version: 1,
+  candidate: { file: 'index.html', buildDigest: digest },
+  ranAt: new Date().toISOString(),
+  runner: `node ${process.version}${pw ? ', playwright chromium' : ''}`,
+  checks,
+  allAutomatedPassed: checks.every((c) => c.pass),
+  note: '자동 결과는 입장 관문이다. 사람 판정(안정성·플레이·외관·반응 4등급, 시각 검토, 소유자 수락)은 qa/acceptance.json에서 pending 상태다.',
+};
+writeFileSync(path.join(HERE, 'verification.json'), JSON.stringify(report, null, 2) + '\n');
+console.log(`\n${checks.filter((c) => c.pass).length}/${checks.length} automated checks passed → qa/verification.json`);
+process.exit(report.allAutomatedPassed ? 0 : 1);

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>한 명도 빠짐없이 — 특수체육 스테이션 수업</title>
+<style>
+:root {
+  --bg: #f4efe6; --ink: #1f2328; --muted: #57606a; --card: #ffffff; --line: #d0c6b6;
+  --floor: #e8c98f; --floor2: #dfbb7a; --court: #ffffff; --accent: #0b6bcb; --accent-ink: #ffffff;
+  --good: #1a7f37; --bad: #c4352b; --warn: #9a6700; --chip: #eef2f6; --shadow: 0 2px 10px rgba(0,0,0,.08);
+  --zone1: rgba(11,107,203,.10); --zone2: rgba(26,127,55,.10); --zone3: rgba(130,80,223,.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c; --ink: #e6edf3; --muted: #a7b0ba; --card: #1d2229; --line: #39414b;
+    --floor: #5a4129; --floor2: #4d3722; --court: #f0e6d2; --accent: #4fa3ff; --accent-ink: #0b1118;
+    --good: #4ac26b; --bad: #ff7b72; --warn: #e3b341; --chip: #262c35; --shadow: 0 2px 10px rgba(0,0,0,.4);
+    --zone1: rgba(79,163,255,.14); --zone2: rgba(74,194,107,.14); --zone3: rgba(188,140,255,.14);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+header.top { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .7rem 1rem; border-bottom: 1px solid var(--line); }
+.brand h1 { font-size: 1.15rem; margin: 0; letter-spacing: -.01em; }
+.brand p { margin: 0; font-size: .8rem; color: var(--muted); }
+.topctl { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: .45rem .75rem; cursor: pointer; min-height: 40px; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.pill { font-size: .78rem; padding: .2rem .55rem; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+
+main.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "gym panel" "log panel"; grid-template-rows: auto 1fr; gap: 1rem; padding: 1rem; max-width: 1240px; margin: 0 auto; align-items: start; }
+.gymwrap { grid-area: gym; } aside.panel { grid-area: panel; } .logwrap { grid-area: log; }
+@media (max-width: 900px) { main.layout { grid-template-columns: 1fr; grid-template-areas: "gym" "panel" "log"; padding: .6rem; gap: .6rem; } }
+
+.hud { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+.hud .clock { font-weight: 800; font-variant-numeric: tabular-nums; }
+.dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+.dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); }
+.dot.on { background: var(--accent); }
+.hud .alert { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--ink); border: 1px solid var(--warn); }
+.hud .danger { background: color-mix(in srgb, var(--bad) 16%, transparent); border: 1px solid var(--bad); color: var(--ink); }
+
+.gym { position: relative; aspect-ratio: 16 / 9; min-height: 300px; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  background: repeating-linear-gradient(90deg, var(--floor) 0 46px, var(--floor2) 46px 48px); border: 3px solid var(--court); }
+@media (max-width: 900px) { .gym { aspect-ratio: auto; height: 340px; } }
+.zone { position: absolute; top: 0; bottom: 0; width: 33.333%; border-right: 2px dashed color-mix(in srgb, var(--court) 70%, transparent); }
+.zone:last-of-type { border-right: 0; }
+.zone[data-i="0"] { left: 0; background: var(--zone1); }
+.zone[data-i="1"] { left: 33.333%; background: var(--zone2); }
+.zone[data-i="2"] { left: 66.666%; background: var(--zone3); }
+.zone h3 { margin: 0; position: absolute; top: 8px; left: 10px; font-size: .85rem; background: var(--card); padding: .1rem .5rem; border-radius: 8px; box-shadow: var(--shadow); }
+.zone .prop { position: absolute; pointer-events: none; }
+.prop.target { right: 10px; top: 42px; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle, #c4352b 0 18%, #fff 18% 36%, #c4352b 36% 54%, #fff 54% 72%, #c4352b 72% 100%); opacity: .85; }
+.prop.lane { left: 12%; right: 12%; bottom: 14px; height: 30px; border-top: 3px solid var(--court); border-bottom: 3px solid var(--court); opacity: .8; }
+.prop.cone { bottom: 26px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 18px solid #f08c00; }
+.prop.beam { left: 14%; right: 14%; bottom: 22px; height: 12px; border-radius: 6px; background: #8a5a2b; box-shadow: 0 6px 0 -2px rgba(0,0,0,.25); }
+.zone.hazard { box-shadow: inset 0 0 0 4px var(--bad); animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--bad) 50%, transparent); } }
+.ball { position: absolute; top: 38%; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #e8590c 60%); border: 2px solid #7a2e05; animation: roll 2.2s linear infinite; }
+@keyframes roll { from { left: -30px; transform: rotate(0); } to { left: calc(100% + 10px); transform: rotate(720deg); } }
+.warnbox { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; background: var(--card); border: 2px solid var(--bad); border-radius: 10px; padding: .3rem .5rem; font-size: .78rem; font-weight: 700; text-align: center; }
+.sigshow { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+.warnbox .wshort { display: none; }
+@media (max-width: 900px) { .warnbox { padding: .2rem .3rem; white-space: nowrap; } .warnbox .wlong { display: none; } .warnbox .wshort { display: inline; } }
+
+.kid { position: absolute; width: 72px; margin-left: -36px; margin-top: -40px; border: 0; background: transparent; cursor: pointer; padding: 2px; border-radius: 12px;
+  transition: left .7s ease, top .7s ease; text-align: center; }
+.kid[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 3px solid var(--accent); }
+.fig { position: relative; width: 44px; height: 54px; margin: 0 auto; }
+.fig .head { position: absolute; left: 10px; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #f1c9a5; border: 2px solid rgba(0,0,0,.35); }
+.fig .head::before, .fig .head::after { content: ""; position: absolute; top: 9px; width: 3px; height: 3px; border-radius: 50%; background: #222; }
+.fig .head::before { left: 6px; } .fig .head::after { right: 6px; }
+.fig .body { position: absolute; left: 7px; top: 24px; width: 30px; height: 26px; border-radius: 10px 10px 6px 6px; background: var(--shirt); border: 2px solid rgba(0,0,0,.35); }
+.kid.high .fig { animation: hop .9s ease-in-out infinite; }
+.kid.mid .fig { animation: sway 1.8s ease-in-out infinite; }
+.kid.low .fig { transform: translateY(10px) scale(.92); filter: grayscale(.8); }
+.kid.low .fig::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -6px; height: 8px; border-radius: 3px; background: #7c5a35; }
+@keyframes hop { 50% { transform: translateY(-7px); } }
+@keyframes sway { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.kid .nm { display: block; font-size: .76rem; font-weight: 700; background: var(--card); border-radius: 6px; padding: 0 4px; margin-top: 2px; }
+.kid .tag { display: block; font-size: .66rem; color: var(--muted); background: var(--card); border-radius: 6px; margin-top: 1px; }
+.bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 15%, transparent); overflow: hidden; margin-top: 2px; }
+.bar > i { display: block; height: 100%; background: var(--good); transition: width .5s ease; }
+.bar.mid > i { background: var(--warn); } .bar.low > i { background: var(--bad); }
+.kid .chips { position: absolute; top: -4px; right: -2px; display: flex; gap: 2px; }
+.kid .chips svg { width: 18px; height: 18px; background: var(--card); border-radius: 50%; padding: 2px; border: 1px solid var(--line); }
+.delta { position: absolute; left: 50%; top: -26px; transform: translateX(-50%); font-size: .72rem; font-weight: 800; white-space: nowrap; padding: 1px 6px; border-radius: 8px; background: var(--card); border: 2px solid var(--muted); }
+.delta.good { border-color: var(--good); color: var(--good); } .delta.bad { border-color: var(--bad); color: var(--bad); }
+.delta.pop { animation: pop .5s ease-out; }
+@keyframes pop { from { transform: translate(-50%, 10px) scale(.6); opacity: 0; } }
+
+.hint { position: absolute; z-index: 5; max-width: 230px; background: var(--ink); color: var(--bg); font-size: .82rem; font-weight: 600; padding: .45rem .6rem; border-radius: 10px; box-shadow: var(--shadow); pointer-events: none; }
+.hint::after { content: ""; position: absolute; left: 22px; bottom: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+.hint.below::after { bottom: auto; top: -8px; border-top: 0; border-bottom: 8px solid var(--ink); }
+
+aside.panel { display: flex; flex-direction: column; gap: .7rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .75rem; box-shadow: var(--shadow); }
+.card h2 { font-size: .95rem; margin: 0 0 .4rem; }
+.who { display: grid; grid-template-columns: auto 1fr; gap: .1rem .6rem; font-size: .86rem; }
+.who dt { color: var(--muted); } .who dd { margin: 0; font-weight: 600; }
+.sup { display: grid; grid-template-columns: 1fr; gap: .4rem; }
+.sbtn { display: grid; grid-template-columns: 30px 1fr auto; gap: .5rem; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: .4rem .55rem; cursor: pointer; min-height: 48px; }
+.sbtn:hover:not(:disabled) { border-color: var(--accent); }
+.sbtn:disabled { opacity: .42; cursor: not-allowed; }
+.sbtn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.sbtn.on:disabled { opacity: 1; }
+.sbtn .used { display: inline-block; margin-left: .3rem; font-size: .68rem; font-weight: 800; color: var(--accent); }
+.sbtn svg { width: 28px; height: 28px; }
+.sbtn b { display: block; font-size: .88rem; } .sbtn small { display: block; color: var(--muted); font-size: .74rem; line-height: 1.3; }
+.cost { font-size: .72rem; color: var(--muted); white-space: nowrap; text-align: right; }
+.cost kbd { display: inline-block; font-family: inherit; font-size: .66rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-top: 2px; }
+.sigrow { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.sigrow .sbtn { grid-template-columns: 28px 1fr; }
+.sigrow .sbtn b { white-space: nowrap; }
+.endrow { display: grid; grid-template-columns: auto 1fr; gap: .4rem; }
+@media (max-width: 900px) {
+  .endrow { position: sticky; bottom: 0; z-index: 10; background: var(--bg); padding: .5rem 0 calc(.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); order: 99; }
+  .who { grid-template-columns: auto 1fr auto 1fr; }
+  .sbtn small { font-size: .72rem; }
+}
+.log { font-size: .8rem; max-height: 210px; overflow: auto; margin: 0; padding-left: 1.1rem; }
+.log li { margin: .15rem 0; }
+.log .g { color: var(--good); } .log .b { color: var(--bad); } .log .m { color: var(--muted); }
+
+.overlay { position: fixed; inset: 0; background: rgba(10,12,16,.62); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 20; }
+.overlay.show { display: flex; }
+.sheet { background: var(--card); color: var(--ink); border-radius: 16px; max-width: 560px; width: 100%; padding: 1.2rem 1.3rem; box-shadow: 0 10px 40px rgba(0,0,0,.35); max-height: 92vh; overflow: auto; }
+.sheet h2 { margin: 0 0 .3rem; font-size: 1.35rem; }
+.sheet .lead { color: var(--muted); margin: 0 0 .8rem; }
+.hook { border-left: 4px solid var(--accent); padding: .3rem .7rem; background: var(--chip); border-radius: 0 8px 8px 0; font-weight: 700; margin: .6rem 0; }
+.tiers { display: grid; gap: .45rem; margin: .7rem 0; }
+.tierbtn { display: grid; grid-template-columns: 1fr auto; align-items: center; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: .55rem .7rem; background: var(--card); cursor: pointer; }
+.tierbtn[aria-pressed="true"] { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.tierbtn small { color: var(--muted); }
+.score { font-size: 3.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.band { display: inline-block; margin-left: .5rem; padding: .25rem .7rem; border-radius: 999px; font-weight: 800; vertical-align: middle; }
+.band.lead { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); }
+.band.coteach { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--warn); }
+.band.assist { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; margin: .7rem 0; }
+.trk { border: 1px solid var(--line); border-radius: 10px; padding: .35rem .5rem; font-size: .78rem; }
+.trk svg { width: 100%; height: 38px; display: block; }
+.tips { margin: .4rem 0 .8rem; padding-left: 1.1rem; font-size: .88rem; }
+.fine { font-size: .74rem; color: var(--muted); }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kid, .bar > i { transition: none; }
+  .kid.high .fig, .kid.mid .fig, .zone.hazard, .ball, .delta.pop { animation: none; }
+  .ball { left: 45%; }
+}
+body.fast .kid, body.fast .bar > i { transition: none; }
+body.fast .kid.high .fig, body.fast .kid.mid .fig, body.fast .zone.hazard, body.fast .ball, body.fast .delta.pop { animation: none; }
+body.fast .ball { left: 45%; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-STRUCT" viewBox="0 0 32 32"><rect x="3" y="8" width="8" height="10" rx="2" fill="#4c8bf5"/><rect x="12" y="8" width="8" height="10" rx="2" fill="#f5a524"/><rect x="21" y="8" width="8" height="10" rx="2" fill="#2fb36d"/><path d="M5 23h22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M23 20l4 3-4 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-STEP" viewBox="0 0 32 32"><path d="M4 27h7v-6h7v-6h7V8" fill="none" stroke="#8250df" stroke-width="3.2" stroke-linejoin="round"/><circle cx="25" cy="5.5" r="2.6" fill="#8250df"/></symbol>
+  <symbol id="i-GEAR" viewBox="0 0 32 32"><circle cx="12" cy="17" r="8" fill="#e8590c"/><path d="M6 13c4 2 8 2 12 0M6 21c4-2 8-2 12 0" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M23 26l4-14 4 14z" fill="#f08c00"/></symbol>
+  <symbol id="i-SOUND" viewBox="0 0 32 32"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#0b6bcb"/><path d="M21 11c2 2.5 2 7.5 0 10M25 8c4 4.5 4 11.5 0 16" fill="none" stroke="#0b6bcb" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-SHOW" viewBox="0 0 32 32"><path d="M10 28c-3-3-4-7-4-11V12a2 2 0 014 0v4V6a2 2 0 014 0v9V5a2 2 0 014 0v10V7a2 2 0 014 0v12c0 4-1 7-4 9z" fill="#2fb36d" stroke="#14532d" stroke-width="1.2"/></symbol>
+  <symbol id="i-WHISTLE" viewBox="0 0 32 32"><circle cx="13" cy="19" r="8" fill="#9aa4ae" stroke="#4b5563" stroke-width="2"/><rect x="16" y="10" width="13" height="6" rx="2" fill="#9aa4ae" stroke="#4b5563" stroke-width="2"/><path d="M4 8l3 3M9 4l1 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-FLAG" viewBox="0 0 32 32"><path d="M7 3v27" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 4h18l-5 6 5 6H8z" fill="#c4352b"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <h1>한 명도 빠짐없이</h1>
+    <p>특수체육 스테이션 수업 · 40분 동안 모두가 뛰게 하라</p>
+  </div>
+  <div class="topctl">
+    <span class="pill" id="classInfo">수업 준비 중</span>
+    <button class="btn" id="pauseBtn" type="button" aria-keyshortcuts="Escape">멈춤</button>
+    <button class="btn" id="restartBtn" type="button">처음부터</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="gymwrap" aria-labelledby="gymTitle">
+    <h2 id="gymTitle" class="sr">체육관</h2>
+    <div class="hud" id="hud"></div>
+    <div class="gym" id="gym">
+      <div class="zone" data-i="0"><h3>던지기</h3><span class="prop target"></span></div>
+      <div class="zone" data-i="1"><h3>달리기</h3><span class="prop lane"></span><span class="prop cone" style="left:12%"></span><span class="prop cone" style="right:12%"></span></div>
+      <div class="zone" data-i="2"><h3>균형</h3><span class="prop beam"></span></div>
+      <div class="hint" id="hint" hidden></div>
+    </div>
+  </section>
+
+  <aside class="panel" aria-label="지도 패널">
+    <div class="card" id="whoCard">
+      <h2 id="whoTitle">학생을 고르세요</h2>
+      <dl class="who" id="who"></dl>
+    </div>
+    <div class="card">
+      <h2>지원 카드 <span class="pill" id="ptsPill"></span></h2>
+      <div class="sup" id="supports"></div>
+    </div>
+    <div class="card" id="sigCard">
+      <h2>정지 신호</h2>
+      <p class="fine" id="sigNote">공이 굴러오면 그 스테이션 학생을 멈춰 세울 신호를 고릅니다.</p>
+      <div class="sigrow" id="signals"></div>
+    </div>
+    <div class="endrow">
+      <button class="btn" id="undoBtn" type="button" aria-keyshortcuts="Z">되돌리기</button>
+      <button class="btn primary" id="endBtn" type="button" aria-keyshortcuts="N">다음 5분 ▶</button>
+    </div>
+  </aside>
+
+  <section class="card logwrap" aria-labelledby="logTitle">
+    <h2 id="logTitle">방금 5분</h2>
+    <ul class="log" id="log" aria-live="polite"><li class="m">아직 기록이 없습니다.</li></ul>
+  </section>
+</main>
+
+<div class="overlay" id="startOv" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="sheet">
+    <h2 id="startTitle">오늘의 체육관</h2>
+    <p class="lead">세 스테이션에서 학생들이 돌아가며 활동합니다. 5분마다 <b>지원 포인트</b>를 나눠 써서 아무도 벤치에 앉지 않게 하세요.</p>
+    <p class="hook">호루라기는 들리는 학생만 멈춘다.</p>
+    <p class="fine" style="font-size:.85rem">하는 법: 학생 누르기 → 지원 카드 고르기 → ‘다음 5분’ 누르기. 8번이면 수업이 끝납니다.</p>
+    <div class="tiers" id="tierList" role="group" aria-label="수업 고르기"></div>
+    <div class="row">
+      <button class="btn primary" id="goBtn" type="button">수업 시작</button>
+      <button class="btn" id="seedBtn" type="button">다른 학생들</button>
+    </div>
+    <p class="fine" id="seedNote"></p>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOv" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="sheet">
+    <h2 id="pauseTitle">잠깐 멈춤</h2>
+    <p class="lead">수업은 그대로 기다립니다. 키보드: 1–5 지원 카드, 6 호루라기, 7 깃발, N 다음 5분, Z 되돌리기, Esc 멈춤.</p>
+    <div class="row">
+      <button class="btn primary" id="resumeBtn" type="button">계속하기</button>
+      <button class="btn" id="pauseRestart" type="button">처음부터</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="sheet">
+    <h2 id="endTitle">수업 끝</h2>
+    <p><span class="score" id="endScore">0</span><span class="band" id="endBand"></span></p>
+    <p id="endAllIn" style="font-weight:700"></p>
+    <div class="tracks" id="endTracks"></div>
+    <h3 style="font-size:1rem;margin:.4rem 0 0">수석교사 한마디</h3>
+    <ul class="tips" id="endTips"></ul>
+    <div class="row">
+      <button class="btn primary" id="againBtn" type="button">같은 학생들과 다시</button>
+      <button class="btn" id="newBtn" type="button">다른 학생들</button>
+      <button class="btn" id="nextTierBtn" type="button">다음 수업</button>
+    </div>
+    <p class="fine">등급은 실습 준비도 컷오프(65/40)와 같은 경계로 나눈 게임 결과이며, 공식 평가를 대신하지 않습니다.</p>
+  </div>
+</div>
+
+<script id="engine">
+/* 한 명도 빠짐없이 — 공유 시뮬레이션 엔진 (브라우저·헤드리스 공용, 외부 의존성 없음)
+   결정 규칙의 근거: design/knowledge.json (K1~K6). 수치는 게임 단위로 단순화한 값이다. */
+(function (root) {
+  'use strict';
+
+  var TYPES = {
+    AUT: { label: '자폐성장애', short: '자폐성' },
+    ID: { label: '지적장애', short: '지적' },
+    PHY: { label: '지체장애', short: '지체' },
+    VI: { label: '시각장애', short: '시각' },
+    HI: { label: '청각장애', short: '청각' }
+  };
+
+  var SUPPORTS = {
+    STRUCT: { label: '그림 일정표', cost: 1, desc: '할 일과 다음 순서를 그림 카드로 미리 보여 준다' },
+    STEP: { label: '과제 쪼개기', cost: 1, desc: '동작을 작은 단계로 나눠 한 단계씩 반복시킨다' },
+    GEAR: { label: '용구·공간 바꾸기', cost: 2, desc: '가벼운 공·낮은 높이·짧은 거리로 바꾼다 (자리를 옮길 때까지 유지)' },
+    SOUND: { label: '소리·손 안내', cost: 1, desc: '소리 나는 공과 손 짚기로 방향과 거리를 알려 준다' },
+    SHOW: { label: '시범·손짓', cost: 1, desc: '말 대신 시범과 손짓으로 동작과 순서를 보여 준다' }
+  };
+  var SUPPORT_IDS = ['STRUCT', 'STEP', 'GEAR', 'SOUND', 'SHOW'];
+
+  var SIGNALS = {
+    WHISTLE: { label: '호루라기', cost: 1 },
+    FLAG: { label: '깃발', cost: 1 }
+  };
+
+  var STATIONS = ['던지기', '달리기', '균형'];
+
+  // 결정 규칙 (K1~K3). 절제 실험(ablation)에서는 이 표만 바꾼다.
+  var DEFAULT_RULES = {
+    id: 'sourced-v1',
+    core: { AUT: 'STRUCT', ID: 'STEP', PHY: 'GEAR', VI: 'SOUND', HI: 'SHOW' },
+    perceives: {
+      AUT: ['WHISTLE', 'FLAG'],
+      ID: ['WHISTLE', 'FLAG'],
+      PHY: ['WHISTLE', 'FLAG'],
+      VI: ['WHISTLE'],
+      HI: ['FLAG']
+    },
+    routineType: 'AUT',
+    repeatType: 'ID'
+  };
+
+  // 게임 균형 수치 (도메인 주장이 아닌 게임 단위 값)
+  var BALANCE = {
+    coreGain: 26,
+    repeatGain: 20,
+    repeatBonus: 12,
+    gearHold: 8,
+    rotationShock: 30,
+    incidentDrop: 20,
+    incidentScore: 5,
+    jitterMax: 3
+  };
+
+  var TIERS = {
+    1: { name: '첫 수업', roster: ['AUT', 'ID', 'VI'], points: 4, turns: 8, hazards: 1, rotations: [4], decay: 10 },
+    2: { name: '통합 수업', roster: ['AUT', 'ID', 'PHY', 'VI', 'HI'], points: 4, turns: 8, hazards: 2, rotations: [3, 6], decay: 12 },
+    3: { name: '공개 수업', roster: ['AUT', 'ID', 'PHY', 'VI', 'HI', '*'], points: 5, turns: 8, hazards: 3, rotations: [3, 6], decay: 15, assistant: true }
+  };
+
+  var NAMES = ['하늘', '도윤', '서아', '지후', '민서', '이준', '나래', '시우', '예린', '건우', '다온', '유나'];
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rnd) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+  function stationAt(student, turn, tierCfg) {
+    var shifts = 0;
+    for (var i = 0; i < tierCfg.rotations.length; i++) if (turn > tierCfg.rotations[i]) shifts++;
+    return (student.start + shifts) % STATIONS.length;
+  }
+
+  function createGame(opts) {
+    opts = opts || {};
+    var tier = TIERS[opts.tier] ? Number(opts.tier) : 1;
+    var seed = (Number(opts.seed) >>> 0) || 1;
+    var cfg = TIERS[tier];
+    var rules = opts.rules || DEFAULT_RULES;
+    var rnd = mulberry32(seed * 2654435761 + tier);
+
+    var roster = cfg.roster.map(function (t) {
+      return t === '*' ? ['AUT', 'VI', 'HI'][Math.floor(rnd() * 3)] : t;
+    });
+    roster = shuffle(roster, rnd);
+    var names = shuffle(NAMES, rnd);
+    var students = roster.map(function (type, i) {
+      return {
+        id: i, name: names[i], type: type,
+        start: i % STATIONS.length,
+        participation: 50 + Math.floor(rnd() * 15),
+        gear: false, lastSupports: [], minSeen: 100, track: []
+      };
+    });
+    students.forEach(function (s) { s.minSeen = s.participation; });
+
+    // 우연 요소는 모두 시작할 때 미리 뽑는다 → 같은 시드·같은 행동이면 규칙만 바꿔 비교할 수 있다.
+    var jitter = [];
+    for (var t = 0; t < cfg.turns; t++) {
+      jitter.push(students.map(function () { return Math.floor(rnd() * (BALANCE.jitterMax + 1)); }));
+    }
+    var candidates = shuffle([2, 3, 4, 5, 6, 7], rnd).slice(0, cfg.hazards).sort(function (a, b) { return a - b; });
+    var hazards = {};
+    candidates.forEach(function (turn) {
+      var occupied = [];
+      students.forEach(function (s) {
+        var st = stationAt(s, turn, cfg);
+        if (occupied.indexOf(st) < 0) occupied.push(st);
+      });
+      occupied.sort();
+      hazards[turn] = occupied[Math.floor(rnd() * occupied.length)];
+    });
+
+    var state = {
+      version: 1, tier: tier, seed: seed, rulesId: rules.id,
+      turn: 1, turns: cfg.turns, points: cfg.points, done: false,
+      students: students, hazards: hazards, jitter: jitter,
+      applied: students.map(function () { return []; }),
+      signals: [], incidents: 0, history: [], log: [], rewardSum: 0
+    };
+    Object.defineProperty(state, 'rules', { value: rules, enumerable: false, writable: true });
+    Object.defineProperty(state, 'cfg', { value: cfg, enumerable: false, writable: true });
+    students.forEach(function (s) { s.station = stationAt(s, 1, cfg); });
+    return state;
+  }
+
+  function hazardStation(state) {
+    return Object.prototype.hasOwnProperty.call(state.hazards, state.turn) ? state.hazards[state.turn] : null;
+  }
+
+  function legalActions(state) {
+    if (state.done) return [];
+    var acts = [];
+    state.students.forEach(function (s, i) {
+      SUPPORT_IDS.forEach(function (sid) {
+        var cost = SUPPORTS[sid].cost;
+        if (state.points < cost) return;
+        if (state.applied[i].indexOf(sid) >= 0) return;
+        if (sid === 'GEAR' && s.gear) return;
+        acts.push({ type: 'support', student: i, support: sid });
+      });
+    });
+    if (hazardStation(state) !== null) {
+      ['WHISTLE', 'FLAG'].forEach(function (sig) {
+        if (state.points >= SIGNALS[sig].cost && state.signals.indexOf(sig) < 0) acts.push({ type: 'signal', signal: sig });
+      });
+    }
+    acts.push({ type: 'end' });
+    return acts;
+  }
+
+  function isLegal(state, action) {
+    return legalActions(state).some(function (a) {
+      return a.type === action.type && a.student === action.student && a.support === action.support && a.signal === action.signal;
+    });
+  }
+
+  function resolveTurn(state) {
+    var cfg = state.cfg, rules = state.rules, B = BALANCE;
+    var events = [];
+    var hz = hazardStation(state);
+    var isRotation = cfg.rotations.indexOf(state.turn) >= 0;
+    var newIncidents = 0;
+
+    state.students.forEach(function (s, i) {
+      var before = s.participation;
+      var applied = state.applied[i];
+      var core = rules.core[s.type];
+      var delta = -(cfg.decay + state.jitter[state.turn - 1][i]);
+      var notes = [];
+
+      if (applied.indexOf('GEAR') >= 0) {
+        if (core === 'GEAR') { s.gear = true; notes.push('gear-on'); }
+        else notes.push('miss:GEAR');
+      }
+      if (s.gear) { delta = B.gearHold; notes.push('gear-hold'); }
+
+      applied.forEach(function (sid) {
+        if (sid === 'GEAR') return;
+        if (sid !== core) { notes.push('miss:' + sid); return; }
+        if (s.type === rules.repeatType) {
+          var repeated = s.lastSupports.indexOf(sid) >= 0;
+          delta += B.repeatGain + (repeated ? B.repeatBonus : 0);
+          notes.push(repeated ? 'hit-repeat' : 'hit');
+        } else {
+          delta += B.coreGain;
+          notes.push('hit');
+        }
+      });
+
+      s.participation = clamp(s.participation + delta);
+
+      if (hz !== null && s.station === hz) {
+        var heard = state.signals.some(function (sig) { return rules.perceives[s.type].indexOf(sig) >= 0; });
+        if (!heard) {
+          s.participation = clamp(s.participation - B.incidentDrop);
+          newIncidents++;
+          notes.push('incident');
+        } else notes.push('safe-stop');
+      }
+
+      if (isRotation && s.type === rules.routineType) {
+        var prepared = applied.indexOf(core) >= 0 || s.lastSupports.indexOf(core) >= 0;
+        if (!prepared) { s.participation = clamp(s.participation - B.rotationShock); notes.push('rotation-shock'); }
+        else notes.push('rotation-ready');
+      }
+
+      events.push({ student: i, before: before, after: s.participation, notes: notes });
+      s.lastSupports = applied.slice();
+      s.minSeen = Math.min(s.minSeen, s.participation);
+      s.track.push(s.participation);
+    });
+
+    state.incidents += newIncidents;
+    var mean = state.students.reduce(function (a, s) { return a + s.participation; }, 0) / state.students.length;
+    state.history.push(Math.round(mean * 100) / 100);
+    var reward = mean / (100 * state.turns) - (B.incidentScore / 100) * newIncidents;
+    state.rewardSum += reward;
+    state.log.push({ turn: state.turn, events: events, hazard: hz, signals: state.signals.slice(), rotation: isRotation });
+
+    if (state.turn >= state.turns) {
+      state.done = true;
+    } else {
+      state.turn += 1;
+      state.points = cfg.points;
+      state.applied = state.students.map(function () { return []; });
+      state.signals = [];
+      if (isRotation) {
+        state.students.forEach(function (s) { s.gear = false; });
+      }
+      state.students.forEach(function (s) { s.station = stationAt(s, state.turn, cfg); });
+    }
+    return { reward: reward, events: events, rotation: isRotation, hazard: hz, incidents: newIncidents };
+  }
+
+  function step(state, action) {
+    if (state.done) throw new Error('game over');
+    if (!isLegal(state, action)) throw new Error('illegal action: ' + JSON.stringify(action));
+    if (action.type === 'support') {
+      state.points -= SUPPORTS[action.support].cost;
+      state.applied[action.student].push(action.support);
+      return { reward: 0, done: false, turnResult: null };
+    }
+    if (action.type === 'signal') {
+      state.points -= SIGNALS[action.signal].cost;
+      state.signals.push(action.signal);
+      return { reward: 0, done: false, turnResult: null };
+    }
+    var res = resolveTurn(state);
+    return { reward: res.reward, done: state.done, turnResult: res };
+  }
+
+  function observe(state) {
+    return {
+      tier: state.tier, turn: state.turn, turns: state.turns, points: state.points,
+      hazardStation: hazardStation(state), signals: state.signals.slice(),
+      rotationAfterThisTurn: state.cfg.rotations.indexOf(state.turn) >= 0,
+      incidents: state.incidents, done: state.done,
+      students: state.students.map(function (s, i) {
+        return {
+          id: s.id, type: s.type, station: s.station, participation: s.participation,
+          gear: s.gear, applied: state.applied[i].slice(), lastSupports: s.lastSupports.slice()
+        };
+      })
+    };
+  }
+
+  function score(state) {
+    var avg = state.history.length ? state.history.reduce(function (a, b) { return a + b; }, 0) / state.history.length : 0;
+    var value = Math.max(0, Math.min(100, Math.round(avg - BALANCE.incidentScore * state.incidents)));
+    var band = value >= 65 ? { id: 'lead', label: '주도지도 수준' } : value >= 40 ? { id: 'coteach', label: '공동지도 수준' } : { id: 'assist', label: '보조·관찰 수준' };
+    var allIn = state.students.every(function (s) { return s.minSeen >= 30; });
+    return { score: value, band: band, allIn: allIn, incidents: state.incidents, average: Math.round(avg * 10) / 10 };
+  }
+
+  function hash(state) {
+    var src = JSON.stringify({
+      t: state.turn, d: state.done, i: state.incidents, h: state.history,
+      p: state.students.map(function (s) { return [s.participation, s.station, s.gear, s.minSeen]; })
+    });
+    var h = 2166136261;
+    for (var i = 0; i < src.length; i++) { h ^= src.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ('00000000' + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  // 절제 실험용: 핵심 적합화 대응을 엇갈리게 섞고(모든 유형이 다른 지원으로), 소리·시각 신호 지각을 맞바꾼다.
+  function ablatedRules(seed) {
+    var rnd = mulberry32((seed >>> 0) + 99991);
+    var types = ['AUT', 'ID', 'PHY', 'VI', 'HI'];
+    var supports = types.map(function (t) { return DEFAULT_RULES.core[t]; });
+    var perm;
+    do { perm = shuffle(supports, rnd); } while (perm.some(function (s, i) { return s === supports[i]; }));
+    var core = {};
+    types.forEach(function (t, i) { core[t] = perm[i]; });
+    return {
+      id: 'ablated-' + seed, core: core,
+      perceives: { AUT: ['WHISTLE', 'FLAG'], ID: ['WHISTLE', 'FLAG'], PHY: ['WHISTLE', 'FLAG'], VI: ['FLAG'], HI: ['WHISTLE'] },
+      routineType: DEFAULT_RULES.routineType, repeatType: DEFAULT_RULES.repeatType
+    };
+  }
+
+  // 기준 정책 1: 무작위 합법 행동
+  function randomPolicy(rnd) {
+    return function (state) {
+      var acts = legalActions(state);
+      return acts[Math.floor(rnd() * acts.length)];
+    };
+  }
+
+  // 기준 정책 2: 출처 규칙(K1~K5)을 아는 정책 — 공개 관찰만 사용
+  function informedPolicy(state) {
+    var obs = observe(state);
+    var R = DEFAULT_RULES;
+    var legal = legalActions(state);
+    function can(a) { return legal.some(function (b) { return b.type === a.type && b.student === a.student && b.support === a.support && b.signal === a.signal; }); }
+
+    if (obs.hazardStation !== null) {
+      var there = obs.students.filter(function (s) { return s.station === obs.hazardStation; });
+      var needW = there.some(function (s) { return s.type === 'VI'; });
+      var needF = there.some(function (s) { return s.type === 'HI'; });
+      if (!needW && !needF && there.length) needW = true;
+      if (needW && can({ type: 'signal', signal: 'WHISTLE' })) return { type: 'signal', signal: 'WHISTLE' };
+      if (needF && can({ type: 'signal', signal: 'FLAG' })) return { type: 'signal', signal: 'FLAG' };
+    }
+    if (obs.rotationAfterThisTurn) {
+      var aut = obs.students.filter(function (s) { return s.type === R.routineType && s.applied.indexOf(R.core[s.type]) < 0 && s.lastSupports.indexOf(R.core[s.type]) < 0; });
+      for (var a = 0; a < aut.length; a++) {
+        var act = { type: 'support', student: aut[a].id, support: R.core[aut[a].type] };
+        if (can(act)) return act;
+      }
+    }
+    if (!obs.rotationAfterThisTurn) {
+      var phy = obs.students.filter(function (s) { return s.type === 'PHY' && !s.gear && s.applied.indexOf('GEAR') < 0; });
+      for (var p = 0; p < phy.length; p++) {
+        var g = { type: 'support', student: phy[p].id, support: 'GEAR' };
+        if (can(g)) return g;
+      }
+    }
+    var need = obs.students
+      .filter(function (s) { return !(s.type === 'PHY' && (s.gear || s.applied.indexOf('GEAR') >= 0)); })
+      .filter(function (s) { return s.applied.indexOf(R.core[s.type]) < 0; })
+      .sort(function (x, y) {
+        var bx = x.participation - (x.type === R.repeatType && x.lastSupports.indexOf(R.core[x.type]) >= 0 ? 8 : 0);
+        var by = y.participation - (y.type === R.repeatType && y.lastSupports.indexOf(R.core[y.type]) >= 0 ? 8 : 0);
+        return bx - by || x.id - y.id;
+      });
+    for (var n = 0; n < need.length; n++) {
+      if (need[n].participation >= 100) continue;
+      var c = { type: 'support', student: need[n].id, support: R.core[need[n].type] };
+      if (can(c)) return c;
+    }
+    return { type: 'end' };
+  }
+
+  function play(opts, policy, maxSteps) {
+    var state = createGame(opts);
+    var guard = maxSteps || 500;
+    while (!state.done && guard-- > 0) step(state, policy(state));
+    return state;
+  }
+
+  root.SPE = {
+    TYPES: TYPES, SUPPORTS: SUPPORTS, SUPPORT_IDS: SUPPORT_IDS, SIGNALS: SIGNALS, STATIONS: STATIONS,
+    TIERS: TIERS, BALANCE: BALANCE, DEFAULT_RULES: DEFAULT_RULES,
+    mulberry32: mulberry32, createGame: createGame, legalActions: legalActions, step: step,
+    observe: observe, score: score, hash: hash, ablatedRules: ablatedRules,
+    randomPolicy: randomPolicy, informedPolicy: informedPolicy, play: play
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script id="ui">
+(function () {
+  'use strict';
+  var E = window.SPE;
+  var $ = function (s) { return document.querySelector(s); };
+  var params = new URLSearchParams(location.search);
+  var FAST = params.get('fast') === '1';
+  if (FAST) document.body.classList.add('fast');
+  var SHIRTS = ['#4c8bf5', '#f5a524', '#2fb36d', '#e05d8d', '#8250df', '#14a3b8'];
+
+  var tier = clampTier(Number(params.get('tier')) || 1);
+  var seed = Number(params.get('seed')) || randomSeed();
+  var game = null, actions = [], selected = null, hintStep = 0, lastEvents = {}, kids = [], paused = false;
+
+  function clampTier(t) { return E.TIERS[t] ? t : 1; }
+  function randomSeed() {
+    var a = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return 1000 + (a[0] % 9000);
+  }
+  function icon(id) { return '<svg aria-hidden="true"><use href="#i-' + id + '"></use></svg>'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function lvl(p) { return p >= 60 ? 'high' : p >= 30 ? 'mid' : 'low'; }
+
+  // ---------- 시작·재구성 ----------
+  function startGame(t, s) {
+    tier = t; seed = s; actions = []; lastEvents = {}; selected = null;
+    game = E.createGame({ tier: tier, seed: seed });
+    buildKids();
+    selected = 0;
+    $('#log').innerHTML = '<li class="m">아직 기록이 없습니다.</li>';
+    render();
+  }
+  function rebuild() {
+    game = E.createGame({ tier: tier, seed: seed });
+    actions.forEach(function (a) { E.step(game, a); });
+  }
+
+  function buildKids() {
+    var gym = $('#gym');
+    kids.forEach(function (k) { k.remove(); });
+    kids = game.students.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'kid';
+      b.style.setProperty('--shirt', SHIRTS[i % SHIRTS.length]);
+      b.innerHTML = '<span class="chips"></span><div class="fig"><span class="head"></span><span class="body"></span></div>' +
+        '<span class="nm">' + esc(s.name) + '</span><span class="tag">' + esc(E.TYPES[s.type].label) + '</span>' +
+        '<div class="bar"><i></i></div><span class="delta" hidden></span>';
+      b.addEventListener('click', function () { selected = i; render(); });
+      gym.appendChild(b);
+      return b;
+    });
+  }
+
+  // ---------- 행동 ----------
+  function legal(a) {
+    return E.legalActions(game).some(function (b) { return b.type === a.type && b.student === a.student && b.support === a.support && b.signal === a.signal; });
+  }
+  function act(a) {
+    if (paused || game.done || !legal(a)) return false;
+    var res = E.step(game, a);
+    actions.push(a);
+    if (a.type === 'support' && hintStep < 2) hintStep = 2;
+    if (a.type === 'end') {
+      if (hintStep < 3) hintStep = 3;
+      lastEvents = {};
+      res.turnResult.events.forEach(function (ev) { lastEvents[ev.student] = ev; });
+      writeLog(res.turnResult);
+    }
+    render(a.type === 'end');
+    if (game.done) showEnd();
+    return true;
+  }
+  function undo() {
+    if (!actions.length || actions[actions.length - 1].type === 'end' || paused) return;
+    actions.pop();
+    rebuild();
+    render();
+  }
+
+  // ---------- 문구 ----------
+  function describe(ev) {
+    var s = game.students[ev.student];
+    var d = ev.after - ev.before;
+    var parts = [];
+    ev.notes.forEach(function (n) {
+      if (n === 'hit') parts.push('효과');
+      else if (n === 'hit-repeat') parts.push('반복 효과');
+      else if (n === 'gear-on') parts.push('용구·공간 바뀜');
+      else if (n === 'gear-hold') parts.push('바뀐 용구로 계속');
+      else if (n.indexOf('miss:') === 0) parts.push(E.SUPPORTS[n.slice(5)].label + ' 반응 없음');
+      else if (n === 'incident') parts.push('신호를 놓쳐 부딪힘');
+      else if (n === 'safe-stop') parts.push('신호 보고 멈춤');
+      else if (n === 'rotation-shock') parts.push('갑작스러운 이동에 흔들림');
+      else if (n === 'rotation-ready') parts.push('순서를 알고 이동');
+    });
+    return { name: s.name, delta: d, text: parts.length ? parts.join(', ') : '지원 없음', after: ev.after, bad: ev.notes.some(function (n) { return n === 'incident' || n === 'rotation-shock'; }) };
+  }
+  function writeLog(tr) {
+    var ul = $('#log');
+    var html = tr.events.map(function (ev) {
+      var d = describe(ev);
+      var cls = d.bad ? 'b' : d.delta > 0 ? 'g' : 'm';
+      return '<li class="' + cls + '">' + esc(d.name) + ': ' + esc(d.text) + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ' → 참여 ' + d.after + ')</li>';
+    }).join('');
+    if (tr.rotation && !game.done) html += '<li class="m">모두 다음 스테이션으로 자리를 옮겼습니다.</li>';
+    ul.innerHTML = html;
+  }
+
+  // ---------- 그리기 ----------
+  function slotPos(stationIdx, k, n) {
+    var slots = n === 1 ? [[50, 48]] : n === 2 ? [[30, 30], [70, 65]] : [[25, 28], [75, 50], [40, 72]];
+    var p = slots[Math.min(k, slots.length - 1)];
+    return { left: (stationIdx * 33.333) + p[0] * 0.33333, top: p[1] };
+  }
+
+  function render(justEnded) {
+    var obs = E.observe(game);
+    var cfg = E.TIERS[game.tier];
+    $('#classInfo').textContent = cfg.name + ' · 수업 번호 ' + game.seed;
+
+    // HUD
+    var hz = obs.hazardStation;
+    var from = (obs.turn - 1) * 5, to = obs.turn * 5;
+    var dots = '';
+    for (var i = 0; i < cfg.points; i++) dots += '<span class="dot' + (i < obs.points ? ' on' : '') + '"></span>';
+    var hud = '<span class="pill clock">' + from + '–' + to + '분 / 40분</span>' +
+      '<span class="pill" aria-label="지원 포인트 ' + obs.points + '개 남음">지원 포인트 <span class="dots">' + dots + '</span></span>' +
+      '<span class="pill">부딪힘 ' + obs.incidents + '회</span>';
+    if (cfg.assistant) hud += '<span class="pill">보조 인력 +1</span>';
+    if (obs.rotationAfterThisTurn && !obs.done) hud += '<span class="pill alert">이번 5분이 끝나면 자리 이동</span>';
+    if (hz !== null && !obs.done) hud += '<span class="pill danger">' + E.STATIONS[hz] + '에 공이 굴러온다</span>';
+    $('#hud').innerHTML = hud;
+    $('#ptsPill').textContent = '남은 포인트 ' + obs.points;
+
+    // 구역
+    document.querySelectorAll('.zone').forEach(function (z) {
+      var i = Number(z.dataset.i);
+      z.classList.toggle('hazard', hz === i && !obs.done);
+      var old = z.querySelector('.ball'); if (old) old.remove();
+      var wb = z.querySelector('.warnbox'); if (wb) wb.remove();
+      if (hz === i && !obs.done) {
+        var ball = document.createElement('span'); ball.className = 'ball'; z.appendChild(ball);
+        var w = document.createElement('div'); w.className = 'warnbox';
+        w.innerHTML = '<span class="wlong">공이 굴러온다! 신호</span><span class="wshort">공! 신호</span>' + (obs.signals.length ? '<span class="sigshow">' + obs.signals.map(function (s) { return '<svg width="18" height="18" aria-hidden="true"><use href="#i-' + s + '"></use></svg>'; }).join('') + '</span>' : ' 없음');
+        z.appendChild(w);
+      }
+    });
+
+    // 학생 말
+    var byStation = [[], [], []];
+    obs.students.forEach(function (s) { byStation[s.station].push(s.id); });
+    obs.students.forEach(function (s) {
+      var b = kids[s.id];
+      var list = byStation[s.station];
+      var pos = slotPos(s.station, list.indexOf(s.id), list.length);
+      b.style.left = pos.left + '%';
+      b.style.top = pos.top + '%';
+      b.className = 'kid ' + lvl(s.participation);
+      b.setAttribute('aria-pressed', selected === s.id ? 'true' : 'false');
+      b.setAttribute('aria-label', game.students[s.id].name + ', ' + E.TYPES[s.type].label + ', 참여도 ' + s.participation + ', ' + E.STATIONS[s.station] + ' 스테이션' + (s.gear ? ', 용구 바뀜' : ''));
+      var bar = b.querySelector('.bar');
+      bar.className = 'bar ' + lvl(s.participation);
+      bar.firstChild.style.width = s.participation + '%';
+      var chips = s.applied.slice();
+      if (s.gear && chips.indexOf('GEAR') < 0) chips.unshift('GEAR');
+      b.querySelector('.chips').innerHTML = chips.map(icon).join('');
+      var dEl = b.querySelector('.delta');
+      var ev = lastEvents[s.id];
+      if (ev) {
+        var d = describe(ev);
+        dEl.hidden = false;
+        dEl.textContent = (d.delta > 0 ? '+' : '') + d.delta + (d.bad ? ' !' : '');
+        dEl.className = 'delta ' + (d.bad || d.delta < 0 ? 'bad' : d.delta > 0 ? 'good' : '') + (justEnded ? ' pop' : '');
+      } else dEl.hidden = true;
+    });
+
+    // 선택 학생
+    var sel = selected !== null ? obs.students[selected] : null;
+    if (sel) {
+      var st = game.students[sel.id];
+      $('#whoTitle').textContent = st.name;
+      var last = sel.lastSupports.length ? sel.lastSupports.map(function (x) { return E.SUPPORTS[x].label; }).join(', ') : '없음';
+      $('#who').innerHTML = '<dt>IEP</dt><dd>' + E.TYPES[sel.type].label + '</dd>' +
+        '<dt>참여도</dt><dd>' + sel.participation + ' / 100</dd>' +
+        '<dt>스테이션</dt><dd>' + E.STATIONS[sel.station] + (sel.gear ? ' (용구 바뀜)' : '') + '</dd>' +
+        '<dt>지난 5분</dt><dd>' + esc(last) + '</dd>';
+    }
+
+    // 지원 카드
+    $('#supports').innerHTML = E.SUPPORT_IDS.map(function (sid, k) {
+      var S = E.SUPPORTS[sid];
+      var on = sel && sel.applied.indexOf(sid) >= 0;
+      var ok = sel && legal({ type: 'support', student: sel.id, support: sid });
+      return '<button type="button" class="sbtn' + (on ? ' on' : '') + '" data-sup="' + sid + '"' + (ok ? '' : ' disabled') +
+        ' aria-keyshortcuts="' + (k + 1) + '">' + icon(sid) + '<span><b>' + S.label + (on ? '<span class="used">✓ 이번 5분에 씀</span>' : '') + '</b><small>' + S.desc + '</small></span>' +
+        '<span class="cost">' + S.cost + '포인트<br><kbd>' + (k + 1) + '</kbd></span></button>';
+    }).join('');
+    document.querySelectorAll('.sbtn').forEach(function (btn) {
+      btn.addEventListener('click', function () { if (sel) act({ type: 'support', student: sel.id, support: btn.dataset.sup }); });
+    });
+
+    // 정지 신호
+    $('#sigNote').textContent = hz !== null && !obs.done ? E.STATIONS[hz] + ' 스테이션 학생을 멈춰 세울 신호를 고르세요. 둘 다 고르면 2포인트.' : '공이 굴러오는 5분에만 쓸 수 있습니다.';
+    $('#signals').innerHTML = ['WHISTLE', 'FLAG'].map(function (sg, k) {
+      var on = obs.signals.indexOf(sg) >= 0;
+      var ok = legal({ type: 'signal', signal: sg });
+      return '<button type="button" class="sbtn' + (on ? ' on' : '') + '" data-sig="' + sg + '"' + (ok ? '' : ' disabled') + ' aria-keyshortcuts="' + (k + 6) + '">' +
+        icon(sg) + '<span><b>' + E.SIGNALS[sg].label + (on ? '<span class="used">✓</span>' : '') + '</b><small>1포인트 · 키 ' + (k + 6) + '</small></span></button>';
+    }).join('');
+    document.querySelectorAll('[data-sig]').forEach(function (btn) {
+      btn.addEventListener('click', function () { act({ type: 'signal', signal: btn.dataset.sig }); });
+    });
+
+    $('#endBtn').disabled = obs.done;
+    $('#endBtn').textContent = obs.done ? '수업 끝' : '다음 5분 ▶ · 남은 포인트 ' + obs.points;
+    $('#undoBtn').disabled = !actions.length || actions[actions.length - 1].type === 'end';
+    renderHint(obs);
+  }
+
+  function renderHint(obs) {
+    var h = $('#hint');
+    if (obs.done || hintStep >= 3) { h.hidden = true; return; }
+    var target = null, text = '';
+    if (hintStep < 2) { target = kids[selected || 0]; text = '학생을 누르고 지원 카드를 고르세요. 학생마다 통하는 지원이 다릅니다.'; }
+    else { target = kids[selected || 0]; text = '포인트를 나눠 쓴 뒤 ‘다음 5분’을 누르면 결과가 나옵니다.'; }
+    if (!target) { h.hidden = true; return; }
+    h.hidden = false;
+    h.textContent = text;
+    var gym = $('#gym').getBoundingClientRect(), r = target.getBoundingClientRect();
+    var left = Math.max(6, Math.min(gym.width - 236, r.left - gym.left - 14));
+    h.style.left = left + 'px';
+    var above = r.top - gym.top - h.offsetHeight - 12;
+    var below = above < 0;
+    h.classList.toggle('below', below);
+    h.style.top = (below ? r.bottom - gym.top + 10 : above) + 'px';
+  }
+
+  // ---------- 결과 ----------
+  function tipsFor() {
+    var notes = [];
+    game.log.forEach(function (l) { l.events.forEach(function (ev) { notes = notes.concat(ev.notes); }); });
+    var count = function (pred) { return notes.filter(pred).length; };
+    var tips = [];
+    var miss = count(function (n) { return n.indexOf('miss:') === 0; });
+    if (miss) tips.push('‘반응 없음’이 ' + miss + '번 나왔다. 같은 지원이 모든 학생에게 통하지는 않는다. 효과가 난 짝을 기억해 두자.');
+    if (count(function (n) { return n === 'incident'; })) tips.push('부딪힌 학생은 고른 신호를 지각하지 못했다. 그 스테이션에 누가 있는지 보고 소리와 깃발을 고르자.');
+    if (count(function (n) { return n === 'rotation-shock'; })) tips.push('자리 이동 직전이나 그 앞 5분에 다음 순서를 보여 준 학생은 흔들리지 않았다.');
+    if (count(function (n) { return n === 'hit-repeat'; })) tips.push('같은 단계를 연달아 반복한 학생은 효과가 더 커졌다.');
+    else if (game.students.some(function (s) { return s.type === 'ID'; })) tips.push('한 학생에게 같은 지원을 두 번 연달아 써 보자. 반복이 통하는 학생이 있다.');
+    if (count(function (n) { return n === 'gear-on'; })) tips.push('바꾼 용구는 자리를 옮기기 전까지 효과가 이어진다. 이동 직후에 바꾸면 가장 오래 간다.');
+    if (!tips.length) tips.push('흠잡을 데 없는 40분이었다. 더 어려운 수업에 도전해 보자.');
+    return tips.slice(0, 4);
+  }
+  function spark(track) {
+    var w = 140, h = 36, n = track.length;
+    var pts = track.map(function (v, i) { return (n === 1 ? 0 : (i * w / (n - 1))).toFixed(1) + ',' + (h - v / 100 * h).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="' + w + '" y1="' + (h - 0.3 * h) + '" y2="' + (h - 0.3 * h) + '" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/><polyline fill="none" stroke="currentColor" stroke-width="2.2" points="' + pts + '"/></svg>';
+  }
+  function showEnd() {
+    var sc = E.score(game);
+    $('#endScore').textContent = sc.score;
+    var band = $('#endBand'); band.textContent = sc.band.label; band.className = 'band ' + sc.band.id;
+    $('#endAllIn').textContent = sc.allIn ? '한 명도 빠짐없이 달성! 40분 내내 벤치에 앉은 학생이 없었다.' : '벤치에 앉은 학생이 있었다 (참여도 30 아래). 다시 해서 모두를 지켜 보자.';
+    $('#endTracks').innerHTML = game.students.map(function (s) {
+      return '<div class="trk"><b>' + esc(s.name) + '</b> <span class="fine">' + E.TYPES[s.type].label + ' · 최저 ' + s.minSeen + '</span>' + spark(s.track) + '</div>';
+    }).join('');
+    $('#endTips').innerHTML = tipsFor().map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    $('#nextTierBtn').disabled = !E.TIERS[game.tier + 1];
+    open('#endOv');
+  }
+
+  // ---------- 화면 전환 ----------
+  function open(id) { $(id).classList.add('show'); var f = $(id).querySelector('.btn.primary') || $(id).querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true }); }
+  function close(id) { $(id).classList.remove('show'); }
+  function renderTiers() {
+    $('#tierList').innerHTML = Object.keys(E.TIERS).map(function (k) {
+      var t = E.TIERS[k];
+      var sub = { 1: '학생 3명 · 공 1번 · 자리 이동 1번', 2: '학생 5명 · 공 2번 · 자리 이동 2번', 3: '학생 6명 · 공 3번 · 자리 이동 2번 · 보조 인력' }[k];
+      return '<button type="button" class="tierbtn" data-tier="' + k + '" aria-pressed="' + (Number(k) === tier ? 'true' : 'false') + '"><span><b>' + t.name + '</b><br><small>' + sub + '</small></span><span class="pill">' + t.points + '포인트/5분</span></button>';
+    }).join('');
+    document.querySelectorAll('.tierbtn').forEach(function (b) {
+      b.addEventListener('click', function () { tier = Number(b.dataset.tier); renderTiers(); });
+    });
+    $('#seedNote').textContent = '수업 번호 ' + seed + ' — 같은 번호면 같은 학생·같은 사건이 나옵니다.';
+  }
+  function pause(on) {
+    if (!game || game.done) return;
+    paused = on;
+    if (on) open('#pauseOv'); else { close('#pauseOv'); $('#endBtn').focus({ preventScroll: true }); }
+  }
+
+  $('#goBtn').addEventListener('click', function () { close('#startOv'); startGame(tier, seed); $('#endBtn').focus({ preventScroll: true }); });
+  $('#seedBtn').addEventListener('click', function () { seed = randomSeed(); renderTiers(); });
+  $('#endBtn').addEventListener('click', function () { act({ type: 'end' }); });
+  $('#undoBtn').addEventListener('click', undo);
+  $('#pauseBtn').addEventListener('click', function () { pause(true); });
+  $('#resumeBtn').addEventListener('click', function () { pause(false); });
+  $('#restartBtn').addEventListener('click', function () { paused = false; close('#pauseOv'); close('#endOv'); renderTiers(); open('#startOv'); });
+  $('#pauseRestart').addEventListener('click', function () { paused = false; close('#pauseOv'); renderTiers(); open('#startOv'); });
+  $('#againBtn').addEventListener('click', function () { close('#endOv'); startGame(tier, seed); });
+  $('#newBtn').addEventListener('click', function () { close('#endOv'); startGame(tier, randomSeed()); });
+  $('#nextTierBtn').addEventListener('click', function () { close('#endOv'); startGame(clampTier(tier + 1), seed); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { if ($('#pauseOv').classList.contains('show')) pause(false); else if (!$('#startOv').classList.contains('show') && !$('#endOv').classList.contains('show')) pause(true); return; }
+    if (paused || !game || game.done || $('#startOv').classList.contains('show')) return;
+    var n = Number(e.key);
+    if (n >= 1 && n <= 5 && selected !== null) act({ type: 'support', student: selected, support: E.SUPPORT_IDS[n - 1] });
+    else if (n === 6) act({ type: 'signal', signal: 'WHISTLE' });
+    else if (n === 7) act({ type: 'signal', signal: 'FLAG' });
+    else if (e.key === 'n' || e.key === 'N') act({ type: 'end' });
+    else if (e.key === 'z' || e.key === 'Z') undo();
+  });
+  window.addEventListener('resize', function () { if (game) renderHint(E.observe(game)); });
+
+  // 시험·에이전트용 창구 (브라우저와 헤드리스가 같은 엔진을 쓴다)
+  window.__game = {
+    start: function (t, s) { close('#startOv'); close('#endOv'); hintStep = 3; startGame(clampTier(t), s); return E.hash(game); },
+    act: function (a) { return act(a); },
+    select: function (i) { selected = i; render(); },
+    observe: function () { return E.observe(game); },
+    score: function () { return E.score(game); },
+    hash: function () { return E.hash(game); },
+    suggest: function () { return E.informedPolicy(game); },
+    engine: E
+  };
+
+  renderTiers();
+  if (params.get('autostart') === '1') { startGame(tier, seed); }
+  else open('#startOv');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+  "split": "heldout",
+  "seeds": [
+    100000,
+    100099
+  ],
+  "tier1": {
+    "sourcedRules": {
+      "n": 100,
+      "mean": 90.5,
+      "bands": {
+        "lead": 100,
+        "coteach": 0,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    },
+    "sameActionsAblatedRules": {
+      "n": 100,
+      "mean": 11.9,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 0.31
+    },
+    "informedUnderAblatedRules": {
+      "n": 100,
+      "mean": 11.9,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 0.31
+    },
+    "outcomeChangedRate": 1
+  },
+  "tier2": {
+    "sourcedRules": {
+      "n": 100,
+      "mean": 81.4,
+      "bands": {
+        "lead": 100,
+        "coteach": 0,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    },
+    "sameActionsAblatedRules": {
+      "n": 100,
+      "mean": 6,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 1.02
+    },
+    "informedUnderAblatedRules": {
+      "n": 100,
+      "mean": 6,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 1.02
+    },
+    "outcomeChangedRate": 1
+  },
+  "tier3": {
+    "sourcedRules": {
+      "n": 100,
+      "mean": 73.7,
+      "bands": {
+        "lead": 99,
+        "coteach": 1,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    },
+    "sameActionsAblatedRules": {
+      "n": 100,
+      "mean": 2.5,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 1.95
+    },
+    "informedUnderAblatedRules": {
+      "n": 100,
+      "mean": 2.5,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 1.95
+    },
+    "outcomeChangedRate": 1
+  }
+}

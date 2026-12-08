@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "candidate": {
+    "file": "index.html",
+    "buildDigest": "sha256:35e162387badf8537c3d9439b7a65661739976bda369a8a5dd775a8fe90fc796"
+  },
+  "ranAt": "2026-12-08T14:10:33.177Z",
+  "runner": "node v22.23.5, playwright chromium",
+  "checks": [
+    {
+      "id": "opens-and-plays",
+      "title": "열리고, 끝까지 두고, 다시 할 수 있다",
+      "pass": true,
+      "details": {
+        "consoleErrors": [],
+        "startVisible": true,
+        "logAfterFirstTurn": 5,
+        "resultVisible": true,
+        "resultScore": 65,
+        "band": "주도지도 수준",
+        "retryHash": "53e74ad3",
+        "retrySame": true
+      }
+    },
+    {
+      "id": "newcomer-knows",
+      "title": "처음 보는 사람이 첫 화면에서 할 일을 안다 (자동 대리 지표)",
+      "pass": true,
+      "details": {
+        "goalText": "세 스테이션에서 학생들이 돌아가며 활동합니다. 5분마다 지원 포인트를 나눠 써서 아무도 벤치에 앉지 않게 하세요.",
+        "hook": "호루라기는 들리는 학생만 멈춘다.",
+        "hintAfterStart": true,
+        "hintText": "학생을 누르고 지원 카드를 고르세요. 학생마다 통하는 지원이 다릅니다.",
+        "hintAfterSupport": "포인트를 나눠 쓴 뒤 ‘다음 5분’을 누르면 결과가 나옵니다.",
+        "hintGoneAfterFirstTurn": true
+      },
+      "human": {
+        "status": "pending",
+        "needs": "처음 보는 실습생 1명이 5초 시점에 자기 할 일을 말하고, 1분 안에 첫 지원을 쓰는지 관찰"
+      }
+    },
+    {
+      "id": "looks-good",
+      "title": "데스크톱·휴대폰, 라이트·다크에서 깨지지 않는다 (자동 배치 검사)",
+      "pass": true,
+      "details": {
+        "layout": [
+          {
+            "tag": "desktop-light",
+            "overlaps": 0,
+            "outside": 0,
+            "tooSmall": 0,
+            "unnamed": 0,
+            "hscroll": false
+          },
+          {
+            "tag": "desktop-dark",
+            "overlaps": 0,
+            "outside": 0,
+            "tooSmall": 0,
+            "unnamed": 0,
+            "hscroll": false
+          },
+          {
+            "tag": "phone-light",
+            "overlaps": 0,
+            "outside": 0,
+            "tooSmall": 0,
+            "unnamed": 0,
+            "hscroll": false
+          },
+          {
+            "tag": "phone-dark",
+            "overlaps": 0,
+            "outside": 0,
+            "tooSmall": 0,
+            "unnamed": 0,
+            "hscroll": false
+          }
+        ],
+        "screenshots": [
+          "local/desktop-light-1-start.png",
+          "local/desktop-light-2-hazard.png",
+          "local/desktop-light-3-result.png",
+          "local/desktop-dark-1-start.png",
+          "local/desktop-dark-2-hazard.png",
+          "local/desktop-dark-3-result.png",
+          "local/phone-light-1-start.png",
+          "local/phone-light-2-hazard.png",
+          "local/phone-light-3-result.png",
+          "local/phone-dark-1-start.png",
+          "local/phone-dark-2-hazard.png",
+          "local/phone-dark-3-result.png"
+        ],
+        "reducedMotionAnimation": "none"
+      },
+      "human": {
+        "status": "pending",
+        "needs": "시각 검토자가 qa/local/ 스크린샷 12장을 보고 판정"
+      }
+    },
+    {
+      "id": "fun-and-fair",
+      "title": "규칙을 아는 플레이가 무작위보다 확실히 낫고, 수업이 갈수록 어려워진다",
+      "pass": true,
+      "details": {
+        "split": "heldout",
+        "means": {
+          "tier1": {
+            "random": 24.1,
+            "informed": 90.5
+          },
+          "tier2": {
+            "random": 5,
+            "informed": 81.4
+          },
+          "tier3": {
+            "random": 0.6,
+            "informed": 73.7
+          }
+        }
+      },
+      "human": {
+        "status": "pending",
+        "needs": "실습생이 같은 시드를 1회차·5회차로 플레이한 점수 기록"
+      }
+    },
+    {
+      "id": "rules-decide",
+      "title": "결정 규칙을 섞으면(절제) 같은 시드·같은 행동의 결과가 달라진다",
+      "pass": true,
+      "details": {
+        "tier1": {
+          "sourced": 90.5,
+          "sameActionsAblated": 11.9,
+          "informedUnderAblated": 11.9,
+          "changedRate": 1
+        },
+        "tier2": {
+          "sourced": 81.4,
+          "sameActionsAblated": 6,
+          "informedUnderAblated": 6,
+          "changedRate": 1
+        },
+        "tier3": {
+          "sourced": 73.7,
+          "sameActionsAblated": 2.5,
+          "informedUnderAblated": 2.5,
+          "changedRate": 1
+        }
+      }
+    },
+    {
+      "id": "replays-and-trains",
+      "title": "같은 시드·같은 행동은 헤드리스 두 번, 브라우저와도 같은 결과",
+      "pass": true,
+      "details": {
+        "headlessRepeat": true,
+        "parity": [
+          {
+            "tier": 1,
+            "seed": 17,
+            "node": "74eab87d",
+            "browser": "74eab87d",
+            "same": true
+          },
+          {
+            "tier": 2,
+            "seed": 17,
+            "node": "66b20d5b",
+            "browser": "66b20d5b",
+            "same": true
+          },
+          {
+            "tier": 3,
+            "seed": 17,
+            "node": "dd642ede",
+            "browser": "dd642ede",
+            "same": true
+          },
+          {
+            "tier": 2,
+            "seed": 100003,
+            "node": "ea81e4a1",
+            "browser": "ea81e4a1",
+            "same": true
+          },
+          {
+            "tier": 3,
+            "seed": 100042,
+            "node": "f4de6a6d",
+            "browser": "f4de6a6d",
+            "same": true
+          }
+        ],
+        "legalActionMask": true,
+        "observationHidesRules": true
+      }
+    }
+  ],
+  "allAutomatedPassed": true,
+  "note": "자동 결과는 입장 관문이다. 사람 판정(안정성·플레이·외관·반응 4등급, 시각 검토, 소유자 수락)은 qa/acceptance.json에서 pending 상태다."
+}

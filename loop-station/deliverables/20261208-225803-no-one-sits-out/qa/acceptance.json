@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "buildDigest": "pending — 소유자가 플레이할 빌드의 qa/verification.json candidate.buildDigest를 적는다",
+  "referenceSegment": "Game-Anything room-management 템플릿 기본판: 기다리는 손님 중 다음 차례를 정하는 순간 ↔ 이 게임: 이번 5분에 지원할 학생을 정하는 순간",
+  "grades": {
+    "stability": "pending",
+    "playability": "pending",
+    "visuals": "pending",
+    "interactionFeedback": "pending"
+  },
+  "referenceAttainment": "pending",
+  "visualReview": { "reviewer": "pending", "verdict": "pending", "note": "에이전트가 qa/local 스크린샷 12장을 직접 보고 겹침·잘림·줄바꿈 결함 3건을 고쳤다. 사람 시각 검토는 아직 없다." },
+  "ownerAcceptance": { "owner": "pending", "verdict": "pending" },
+  "rounds": [
+    {
+      "round": 0,
+      "kind": "provisional build (owner asked for forced execution, clarify skipped)",
+      "ownerWords": "내가 하는 일에 이 스킬 깔고 갈만한 것 지금 햊해줘 / 적극 수행 강제 실행 결과까지",
+      "status": "awaiting first play"
+    }
+  ]
+}

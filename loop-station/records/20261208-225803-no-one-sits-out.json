@@ -1,0 +1,382 @@
+{
+ "schema_version": 1,
+ "run_id": "20261208-225803-no-one-sits-out",
+ "created_at": "2026-12-08T22:58:03+09:00",
+ "type": "general",
+ "title": "한 명도 빠짐없이 — Game-Anything 방법을 적용한 특수체육 스테이션 수업 운영 게임",
+ "rubric": "loop-station/rubrics/general.md",
+ "gate_threshold": 98,
+ "requirements_summary": "첨부 이미지의 HKUDS/Game-Anything(Claude 스킬, MIT)을 사용자 업무에 적용해 \"지금, 적극·강제 실행으로 결과까지\" 만든다. 저장소의 특수체육 현장 교육실습 파이프라인(n8n 장애유형별 적합화 noteMap, 65/40 컷오프)을 결정 규칙으로 삼아, 규칙이 결과를 정하는 브라우저 게임 + 헤드리스 에이전트 환경 + 6가지 검증을 산출한다. 저장소 규약: 자체 완결형 HTML, lang=ko, 라이트/다크, 98점 게이트, \"특수체육\" 용어 통일.",
+ "deliverables": [
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/index.html",
+   "format": "html",
+   "description": "게임 본체(자체 완결형): 3개 수업 난도, 5개 지원 카드·2개 정지 신호, 시작·멈춤·결과 화면, 라이트/다크·동작 줄이기·키보드·휴대폰 하단 행동 바"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/README.md",
+   "format": "markdown",
+   "description": "실행법, 규칙·출처 표, Game-Anything 9단계 대응표, 검증 결과, 로컬 설치 절차, 실습 활용 제안"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/design/knowledge.json",
+   "format": "json",
+   "description": "결정 규칙 K1–K6(출처·조건·정확도 경계·테스트 연결), 게임 균형 값, 사용자 확인 질문"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/agents/run.mjs",
+   "format": "javascript",
+   "description": "헤드리스 러너: 기준 정책(random·informed), 규칙 절제 실험, 한 판 기록"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json",
+   "format": "json",
+   "description": "6가지 검사 결과 6/6 자동 통과(빌드 sha256:35e16238…), 사람 판정은 qa/acceptance.json에서 pending"
+  }
+ ],
+ "iterations": [
+  {
+   "round": 1,
+   "total": 94,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 4,
+     "max": 5,
+     "comment": "K1·K2·K5·K6은 n8n noteMap·매뉴얼 65/40과 대조 일치. K3(용구 수정이 스테이션에 묶임)·K4(직전 5분 예고 인정)는 출처를 게임 규칙으로 해석한 것으로 현장 확인 전 — 경미 감점"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 통일(적응 체육 0건), 장애유형 5종 명칭이 엔진·UI·knowledge.json·README에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "README·env-card 표 수치를 qa/baselines.json·ablation.json 실측값과 재대조 일치 (초안의 추정 수치는 실측값으로 교체 완료)"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "UI 문구·결과 화면·README·설계 문서 교정 — 오탈자 발견 없음 (요청 원문 \"햊해줘\"는 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "README: 소개→바로 하기→규칙 근거→9단계 대응→검증→활용 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "업무 적용·즉시 실행·결과물 충족. 그러나 \"스킬 깔기\"에 대해 세션 내 설치가 권한으로 차단된 사실과 사용자 로컬 설치 절차가 문서에 없음 — 경미 감점"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 외부 CDN·폰트·스크립트 0, 서버 없이 file://로 동작 확인"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "8턴(5분×8) 한 판 약 5–10분, 난도 3단계 — 실습 세미나 15분 활용에 적합"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 안 문구는 일상어(학생 누르기·지원 카드·다음 5분), 결과 문구는 한 문장 단위"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 4,
+     "max": 5,
+     "comment": "실습생 대상 어휘 적절. 다만 시작 화면에 조작 순서가 없고, 휴대폰에서 안내 말풍선이 \"오른쪽 지원 카드\"라고 안내(실제로는 아래)하며 위쪽 공간이 없을 때 선택한 학생 말을 가림 — 경미 감점"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 5,
+     "max": 5,
+     "comment": "HUD에 시간·포인트·부딪힘·자리 이동·공 사건 순 배치, 위험은 빨간 테두리·알약으로 우선 표시"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "규칙마다 출처 경로·인용·정확도 경계 기록(design/knowledge.json), 기준 정책·절제 실험 수치 제시"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "카드·버튼·알약 컴포넌트 일관, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "스크린샷 12장 직접 검토: 겹침·잘림·줄바꿈 결함을 채점 전에 수정(학생 말 자리, 경고 상자 위치, 신호 버튼 줄바꿈, 포커스 스크롤). 자동 배치 검사 겹침 0·넘침 0"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "해라체 게임 문구·합니다체 안내를 화면 단위로 일관 사용"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "lang=ko, prefers-color-scheme, prefers-reduced-motion, aria-live 기록, 버튼 접근 이름 누락 0, 키보드 조작"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 2,
+     "max": 5,
+     "comment": "휴대폰(390×844)에서 학생을 고른 뒤 지원 카드는 1장만 보이고 \"다음 5분\" 버튼은 화면 밖 — 매 턴 스크롤 필요(중대)"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "?tier·?seed로 같은 판 재현, 규칙표 DEFAULT_RULES·난도 TIERS만 바꾸면 변형 가능, 헤드리스 러너 제공"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 5,
+     "max": 5,
+     "comment": "Game-Anything 방법(활동 먼저·결정 규칙·에이전트 환경·6검사)을 사용자 업무(특수체육 실습)에 적용해 실행 결과까지 산출"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계, 등급이 공식 평가를 대신하지 않음을 명시"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "major",
+     "points": -3,
+     "where": "index.html (휴대폰 390×844)",
+     "reason": "학생 선택 후 지원 카드 1장만 보이고 \"다음 5분\" 버튼이 화면 밖이라 매 턴 스크롤해야 함",
+     "fix_directive": "휴대폰에서 되돌리기·다음 5분을 하단 고정 행동 바로 만들고 버튼에 남은 포인트 표시, 학생 카드를 2열로 압축"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "index.html 시작 화면·안내 말풍선",
+     "reason": "시작 화면에 조작 순서가 없고, 휴대폰에서 말풍선이 \"오른쪽 지원 카드\"로 잘못 안내하며 위쪽 공간이 없으면 선택한 학생을 가림",
+     "fix_directive": "시작 화면에 \"학생 누르기 → 지원 카드 → 다음 5분\" 한 줄 추가, 방향 없는 문구로 수정, 위 공간 부족 시 말풍선을 아래로 뒤집기"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md",
+     "reason": "세션 내 Game-Anything 설치(npm·저장소 연결)가 권한 분류기에 차단된 사실과 사용자 로컬 설치 절차가 문서에 없음",
+     "fix_directive": "README에 차단 사실과 공식 설치 절차(clone→npm install→install.sh), 제3자 스크립트 사전 검토 권고 추가"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "design/knowledge.json K3·K4",
+     "reason": "출처(noteMap)를 게임 규칙으로 해석한 부분이 현장 기준으로 확인되지 않음",
+     "fix_directive": "accuracy 경계와 ownerQuestions로 명시하고 사용자에게 확인 요청 (세션 내 해소 불가)"
+    }
+   ],
+   "verdict": "revise"
+  },
+  {
+   "round": 2,
+   "total": 98,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 4,
+     "max": 5,
+     "comment": "잔여 — K3·K4 해석은 knowledge.json accuracy·ownerQuestions에 명시했으나 현장 확인은 사용자 답변 대기(잔여 경미)"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 통일(적응 체육 0건), 장애유형 5종 명칭이 엔진·UI·knowledge.json·README에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "README·env-card 표 수치를 qa/baselines.json·ablation.json 실측값과 재대조 일치 (초안의 추정 수치는 실측값으로 교체 완료)"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "UI 문구·결과 화면·README·설계 문서 교정 — 오탈자 발견 없음 (요청 원문 \"햊해줘\"는 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "README: 소개→바로 하기→규칙 근거→9단계 대응→검증→활용 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "이전 감점 부분 해소 — README에 차단 사실·공식 설치 절차·사전 검토 권고 추가. 세션 내 ga CLI 설치·실행은 권한 차단으로 여전히 미수행(잔여 경미)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 외부 CDN·폰트·스크립트 0, 서버 없이 file://로 동작 확인"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "8턴(5분×8) 한 판 약 5–10분, 난도 3단계 — 실습 세미나 15분 활용에 적합"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 안 문구는 일상어(학생 누르기·지원 카드·다음 5분), 결과 문구는 한 문장 단위"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 시작 화면 조작 순서 한 줄 추가, 말풍선 문구에서 방향 제거, 위 공간 부족 시 아래로 뒤집혀 선택한 학생을 가리지 않음(스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 5,
+     "max": 5,
+     "comment": "HUD에 시간·포인트·부딪힘·자리 이동·공 사건 순 배치, 위험은 빨간 테두리·알약으로 우선 표시"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "규칙마다 출처 경로·인용·정확도 경계 기록(design/knowledge.json), 기준 정책·절제 실험 수치 제시"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "카드·버튼·알약 컴포넌트 일관, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "스크린샷 12장 직접 검토: 겹침·잘림·줄바꿈 결함을 채점 전에 수정(학생 말 자리, 경고 상자 위치, 신호 버튼 줄바꿈, 포커스 스크롤). 자동 배치 검사 겹침 0·넘침 0"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "해라체 게임 문구·합니다체 안내를 화면 단위로 일관 사용"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "lang=ko, prefers-color-scheme, prefers-reduced-motion, aria-live 기록, 버튼 접근 이름 누락 0, 키보드 조작"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 휴대폰 하단 고정 행동 바(되돌리기·다음 5분·남은 포인트) 적용, 390×844 스크린샷으로 첫 턴·스크롤 상태 모두 버튼 노출 확인, verify 6/6 재통과"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "?tier·?seed로 같은 판 재현, 규칙표 DEFAULT_RULES·난도 TIERS만 바꾸면 변형 가능, 헤드리스 러너 제공"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 5,
+     "max": 5,
+     "comment": "Game-Anything 방법(활동 먼저·결정 규칙·에이전트 환경·6검사)을 사용자 업무(특수체육 실습)에 적용해 실행 결과까지 산출"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계, 등급이 공식 평가를 대신하지 않음을 명시"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md / 세션 권한",
+     "reason": "Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함(권한 분류기 차단) — 같은 6검사를 qa/verify.mjs로 대체 구현",
+     "fix_directive": "사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "design/knowledge.json K3·K4",
+     "reason": "출처의 게임 규칙 해석이 현장 기준으로 아직 확인되지 않음",
+     "fix_directive": "사용자 확인 후 규칙·수치 조정, tests/engine.test.mjs K3·K4 갱신"
+    }
+   ],
+   "verdict": "pass"
+  }
+ ],
+ "final_total": 98,
+ "passed": true,
+ "notes": "Game-Anything 저장소는 읽기 전용으로 받아 SKILL.md·product-rules·working-rules·acceptance·room-management 템플릿 구조를 문서로 적용했다. 세션 내 add_repo와 npm ci는 권한 분류기에 차단되어 ga CLI 대신 같은 6검사를 qa/verify.mjs로 구현했다. 검증: node --test 11/11, verify 6/6(콘솔 오류 0, 데스크톱·휴대폰 × 라이트·다크 겹침 0·넘침 0, 브라우저↔헤드리스 5판 해시 동일, 평가 시드 100개 informed 90.5/81.4/73.7 vs random 24.1/5.0/0.6, 절제 규칙에서 같은 행동 결과 300판 모두 변화). 사람 플레이 판정·스타일 승인·소유자 수락은 pending."
+}
