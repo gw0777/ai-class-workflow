@@ -36,7 +36,7 @@
   {
    "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json",
    "format": "json",
-   "description": "6가지 검사 6/6 자동 통과(모션 연출 포함), 빌드 sha256:06076058…"
+   "description": "6가지 검사 6/6 자동 통과(모션 연출 포함), 빌드 sha256:e8137716…"
   }
  ],
  "iterations": [
