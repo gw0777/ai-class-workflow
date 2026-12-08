@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>한 명도 빠짐없이 — 특수체육 스테이션 수업</title>
+<meta name="claude:search" content="특수체육 스테이션 수업을 40분 동안 운영하는 턴제 경영 시뮬레이션 게임입니다. 5분마다 지원 포인트를 학생들에게 나눠 쓰고, 공이 굴러오면 호루라기나 깃발로 정지 신호를 고릅니다. 나무 바닥 체육관의 세 스테이션(던지기·달리기·균형)에서 코드로 그린 학생 말이 뛰거나 벤치에 앉습니다. 교수적합화 연습 게임, 룸 매니지먼트 장르.">
 <style>
 :root {
   --bg: #f4efe6; --ink: #1f2328; --muted: #57606a; --card: #ffffff; --line: #d0c6b6;
@@ -13,13 +14,21 @@
   --zone1: rgba(11,107,203,.10); --zone2: rgba(26,127,55,.10); --zone3: rgba(130,80,223,.10);
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     --bg: #14171c; --ink: #e6edf3; --muted: #a7b0ba; --card: #1d2229; --line: #39414b;
     --floor: #5a4129; --floor2: #4d3722; --court: #f0e6d2; --accent: #4fa3ff; --accent-ink: #0b1118;
     --good: #4ac26b; --bad: #ff7b72; --warn: #e3b341; --chip: #262c35; --shadow: 0 2px 10px rgba(0,0,0,.4);
     --zone1: rgba(79,163,255,.14); --zone2: rgba(74,194,107,.14); --zone3: rgba(188,140,255,.14);
   }
 }
+:root[data-theme=dark] {
+    --bg: #14171c; --ink: #e6edf3; --muted: #a7b0ba; --card: #1d2229; --line: #39414b;
+    --floor: #5a4129; --floor2: #4d3722; --court: #f0e6d2; --accent: #4fa3ff; --accent-ink: #0b1118;
+    --good: #4ac26b; --bad: #ff7b72; --warn: #e3b341; --chip: #262c35; --shadow: 0 2px 10px rgba(0,0,0,.4);
+    --zone1: rgba(79,163,255,.14); --zone2: rgba(74,194,107,.14); --zone3: rgba(188,140,255,.14);
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; line-height: 1.45; }

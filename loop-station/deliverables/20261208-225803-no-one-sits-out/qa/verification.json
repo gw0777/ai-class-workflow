@@ -2,9 +2,9 @@
   "version": 1,
   "candidate": {
     "file": "index.html",
-    "buildDigest": "sha256:35e162387badf8537c3d9439b7a65661739976bda369a8a5dd775a8fe90fc796"
+    "buildDigest": "sha256:e12596008e2c8498d53ef30d0bafc72ae831d4b0505eab28dec5ecd1ba53cac5"
   },
-  "ranAt": "2026-12-08T14:10:33.177Z",
+  "ranAt": "2026-12-08T14:12:27.898Z",
   "runner": "node v22.23.5, playwright chromium",
   "checks": [
     {
