@@ -2,9 +2,9 @@
   "version": 1,
   "candidate": {
     "file": "index.html",
-    "buildDigest": "sha256:e81377164afe9f099a8574dd70a13df0654634e01cfd8a0db59a7097b671829b"
+    "buildDigest": "sha256:dee786bfd7930b77113a7c1de675eb76d3d9096855762d007ce7cddbd076de67"
   },
-  "ranAt": "2026-12-08T14:35:17.952Z",
+  "ranAt": "2026-12-09T01:03:12.506Z",
   "runner": "node v22.23.5, playwright chromium",
   "checks": [
     {
@@ -20,13 +20,16 @@
         "band": "주도지도 수준",
         "retryHash": "53e74ad3",
         "retrySame": true,
+        "retrySkipsIntro": true,
         "motion": {
           "motionOn": true,
           "activityAnimations": [
             "arc",
+            "f-bal",
+            "f-run",
+            "f-throw",
+            "f-walk",
             "shuttle",
-            "stride",
-            "throwArm",
             "wobble"
           ],
           "first": {
@@ -78,15 +81,59 @@
     },
     {
       "id": "newcomer-knows",
-      "title": "처음 보는 사람이 첫 화면에서 할 일을 안다 (자동 대리 지표)",
+      "title": "처음 보는 사람이 수석교사 AI의 안내로 규칙을 보고 직접 해 본 뒤 수업을 시작한다 (자동 대리 지표)",
       "pass": true,
       "details": {
         "goalText": "세 스테이션에서 학생들이 돌아가며 활동합니다. 5분마다 지원 포인트를 나눠 써서 아무도 벤치에 앉지 않게 하세요.",
         "hook": "호루라기는 들리는 학생만 멈춘다.",
+        "startButton": "이해하고 시작 ▶",
+        "intro": {
+          "steps": 13,
+          "kinds": {
+            "say": 5,
+            "watch": 4,
+            "do": 3,
+            "predict": 1
+          },
+          "doSolved": 3,
+          "fails": [],
+          "predictFeedback": null,
+          "spotOnFail": null,
+          "completed": true,
+          "ms": 39405
+        },
+        "gameAfterIntro": true,
         "hintAfterStart": true,
         "hintText": "학생을 누르고 지원 카드를 고르세요. 학생마다 통하는 지원이 다릅니다.",
         "hintAfterSupport": "포인트를 나눠 쓴 뒤 ‘다음 5분’을 누르면 결과가 나옵니다.",
-        "hintGoneAfterFirstTurn": true
+        "hintGoneAfterFirstTurn": true,
+        "introErrors": {
+          "skipHiddenFirstTime": true,
+          "blockedBeforeUnderstanding": true,
+          "walk": {
+            "steps": 8,
+            "kinds": {
+              "say": 4,
+              "watch": 1,
+              "do": 2,
+              "predict": 1
+            },
+            "doSolved": 2,
+            "fails": [
+              "아직 반응이 없어요. 할 일과 순서를 그림 카드로 보여 주는 카드를 골라 보세요."
+            ],
+            "predictFeedback": "정답은 다온이에요. 호루라기는 들리는 학생만 멈춰요. 예린처럼 듣기 어려운 학생에게는 눈으로 보는 깃발이 필요해요.",
+            "spotOnFail": 1,
+            "completed": false,
+            "failNotSolved": true
+          }
+        },
+        "coach": {
+          "bubble": "!",
+          "advice": "던지기에 공이 와요. 이 구역 학생은 소리와 깃발을 둘 다 알아채요. 호루라기를 고르세요.",
+          "closed": true,
+          "bubbleAfterSignals": ""
+        }
       },
       "human": {
         "status": "pending",
@@ -105,7 +152,14 @@
             "outside": 0,
             "tooSmall": 0,
             "unnamed": 0,
-            "hscroll": false
+            "coachOverlaps": 0,
+            "coachInside": true,
+            "hscroll": false,
+            "intro": {
+              "talkVisible": true,
+              "talkInView": true,
+              "hscroll": false
+            }
           },
           {
             "tag": "desktop-dark",
@@ -113,7 +167,14 @@
             "outside": 0,
             "tooSmall": 0,
             "unnamed": 0,
-            "hscroll": false
+            "coachOverlaps": 0,
+            "coachInside": true,
+            "hscroll": false,
+            "intro": {
+              "talkVisible": true,
+              "talkInView": true,
+              "hscroll": false
+            }
           },
           {
             "tag": "phone-light",
@@ -121,7 +182,14 @@
             "outside": 0,
             "tooSmall": 0,
             "unnamed": 0,
-            "hscroll": false
+            "coachOverlaps": 0,
+            "coachInside": true,
+            "hscroll": false,
+            "intro": {
+              "talkVisible": true,
+              "talkInView": true,
+              "hscroll": false
+            }
           },
           {
             "tag": "phone-dark",
@@ -129,30 +197,46 @@
             "outside": 0,
             "tooSmall": 0,
             "unnamed": 0,
-            "hscroll": false
+            "coachOverlaps": 0,
+            "coachInside": true,
+            "hscroll": false,
+            "intro": {
+              "talkVisible": true,
+              "talkInView": true,
+              "hscroll": false
+            }
           }
         ],
         "screenshots": [
           "local/desktop-light-1-start.png",
+          "local/desktop-light-2-intro.png",
+          "local/desktop-light-2b-coach.png",
           "local/desktop-light-2-hazard.png",
           "local/desktop-light-3-result.png",
           "local/desktop-dark-1-start.png",
+          "local/desktop-dark-2-intro.png",
           "local/desktop-dark-2-hazard.png",
           "local/desktop-dark-3-result.png",
           "local/phone-light-1-start.png",
+          "local/phone-light-2-intro.png",
           "local/phone-light-2-hazard.png",
           "local/phone-light-3-result.png",
           "local/phone-dark-1-start.png",
+          "local/phone-dark-2-intro.png",
           "local/phone-dark-2-hazard.png",
           "local/phone-dark-3-result.png",
           "local/motion-result.png",
           "local/motion-missed-signal.png"
         ],
-        "reducedMotionAnimation": "none"
+        "reducedMotionAnimation": "none",
+        "reducedMotionIntro": {
+          "typed": true,
+          "typing": false
+        }
       },
       "human": {
         "status": "pending",
-        "needs": "시각 검토자가 qa/local/ 스크린샷 12장을 보고 판정"
+        "needs": "시각 검토자가 qa/local/ 스크린샷을 보고 판정"
       }
     },
     {
