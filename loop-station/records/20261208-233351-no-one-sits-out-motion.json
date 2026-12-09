@@ -1,0 +1,394 @@
+{
+ "schema_version": 1,
+ "run_id": "20261208-233351-no-one-sits-out-motion",
+ "created_at": "2026-12-08T23:33:51+09:00",
+ "type": "general",
+ "title": "한 명도 빠짐없이 — 모션 개정판(움직임과 이해 중심의 원인→결과 연출)",
+ "rubric": "loop-station/rubrics/general.md",
+ "gate_threshold": 98,
+ "requirements_summary": "소유자 1회차 피드백: \"K3·K4 해석 맞아, 카드 이름도 그대로 가자 다ㄴ 모모션션그그을 적적ㄱ극 사사용용한 움움직직임임과 이이해 중중심심의\" — 규칙 해석·지원 카드 이름 확정, 모션그래픽을 적극 사용한 움직임과 이해 중심의 게임으로 개정(메시지 끝이 잘려 해석 확인 대기). 엔진·결정성·에이전트 환경은 유지하고 표현 층에서 원인→결과를 보여 준다. 저장소 규약: 자체 완결형 HTML, lang=ko, 라이트/다크, 98점 게이트, \"특수체육\" 용어 통일.",
+ "deliverables": [
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/index.html",
+   "format": "html",
+   "description": "게임 본체(자체 완결형): 학생 몸짓(던지기·달리기·균형), '다음 5분' 원인→결과 연출(공 사건 신호·멈춤/쿵, 지원 효과, 자리 이동), 지원 아이콘 날아가기, 결과 화면 학생별 8칸 타임라인, 건너뛰기·동작 줄이기 대응"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/README.md",
+   "format": "markdown",
+   "description": "'움직임으로 이해하기' 표(연출 ↔ 규칙 K1–K5 대응), 소유자 확인 반영, 검증 결과 갱신"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/design/knowledge.json",
+   "format": "json",
+   "description": "K3·K4 소유자 확인(ownerConfirmed 2026-12-08), ownerQuestions 해소 → ownerAnswers 원문 기록"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/acceptance.json",
+   "format": "json",
+   "description": "1회차 라운드: 소유자 원문·해석·결정 6가지 기록, 소유자 플레이 대기"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs",
+   "format": "javascript",
+   "description": "연출 종료 대기 + 모션 검사(연출 노드·자동 종료·건너뛰기·멈춤/쿵·해시 동일·동작 줄이기) 추가"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json",
+   "format": "json",
+   "description": "6가지 검사 6/6 자동 통과(모션 연출 포함), 빌드 sha256:e8137716…"
+  }
+ ],
+ "iterations": [
+  {
+   "round": 1,
+   "total": 93,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 5,
+     "max": 5,
+     "comment": "K3·K4 해석을 소유자가 확인(2026-12-08, knowledge.json ownerAnswers) — 이전 잔여 감점 해소. 모션은 표현 층에만 있어 규칙·수치 변화 없음(엔진 단위 테스트 11/11)"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 통일(적응 체육 0건), 장애유형 5종 명칭이 엔진·UI·knowledge.json·README에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 4,
+     "max": 5,
+     "comment": "qa/verify.mjs 1단계가 '다음 5분' 클릭 직후 기록·결과 화면을 읽어, 연출이 켜진 빌드에서는 검증 내용과 실제 화면 상태가 어긋남(모션 자체 검사도 없음) — 경미 감점"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "UI 문구·결과 화면·README·설계 문서 교정 — 오탈자 발견 없음 (요청 원문 \"햊해줘\"는 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "README: 소개→바로 하기→규칙 근거→9단계 대응→검증→활용 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "K3·K4·카드 이름 확정과 모션 요구 반영. Game-Anything 원본 CLI는 세션 권한 차단으로 여전히 미설치(잔여 경미)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 외부 CDN·폰트·스크립트 0, 서버 없이 file://로 동작 확인"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "8턴(5분×8) 한 판 약 5–10분, 난도 3단계 — 실습 세미나 15분 활용에 적합"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 안 문구는 일상어(학생 누르기·지원 카드·다음 5분), 결과 문구는 한 문장 단위"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 시작 화면 조작 순서 한 줄 추가, 말풍선 문구에서 방향 제거, 위 공간 부족 시 아래로 뒤집혀 선택한 학생을 가리지 않음(스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 4,
+     "max": 5,
+     "comment": "연출 중에도 지난 5분의 수치 배지(+14 등)·구역 공·안내 말풍선이 남아, 지금 재생되는 원인과 이전 결과가 섞여 보임 — 경미 감점"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "연출이 규칙 K1·K2·K3·K4·K5를 각각 눈에 보이는 원인→결과로 대응(README '움직임으로 이해하기' 표), knowledge.json 출처·정확도 경계 유지"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "카드·버튼·알약 컴포넌트 일관, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "모션 장면 스크린샷 직접 검토(데스크톱·휴대폰: 활동 몸짓, 신호 보고 멈춤, 신호를 놓쳐 쿵, 지원 효과, 결과 타임라인) + 정적 12장 자동 배치 검사 겹침 0·넘침 0"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "해라체 게임 문구·합니다체 안내를 화면 단위로 일관 사용"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "Web Animations API만 사용(외부 라이브러리 0), prefers-reduced-motion·?fast=1에서 연출 0, 연출 건너뛰기(버튼·체육관 클릭·키), 타임라인 칸마다 aria-label"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 2,
+     "max": 5,
+     "comment": "휴대폰(390×844)에서 하단 고정 '다음 5분'을 누르면 체육관이 화면 밖에 있어 원인→결과 연출 전체가 보이지 않음(중대)"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "?tier·?seed로 같은 판 재현, 규칙표 DEFAULT_RULES·난도 TIERS만 바꾸면 변형 가능, 헤드리스 러너 제공"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 4,
+     "max": 5,
+     "comment": "두 번 찍히고 끝이 잘린 소유자 메시지를 '모션그래픽을 적극 사용한 움직임과 이해 중심'으로 해석해 반영 — 해석 확인 전(경미 감점)"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계, 등급이 공식 평가를 대신하지 않음을 명시"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "major",
+     "points": -3,
+     "where": "index.html (휴대폰 390×844)",
+     "reason": "하단 고정 '다음 5분'을 누르면 체육관이 화면 밖이라 원인→결과 연출이 보이지 않음",
+     "fix_directive": "연출 시작 시 체육관이 화면 밖이면 체육관으로 부드럽게 스크롤"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "index.html 연출 중 화면",
+     "reason": "지난 5분의 수치 배지·구역 공·안내 말풍선이 연출과 함께 보여 원인과 이전 결과가 섞임",
+     "fix_directive": "body.playing 동안 배지·구역 공·말풍선 숨기고 기록을 흐리게"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/verify.mjs",
+     "reason": "연출 종료를 기다리지 않고 기록·결과 화면을 판정하며 모션 자체 검사가 없음",
+     "fix_directive": "__game.busy() 종료 대기, 모션 검사(노드·자동 종료·건너뛰기·멈춤/쿵·해시·동작 줄이기) 추가"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/acceptance.json round 1",
+     "reason": "끝이 잘린 소유자 메시지의 해석이 확인되지 않음",
+     "fix_directive": "해석을 원문과 함께 기록하고 소유자에게 확인 요청 (세션 내 해소 불가)"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md / 세션 권한",
+     "reason": "Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함(권한 분류기 차단)",
+     "fix_directive": "사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증"
+    }
+   ],
+   "verdict": "revise"
+  },
+  {
+   "round": 2,
+   "total": 98,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 5,
+     "max": 5,
+     "comment": "K3·K4 해석을 소유자가 확인(2026-12-08, knowledge.json ownerAnswers) — 이전 잔여 감점 해소. 모션은 표현 층에만 있어 규칙·수치 변화 없음(엔진 단위 테스트 11/11)"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 통일(적응 체육 0건), 장애유형 5종 명칭이 엔진·UI·knowledge.json·README에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — verify가 연출 종료를 기다린 뒤 판정하고, 모션 검사(연출 노드·자동 종료·건너뛰기가 5분을 더 흘리지 않음·멈춤/쿵 양쪽·연출 켠 브라우저 해시 = 헤드리스 해시·동작 줄이기 연출 0) 추가, 6/6 재통과"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "UI 문구·결과 화면·README·설계 문서 교정 — 오탈자 발견 없음 (요청 원문 \"햊해줘\"는 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "README: 소개→바로 하기→규칙 근거→9단계 대응→검증→활용 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "잔여 — Game-Anything 원본 CLI 세션 내 설치·실행은 권한 차단으로 미수행, 같은 6검사를 qa/verify.mjs로 대체(잔여 경미)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 외부 CDN·폰트·스크립트 0, 서버 없이 file://로 동작 확인"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "8턴(5분×8) 한 판 약 5–10분, 난도 3단계 — 실습 세미나 15분 활용에 적합"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 안 문구는 일상어(학생 누르기·지원 카드·다음 5분), 결과 문구는 한 문장 단위"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 시작 화면 조작 순서 한 줄 추가, 말풍선 문구에서 방향 제거, 위 공간 부족 시 아래로 뒤집혀 선택한 학생을 가리지 않음(스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 연출 중 지난 수치 배지·구역 공·말풍선 숨김, 지난 기록 흐리게 처리, 끝나면 새 결과로 갱신(스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "연출이 규칙 K1·K2·K3·K4·K5를 각각 눈에 보이는 원인→결과로 대응(README '움직임으로 이해하기' 표), knowledge.json 출처·정확도 경계 유지"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "카드·버튼·알약 컴포넌트 일관, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "모션 장면 스크린샷 직접 검토(데스크톱·휴대폰: 활동 몸짓, 신호 보고 멈춤, 신호를 놓쳐 쿵, 지원 효과, 결과 타임라인) + 정적 12장 자동 배치 검사 겹침 0·넘침 0"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "해라체 게임 문구·합니다체 안내를 화면 단위로 일관 사용"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "Web Animations API만 사용(외부 라이브러리 0), prefers-reduced-motion·?fast=1에서 연출 0, 연출 건너뛰기(버튼·체육관 클릭·키), 타임라인 칸마다 aria-label"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 5,
+     "max": 5,
+     "comment": "이전 감점 해소됨 — 연출 시작 시 체육관이 화면 밖이면 체육관으로 올라감, 휴대폰 m-hazard-fx 스크린샷에서 신호·멈춤 연출 노출 확인, 연출은 언제든 건너뛰기 가능"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "?tier·?seed로 같은 판 재현, 규칙표 DEFAULT_RULES·난도 TIERS만 바꾸면 변형 가능, 헤드리스 러너 제공"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 4,
+     "max": 5,
+     "comment": "잔여 — 잘린 메시지 해석은 소유자 확인 대기(잔여 경미)"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계, 등급이 공식 평가를 대신하지 않음을 명시"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/acceptance.json round 1",
+     "reason": "끝이 잘린 소유자 메시지의 해석이 아직 확인되지 않음",
+     "fix_directive": "소유자 답변 후 다음 라운드에서 연출 방향 조정"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md / 세션 권한",
+     "reason": "Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함 — 같은 6검사를 qa/verify.mjs로 대체 구현",
+     "fix_directive": "사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증"
+    }
+   ],
+   "verdict": "pass"
+  }
+ ],
+ "final_total": 98,
+ "passed": true,
+ "notes": "이전 기록 20261208-225803-no-one-sits-out(98, 통과)의 같은 산출물 폴더를 개정했다. 엔진(규칙·시드·관찰·보상)은 바꾸지 않았고 baselines.json·ablation.json 수치도 그대로다(informed 90.5/81.4/73.7 vs random 24.1/5.0/0.6). 검증: node --test 11/11, verify 6/6(콘솔 오류 0, 연출 노드 10개·약 2.7초 후 자동 종료, 건너뛰기 후 5분 그대로, 신호 보고 멈춤 2명·신호를 놓쳐 쿵 2명, 연출 켠 브라우저 해시 = 헤드리스 해시, 동작 줄이기에서 연출 0). 사람 플레이 판정·스타일 승인·소유자 수락과 잘린 메시지 해석 확인은 pending."
+}

@@ -1,0 +1,418 @@
+{
+ "schema_version": 1,
+ "run_id": "20261209-100107-no-one-sits-out-pixel-agent",
+ "created_at": "2026-12-09T10:01:07+09:00",
+ "type": "general",
+ "title": "한 명도 빠짐없이 — 픽셀 에이전트 수석교사 AI와 이해하기 먼저",
+ "rubric": "loop-station/rubrics/general.md",
+ "gate_threshold": 98,
+ "requirements_summary": "소유자 2회차 피드백: \"차라리 이 픽셀 에이전트를 넣고 이해 이후 겜을 진행해줘 안내가 없는데 무슨 이해 기반 게임을 돌리겠어 루프 스테이션 96점 이상 결과만 나오면 띄워죠 메일로도 보내줘\" (Pixel Agents 영상 첨부) — 픽셀 캐릭터 안내자를 게임 안에 넣고, 규칙을 이해한 뒤 수업을 진행하게 한다. loop-station 96점 이상일 때만 아티팩트를 게시하고 결과를 소유자 메일로 보낸다. 엔진·결정성·에이전트 환경 유지, 저장소 규약(자체 완결형 HTML, lang=ko, 라이트/다크, 98점 게이트, \"특수체육\" 용어 통일).",
+ "deliverables": [
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/index.html",
+   "format": "html",
+   "description": "게임 본체: 픽셀 아트(학생·수석교사 AI 14×18 16프레임, 픽셀 타일 체육관), 수석교사 AI 이해하기 13단계(보기·맞혀 보기·직접 해 보기, 진짜 엔진 장면), 처음에는 건너뛰기 없음·이해 전 조작 잠금, 수업 중 수석교사 AI 조언과 '!' 상태 말풍선, 멈춤 화면 규칙 표"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/README.md",
+   "format": "markdown",
+   "description": "'이해하기 — 수석교사 AI' 단계 표, Pixel Agents 발상 출처·에셋 미사용 명시, 검증 표 갱신"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/design/concept.md",
+   "format": "markdown",
+   "description": "이해하기 먼저·픽셀 에이전트 절 추가"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/design/knowledge.json",
+   "format": "json",
+   "description": "onboarding: 이해하기 단계 ↔ 규칙 K1–K5와 직접 해 보기 통과 조건"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/acceptance.json",
+   "format": "json",
+   "description": "2회차 라운드: 소유자 원문·해석·결정 7가지"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs",
+   "format": "javascript",
+   "description": "이해하기 전 과정 걷기(틀린 답 피드백 포함), 처음 건너뛰기 없음·이해 전 조작 잠금, 수석교사 AI 조언·겹침 검사 추가"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json",
+   "format": "json",
+   "description": "6가지 검사 6/6 자동 통과, 빌드 sha256:dee786bf…"
+  },
+  {
+   "path": "loop-station/deliverables/20261208-225803-no-one-sits-out/cover.png",
+   "format": "png",
+   "description": "이해하기 맞혀 보기 장면(수석교사 AI가 던지기 구역 옆에서 질문)"
+  }
+ ],
+ "iterations": [
+  {
+   "round": 1,
+   "total": 92,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 장면 13단계가 진짜 엔진(E.createGame)에서 돌아 보여 주는 원인→결과가 수업 규칙 K1–K5와 같음. 엔진 코드 무변경(단위 테스트 11/11, 브라우저=헤드리스 해시 5판 동일). 수석교사 AI 조언은 기준 정책 informedPolicy와 DEFAULT_RULES에서 계산"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 용어로 통일(다른 명칭 0건), 장애유형 5종·지원 카드 5종 이름이 이해하기 대사·규칙 표·README·knowledge.json에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 4,
+     "max": 5,
+     "comment": "verify 보고서가 이해하기 단계 종류를 화면 갱신 횟수로 세어(같은 단계를 여러 번 셈) 실제 13단계 구성과 다른 수치를 냄 — 경미 감점"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "수석교사 AI 대사 13단계·조언 문구·README·concept 교정 — 오탈자 발견 없음 (소유자 원문은 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 흐름: 시작 → 이해하기(보기→맞혀 보기/직접 해 보기, 규칙 하나씩) → 수업 → 결과. README: 소개→바로 하기→이해하기→움직임→규칙 근거→9단계→검증 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "픽셀 에이전트 안내자·이해 후 게임 진행·96점 이상일 때만 게시·메일 발송 반영. 잔여 — Game-Anything 원본 CLI 세션 내 설치·실행은 권한 차단으로 미수행, 같은 6검사를 qa/verify.mjs로 대체(경미)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 픽셀 스프라이트·타일 모두 캔버스로 그려 dataURL로 넣음 — 외부 이미지·CDN·폰트 0, Pixel Agents 에셋 미사용"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 약 2–3분(자동 검사 39초, 사람은 읽는 시간 포함) + 8턴 수업 5–10분 — 실습 세미나 15분 활용 범위 안"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "대사는 한 단계에 한두 문장, 할 일을 동사로 끝냄(“민서를 누르고 … ‘다음 5분’을 누르세요”)"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "처음 보는 실습생은 건너뛸 수 없고 이해 전에는 수업 조작이 막힘. 틀린 카드·틀린 예측에 이유를 말해 주고 해당 카드·학생을 강조, 다시 하기는 이해하기를 반복하지 않음"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 4,
+     "max": 5,
+     "comment": "수업 중 조언을 열면 첫 턴 안내 말풍선이 수석교사 AI 위에 겹쳐 두 말이 동시에 보임 — 경미 감점"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "규칙마다 실제 학생(민서·다온·예린·건우·유나)으로 보여 주고 직접 해 보게 함, knowledge.json onboarding이 단계↔K1–K5 대응을 기록"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "픽셀 스타일(각진 모서리·딱딱한 그림자·도트 테두리)을 체육관·카드·말상자·오버레이에 일관 적용, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 3,
+     "max": 5,
+     "comment": "수석교사 AI가 '가운데' 자리에서 건우와 겹치고, 휴대폰에서는 기본 자리가 학생 말과 겹쳐 이름표를 가림(스크린샷 확인) — 중대 감점"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "수석교사 AI 대사는 해요체, 게임 상태 문구는 해라체, 안내는 합니다체로 화자·화면 단위 일관"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 4,
+     "max": 5,
+     "comment": "공 굴러오기 애니메이션의 250ms 지연 동안 공이 체육관 왼쪽 위에 잠깐 나타남 — 경미 감점"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 4,
+     "max": 5,
+     "comment": "스크롤한 상태에서 다음 단계로 넘어가면 말상자가 화면 아래에 있어 대사를 못 볼 수 있음 — 경미 감점"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 단계는 STEPS 배열(장면·대사·요구 행동)만 고치면 바뀜, ?tier·?seed 재현과 헤드리스 러너 유지"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 4,
+     "max": 5,
+     "comment": "'안내가 없다'는 지적에 맞춰 이해 먼저 → 게임 순서로 바꿈. 잔여 — '픽셀 에이전트를 넣고'를 게임 안 안내 캐릭터로 해석했고(실제 Pixel Agents 도구 설치가 아님) 소유자 확인 대기(경미)"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계 유지, 수석교사 AI라는 실습 현장 역할로 안내"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "major",
+     "points": -2,
+     "where": "index.html 수석교사 AI 위치(데스크톱 가운데·휴대폰 기본 자리)",
+     "reason": "수석교사 AI가 학생 말과 겹쳐 이름표·참여도 막대를 가림",
+     "fix_directive": "학생 박스·경고 상자를 피하는 후보 자리 중 빈 곳을 고르는 freeAt 도입, 화면 크기가 바뀌면 다시 자리 잡기, verify에 coachOverlaps 검사 추가"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "index.html 수업 중 조언",
+     "reason": "조언 말상자와 첫 턴 안내 말풍선이 동시에 보임",
+     "fix_directive": "talkMode가 advice인 동안 안내 말풍선 숨김"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "index.html 공 사건 연출",
+     "reason": "애니메이션 지연 동안 공이 체육관 왼쪽 위에 잠깐 보임",
+     "fix_directive": "공 애니메이션에 fill: 'both'를 줘 지연 중에도 시작 위치를 유지"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "index.html 이해하기 말상자",
+     "reason": "스크롤한 상태에서 말상자가 화면 아래로 벗어날 수 있음",
+     "fix_directive": "새 대사를 띄울 때 말상자가 화면 밖이면 scrollIntoView({block:'nearest'})"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/verify.mjs walkIntro",
+     "reason": "이해하기 단계 종류를 화면 갱신마다 세어 보고서 수치가 실제와 다름",
+     "fix_directive": "단계 번호 집합으로 한 번씩만 세기"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md / 세션 권한",
+     "reason": "Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함 — 같은 6검사를 qa/verify.mjs로 대체 구현",
+     "fix_directive": "사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/acceptance.json round 2",
+     "reason": "'픽셀 에이전트를 넣고'를 게임 안 안내 캐릭터(수석교사 AI)로 해석 — 실제 Pixel Agents 도구 설치 요청이었는지 소유자 확인 대기",
+     "fix_directive": "소유자 답변 후 다음 라운드에서 조정(도구 설치라면 로컬 설치 안내로 대응)"
+    }
+   ],
+   "verdict": "revise"
+  },
+  {
+   "round": 2,
+   "total": 98,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 장면 13단계가 진짜 엔진(E.createGame)에서 돌아 보여 주는 원인→결과가 수업 규칙 K1–K5와 같음. 엔진 코드 무변경(단위 테스트 11/11, 브라우저=헤드리스 해시 5판 동일). 수석교사 AI 조언은 기준 정책 informedPolicy와 DEFAULT_RULES에서 계산"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 용어로 통일(다른 명칭 0건), 장애유형 5종·지원 카드 5종 이름이 이해하기 대사·규칙 표·README·knowledge.json에서 동일"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "verify가 이해하기 단계를 단계 번호 기준으로 세어 13단계(설명 5·보기 4·맞혀 보기 1·직접 3)로 README·knowledge.json onboarding 표와 일치, 6/6 재통과"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "수석교사 AI 대사 13단계·조언 문구·README·concept 교정 — 오탈자 발견 없음 (소유자 원문은 원문 보존)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "게임 흐름: 시작 → 이해하기(보기→맞혀 보기/직접 해 보기, 규칙 하나씩) → 수업 → 결과. README: 소개→바로 하기→이해하기→움직임→규칙 근거→9단계→검증 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 4,
+     "max": 5,
+     "comment": "픽셀 에이전트 안내자·이해 후 게임 진행·96점 이상일 때만 게시·메일 발송 반영. 잔여 — Game-Anything 원본 CLI 세션 내 설치·실행은 권한 차단으로 미수행, 같은 6검사를 qa/verify.mjs로 대체(경미)"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "index.html 단일 파일, 픽셀 스프라이트·타일 모두 캔버스로 그려 dataURL로 넣음 — 외부 이미지·CDN·폰트 0, Pixel Agents 에셋 미사용"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 약 2–3분(자동 검사 39초, 사람은 읽는 시간 포함) + 8턴 수업 5–10분 — 실습 세미나 15분 활용 범위 안"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "대사는 한 단계에 한두 문장, 할 일을 동사로 끝냄(“민서를 누르고 … ‘다음 5분’을 누르세요”)"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "처음 보는 실습생은 건너뛸 수 없고 이해 전에는 수업 조작이 막힘. 틀린 카드·틀린 예측에 이유를 말해 주고 해당 카드·학생을 강조, 다시 하기는 이해하기를 반복하지 않음"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 5,
+     "max": 5,
+     "comment": "조언 중에는 첫 턴 안내 말풍선을 숨겨 수석교사 AI 말 하나만 보임, 이해하기 중에는 설명 대상 학생·구역만 강조(스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "규칙마다 실제 학생(민서·다온·예린·건우·유나)으로 보여 주고 직접 해 보게 함, knowledge.json onboarding이 단계↔K1–K5 대응을 기록"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "픽셀 스타일(각진 모서리·딱딱한 그림자·도트 테두리)을 체육관·카드·말상자·오버레이에 일관 적용, 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "14×18 픽셀 16프레임 학생·수석교사 AI, 나무 바닥·트랙·매트 타일. 4개 화면(데스크톱·휴대폰×라이트·다크) 자동 배치 검사 겹침 0·수석교사 AI 겹침 0, 스크린샷 19장 직접 검토"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "수석교사 AI 대사는 해요체, 게임 상태 문구는 해라체, 안내는 합니다체로 화자·화면 단위 일관"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "image-rendering: pixelated·steps() 애니메이션, 동작 줄이기·?fast=1에서 정지 프레임, 말상자 aria-live 낭독(타자 효과는 aria-hidden), 키보드로 이해하기 진행 가능"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 5,
+     "max": 5,
+     "comment": "말상자가 화면 아래로 벗어나면 스스로 보이는 곳까지 스크롤, 휴대폰 이해하기 장면에서 체육관과 말상자가 함께 보임(phone-light/dark-2-intro)"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "이해하기 단계는 STEPS 배열(장면·대사·요구 행동)만 고치면 바뀜, ?tier·?seed 재현과 헤드리스 러너 유지"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 4,
+     "max": 5,
+     "comment": "'안내가 없다'는 지적에 맞춰 이해 먼저 → 게임 순서로 바꿈. 잔여 — '픽셀 에이전트를 넣고'를 게임 안 안내 캐릭터로 해석했고(실제 Pixel Agents 도구 설치가 아님) 소유자 확인 대기(경미)"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계 유지, 수석교사 AI라는 실습 현장 역할로 안내"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "README.md / 세션 권한",
+     "reason": "Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함 — 같은 6검사를 qa/verify.mjs로 대체 구현",
+     "fix_directive": "사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "qa/acceptance.json round 2",
+     "reason": "'픽셀 에이전트를 넣고'를 게임 안 안내 캐릭터(수석교사 AI)로 해석 — 실제 Pixel Agents 도구 설치 요청이었는지 소유자 확인 대기",
+     "fix_directive": "소유자 답변 후 다음 라운드에서 조정(도구 설치라면 로컬 설치 안내로 대응)"
+    }
+   ],
+   "verdict": "pass"
+  }
+ ],
+ "final_total": 98,
+ "passed": true,
+ "notes": "이전 기록 20261208-233351-no-one-sits-out-motion(98, 통과)의 같은 산출물 폴더를 개정했다. 엔진(규칙·시드·관찰·보상)은 바꾸지 않았고 baselines·ablation 수치도 그대로다(informed 90.5/81.4/73.7 vs random 24.1/5.0/0.6). 검증: node --test 11/11, verify 6/6(콘솔 오류 0, 이해하기 13단계 완주·직접 해 보기 3개 해결, 처음 건너뛰기 없음·이해 전 조작 잠금, 틀린 카드·틀린 예측 피드백과 강조, 수석교사 AI '!'·호루라기 조언, 4개 화면 겹침 0·수석교사 AI 겹침 0, 브라우저=헤드리스 해시 5판 동일). 소유자 게시 조건(96점 이상) 충족 — 최종 98. 사람 플레이 판정·스타일 승인·소유자 수락은 pending."
+}

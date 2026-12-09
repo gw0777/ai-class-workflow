@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검수 보고서 — 한 명도 빠짐없이 — Game-Anything 방법을 적용한 특수체육 스테이션 수업 운영 게임</title>
+<style>
+:root { --bg:#ffffff; --fg:#1a1a1a; --muted:#5c5c5c; --line:#dcdcdc;
+  --card:#f6f6f6; --accent:#2456a6; --pass:#1c7a3d; --fail:#b32424;
+  --bar:#2456a6; --barbg:#e4e4e4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181c; --fg:#e8e8e8; --muted:#a0a0a0; --line:#3a3d44;
+    --card:#20232a; --accent:#7fa7e0; --pass:#54c078; --fail:#e06c6c;
+    --bar:#7fa7e0; --barbg:#33363d; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; line-height:1.6; }
+main { max-width:60rem; margin:0 auto; }
+h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+a { color:var(--accent); }
+table { border-collapse:collapse; width:100%; margin:0.5rem 0; }
+th, td { border:1px solid var(--line); padding:0.4rem 0.6rem; text-align:left;
+  font-size:0.92rem; }
+th { background:var(--card); }
+.tablewrap { overflow-x:auto; }
+.tiles { display:flex; flex-wrap:wrap; gap:0.8rem; margin:1rem 0; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:0.8rem 1.2rem; min-width:9rem; }
+.tile .num { font-size:1.6rem; font-weight:bold; }
+.tile .lbl { color:var(--muted); font-size:0.85rem; }
+.badge { display:inline-block; padding:0.1rem 0.55rem; border-radius:999px;
+  font-size:0.8rem; font-weight:bold; }
+.badge.pass { background:var(--pass); color:#fff; }
+.badge.fail { background:var(--fail); color:#fff; }
+.bar { background:var(--barbg); border-radius:4px; height:0.6rem; width:100%;
+  min-width:6rem; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--bar); }
+.muted { color:var(--muted); font-size:0.88rem; }
+.sev-critical { color:var(--fail); font-weight:bold; }
+.sev-major { color:var(--fail); }
+.sev-minor { color:var(--muted); }
+footer { margin-top:3rem; color:var(--muted); font-size:0.85rem; }
+
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← 대시보드</a></p>
+<h1>검수 보고서: 한 명도 빠짐없이 — Game-Anything 방법을 적용한 특수체육 스테이션 수업 운영 게임</h1>
+<div class="tablewrap"><table>
+<tr><th>run_id</th><td>20261208-225803-no-one-sits-out</td></tr>
+<tr><th>생성 시각</th><td>2026-12-08T22:58:03+09:00</td></tr>
+<tr><th>유형</th><td>범용</td></tr>
+<tr><th>루브릭</th><td>loop-station/rubrics/general.md</td></tr>
+<tr><th>게이트</th><td>98점 이상</td></tr>
+<tr><th>최종 점수</th><td>98/100 <span class="badge pass">통과</span></td></tr>
+<tr><th>요구사항 요약</th><td>첨부 이미지의 HKUDS/Game-Anything(Claude 스킬, MIT)을 사용자 업무에 적용해 &quot;지금, 적극·강제 실행으로 결과까지&quot; 만든다. 저장소의 특수체육 현장 교육실습 파이프라인(n8n 장애유형별 적합화 noteMap, 65/40 컷오프)을 결정 규칙으로 삼아, 규칙이 결과를 정하는 브라우저 게임 + 헤드리스 에이전트 환경 + 6가지 검증을 산출한다. 저장소 규약: 자체 완결형 HTML, lang=ko, 라이트/다크, 98점 게이트, &quot;특수체육&quot; 용어 통일.</td></tr>
+</table></div>
+
+<h2>회전별 점수 추이</h2>
+<div class="tablewrap"><table>
+<tr><th>회전</th><th>총점</th><th></th><th>판정</th><th>감점 수</th></tr>
+<tr><td>1</td><td>94/100</td><td><div class="bar" role="img" aria-label="94점"><span style="width:94%"></span></div></td><td>재작업</td><td>4건</td></tr><tr><td>2</td><td>98/100</td><td><div class="bar" role="img" aria-label="98점"><span style="width:98%"></span></div></td><td>통과</td><td>2건</td></tr></table></div>
+
+<h2>최종 회전 항목별 점수</h2>
+<div class="tablewrap"><table>
+<tr><th>카테고리</th><th>하위 항목</th><th>점수</th><th>코멘트</th></tr>
+<tr><td>정확성</td><td>사실/내용 정확성</td><td>4/5</td><td>잔여 — K3·K4 해석은 knowledge.json accuracy·ownerQuestions에 명시했으나 현장 확인은 사용자 답변 대기(잔여 경미)</td></tr><tr><td>정확성</td><td>용어·표기 일관성</td><td>5/5</td><td>&quot;특수체육&quot; 통일(적응 체육 0건), 장애유형 5종 명칭이 엔진·UI·knowledge.json·README에서 동일</td></tr><tr><td>정확성</td><td>내부 일관성</td><td>5/5</td><td>README·env-card 표 수치를 qa/baselines.json·ablation.json 실측값과 재대조 일치 (초안의 추정 수치는 실측값으로 교체 완료)</td></tr><tr><td>정확성</td><td>오탈자 없음</td><td>5/5</td><td>UI 문구·결과 화면·README·설계 문서 교정 — 오탈자 발견 없음 (요청 원문 &quot;햊해줘&quot;는 원문 보존)</td></tr><tr><td>구조·완결성</td><td>논리적 구조</td><td>5/5</td><td>README: 소개→바로 하기→규칙 근거→9단계 대응→검증→활용 순서</td></tr><tr><td>구조·완결성</td><td>요구사항 전부 반영</td><td>4/5</td><td>이전 감점 부분 해소 — README에 차단 사실·공식 설치 절차·사전 검토 권고 추가. 세션 내 ga CLI 설치·실행은 권한 차단으로 여전히 미수행(잔여 경미)</td></tr><tr><td>구조·완결성</td><td>자체 완결성</td><td>5/5</td><td>index.html 단일 파일, 외부 CDN·폰트·스크립트 0, 서버 없이 file://로 동작 확인</td></tr><tr><td>구조·완결성</td><td>분량 적정</td><td>5/5</td><td>8턴(5분×8) 한 판 약 5–10분, 난도 3단계 — 실습 세미나 15분 활용에 적합</td></tr><tr><td>명료성</td><td>문장 명료성</td><td>5/5</td><td>게임 안 문구는 일상어(학생 누르기·지원 카드·다음 5분), 결과 문구는 한 문장 단위</td></tr><tr><td>명료성</td><td>대상 적합성</td><td>5/5</td><td>이전 감점 해소됨 — 시작 화면 조작 순서 한 줄 추가, 말풍선 문구에서 방향 제거, 위 공간 부족 시 아래로 뒤집혀 선택한 학생을 가리지 않음(스크린샷 확인)</td></tr><tr><td>명료성</td><td>정보 위계</td><td>5/5</td><td>HUD에 시간·포인트·부딪힘·자리 이동·공 사건 순 배치, 위험은 빨간 테두리·알약으로 우선 표시</td></tr><tr><td>명료성</td><td>예시·근거</td><td>5/5</td><td>규칙마다 출처 경로·인용·정확도 경계 기록(design/knowledge.json), 기준 정책·절제 실험 수치 제시</td></tr><tr><td>형식·표현</td><td>서식 일관성</td><td>5/5</td><td>카드·버튼·알약 컴포넌트 일관, 라이트/다크 토큰 공유</td></tr><tr><td>형식·표현</td><td>시각 요소 품질</td><td>5/5</td><td>스크린샷 12장 직접 검토: 겹침·잘림·줄바꿈 결함을 채점 전에 수정(학생 말 자리, 경고 상자 위치, 신호 버튼 줄바꿈, 포커스 스크롤). 자동 배치 검사 겹침 0·넘침 0</td></tr><tr><td>형식·표현</td><td>한국어 어문 규범</td><td>5/5</td><td>해라체 게임 문구·합니다체 안내를 화면 단위로 일관 사용</td></tr><tr><td>형식·표현</td><td>매체 적합성</td><td>5/5</td><td>lang=ko, prefers-color-scheme, prefers-reduced-motion, aria-live 기록, 버튼 접근 이름 누락 0, 키보드 조작</td></tr><tr><td>실용성</td><td>즉시 사용 가능성</td><td>5/5</td><td>이전 감점 해소됨 — 휴대폰 하단 고정 행동 바(되돌리기·다음 5분·남은 포인트) 적용, 390×844 스크린샷으로 첫 턴·스크롤 상태 모두 버튼 노출 확인, verify 6/6 재통과</td></tr><tr><td>실용성</td><td>재사용 용이성</td><td>5/5</td><td>?tier·?seed로 같은 판 재현, 규칙표 DEFAULT_RULES·난도 TIERS만 바꾸면 변형 가능, 헤드리스 러너 제공</td></tr><tr><td>실용성</td><td>목적 부합</td><td>5/5</td><td>Game-Anything 방법(활동 먼저·결정 규칙·에이전트 환경·6검사)을 사용자 업무(특수체육 실습)에 적용해 실행 결과까지 산출</td></tr><tr><td>실용성</td><td>맥락 적합성</td><td>5/5</td><td>special-pe-practicum의 5개 장애유형·65/40 컷오프·네 칸 실습 일지와 연계, 등급이 공식 평가를 대신하지 않음을 명시</td></tr></table></div>
+
+<h2>개선 이력 (회전별 감점·수정 지시)</h2>
+<h3>회전 1 — 94점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-major">중대 (-3)</span></td><td>index.html (휴대폰 390×844)</td><td>학생 선택 후 지원 카드 1장만 보이고 &quot;다음 5분&quot; 버튼이 화면 밖이라 매 턴 스크롤해야 함</td><td>휴대폰에서 되돌리기·다음 5분을 하단 고정 행동 바로 만들고 버튼에 남은 포인트 표시, 학생 카드를 2열로 압축</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>index.html 시작 화면·안내 말풍선</td><td>시작 화면에 조작 순서가 없고, 휴대폰에서 말풍선이 &quot;오른쪽 지원 카드&quot;로 잘못 안내하며 위쪽 공간이 없으면 선택한 학생을 가림</td><td>시작 화면에 &quot;학생 누르기 → 지원 카드 → 다음 5분&quot; 한 줄 추가, 방향 없는 문구로 수정, 위 공간 부족 시 말풍선을 아래로 뒤집기</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>README.md</td><td>세션 내 Game-Anything 설치(npm·저장소 연결)가 권한 분류기에 차단된 사실과 사용자 로컬 설치 절차가 문서에 없음</td><td>README에 차단 사실과 공식 설치 절차(clone→npm install→install.sh), 제3자 스크립트 사전 검토 권고 추가</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>design/knowledge.json K3·K4</td><td>출처(noteMap)를 게임 규칙으로 해석한 부분이 현장 기준으로 확인되지 않음</td><td>accuracy 경계와 ownerQuestions로 명시하고 사용자에게 확인 요청 (세션 내 해소 불가)</td></tr></table></div><h3>회전 2 — 98점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>README.md / 세션 권한</td><td>Game-Anything 원본 CLI를 세션 안에서 설치·실행하지 못함(권한 분류기 차단) — 같은 6검사를 qa/verify.mjs로 대체 구현</td><td>사용자가 로컬에서 설치하거나 세션 권한을 허용하면 ga verify로 재검증</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>design/knowledge.json K3·K4</td><td>출처의 게임 규칙 해석이 현장 기준으로 아직 확인되지 않음</td><td>사용자 확인 후 규칙·수치 조정, tests/engine.test.mjs K3·K4 갱신</td></tr></table></div>
+
+<h2>산출물</h2>
+<div class="tablewrap"><table>
+<tr><th>경로</th><th>형식</th><th>설명</th></tr>
+<tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/index.html">loop-station/deliverables/20261208-225803-no-one-sits-out/index.html</a></td><td>html</td><td>게임 본체(자체 완결형): 3개 수업 난도, 5개 지원 카드·2개 정지 신호, 시작·멈춤·결과 화면, 라이트/다크·동작 줄이기·키보드·휴대폰 하단 행동 바</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/README.md">loop-station/deliverables/20261208-225803-no-one-sits-out/README.md</a></td><td>markdown</td><td>실행법, 규칙·출처 표, Game-Anything 9단계 대응표, 검증 결과, 로컬 설치 절차, 실습 활용 제안</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/design/knowledge.json">loop-station/deliverables/20261208-225803-no-one-sits-out/design/knowledge.json</a></td><td>json</td><td>결정 규칙 K1–K6(출처·조건·정확도 경계·테스트 연결), 게임 균형 값, 사용자 확인 질문</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/agents/run.mjs">loop-station/deliverables/20261208-225803-no-one-sits-out/agents/run.mjs</a></td><td>javascript</td><td>헤드리스 러너: 기준 정책(random·informed), 규칙 절제 실험, 한 판 기록</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json">loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json</a></td><td>json</td><td>6가지 검사 결과 6/6 자동 통과(빌드 sha256:e1259600…), 사람 판정은 qa/acceptance.json에서 pending</td></tr></table></div>
+<h2>비고</h2><p>Game-Anything 저장소는 읽기 전용으로 받아 SKILL.md·product-rules·working-rules·acceptance·room-management 템플릿 구조를 문서로 적용했다. 세션 내 add_repo와 npm ci는 권한 분류기에 차단되어 ga CLI 대신 같은 6검사를 qa/verify.mjs로 구현했다. 검증: node --test 11/11, verify 6/6(콘솔 오류 0, 데스크톱·휴대폰 × 라이트·다크 겹침 0·넘침 0, 브라우저↔헤드리스 5판 해시 동일, 평가 시드 100개 informed 90.5/81.4/73.7 vs random 24.1/5.0/0.6, 절제 규칙에서 같은 행동 결과 300판 모두 변화). 사람 플레이 판정·스타일 승인·소유자 수락은 pending.</p>
+
+<footer>루프 스테이션 — 98점 게이트 품질 시스템 (loopstation.py build 로 생성됨)</footer>
+</main>
+</body>
+</html>

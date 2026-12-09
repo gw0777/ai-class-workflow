@@ -1,0 +1,25 @@
+{
+  "id": "no-one-sits-out",
+  "title": { "ko": "한 명도 빠짐없이" },
+  "domain": "특수체육 현장 교육실습 — 장애유형별 교수적합화와 안전 신호",
+  "knowledgeGoal": "장애유형별 핵심 교수적합화, 전환 예고, 반복, 환경 수정의 유지, 지각 가능한 정지 신호",
+  "genre": "room-management (스테이션 운영, 턴제)",
+  "engine": "browser (자체 완결형 HTML, 외부 의존성 없음)",
+  "entry": "index.html",
+  "i18n": ["ko"],
+  "platforms": ["desktop 1280×800", "phone 390×844"],
+  "claims": { "knowledge": true, "agents": true, "learning": false },
+  "agents": {
+    "runner": "node agents/run.mjs",
+    "observation": "턴, 남은 포인트, 공 사건 스테이션, 선택한 신호, 이번 5분 뒤 자리 이동 여부, 학생별 유형·스테이션·참여도·용구 유지·이번/지난 5분 지원",
+    "actions": ["support(student, STRUCT|STEP|GEAR|SOUND|SHOW)", "signal(WHISTLE|FLAG)", "end"],
+    "reward": "5분마다 학급 평균 참여도/800 − 부딪힘 0.05/회 (총합 ≈ 점수/100)",
+    "difficulty": { "1": "첫 수업", "2": "통합 수업", "3": "공개 수업" },
+    "seeds": { "train": [1, 99999], "heldout": [100000, 199999] },
+    "baselines": ["random", "informed"]
+  },
+  "method": {
+    "source": "HKUDS/Game-Anything (MIT) harness/skills/game-anything — product-rules·working-rules·acceptance를 문서로 적용",
+    "cli": "미사용 — 이 세션에서 Game-Anything npm 설치가 권한 분류기로 차단되어 ga 명령 대신 같은 검사를 qa/verify.mjs로 구현"
+  }
+}

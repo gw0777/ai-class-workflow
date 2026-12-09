@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "domain": "특수체육 현장 교육실습 — 스테이션 수업의 장애유형별 교수적합화",
+  "knowledgeGoal": "실습생이 장애유형별 핵심 교수적합화, 자리 이동 전 예고, 반복, 용구·환경 수정의 유지, 지각 가능한 정지 신호를 수업 운영 결정으로 익힌다.",
+  "governingSources": [
+    {
+      "id": "S1",
+      "title": "n8n Competency Engine noteMap (장애유형별 핵심 적합화)",
+      "path": "special-pe-practicum/n8n/ape-practicum-diagnosis.workflow.json",
+      "quote": "자폐성장애: 구조화·예측가능 루틴, 시각적 단서, 감각 고려 / 지적장애: 과제 단순화·단계화, 반복·구체적 피드백 / 지체장애: 용기구·환경 수정, 보조기구·접근성 확보 / 시각장애: 청각·촉각 단서, 공간 안내, 음향 신호 / 청각장애: 시각 신호·수어/제스처, 시범 중심 지도"
+    },
+    {
+      "id": "S2",
+      "title": "현장 교육실습 매뉴얼 ③ 수업설계·교수적합화, ④ 현장 실행·안전관리",
+      "path": "special-pe-practicum/manual/practicum-manual.md",
+      "quote": "준비도 컷오프 65/40 · 낮음 0–39 보조·관찰 / 중간 40–64 공동지도 / 높음 65–100 주도지도 · 안전 점검, 보조 인력"
+    },
+    {
+      "id": "S3",
+      "title": "근거 논문 라이브러리 (영역 ③ 매핑 문헌)",
+      "path": "special-pe-practicum/evidence/evidence-library.csv",
+      "quote": "Lleixà & Gisbert 2022 (포용교육·교수적합화 체계적 리뷰), Watanabe 2019 (패럴림픽 실습수업) 등 — 규칙 수치의 직접 근거가 아니라 영역 ③④의 배경 근거"
+    }
+  ],
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "decision",
+      "statement": "학생의 장애유형에 맞는 핵심 적합화(자폐성장애→그림 일정표, 지적장애→과제 쪼개기, 지체장애→용구·공간 바꾸기, 시각장애→소리·손 안내, 청각장애→시범·손짓)만 참여도를 올린다.",
+      "misconception": "어떤 지원이든 많이 주면 참여가 오른다.",
+      "source": "S1 noteMap의 유형별 첫 전략을 게임 지원 카드 1장씩으로 옮김",
+      "conditions": "지원 1장 = 지원 포인트 1(용구·공간 바꾸기는 2). 맞지 않는 지원은 효과 0('반응 없음').",
+      "accuracy": "simplified — 실제 현장에서는 한 학생에게 여러 전략이 함께 쓰이고 개인차가 크다. 게임은 유형별 핵심 1개만 효과로 계산한다.",
+      "implementedIn": "index.html#engine DEFAULT_RULES.core, resolveTurn",
+      "tests": [
+        "tests/engine.test.mjs: K1"
+      ]
+    },
+    {
+      "id": "K2",
+      "kind": "decision",
+      "statement": "지적장애 학생은 같은 단계 지원(과제 쪼개기)을 연달아 받으면 효과가 더 커진다.",
+      "misconception": "한 번 보여 줬으면 충분하다.",
+      "source": "S1 '과제 단순화·단계화, 반복·구체적 피드백'",
+      "conditions": "직전 5분에도 같은 지원을 받았을 때 +12 추가.",
+      "accuracy": "simplified — 반복 효과의 크기는 게임 단위 값이다.",
+      "implementedIn": "index.html#engine DEFAULT_RULES.repeatType, BALANCE.repeatBonus",
+      "tests": [
+        "tests/engine.test.mjs: K2"
+      ]
+    },
+    {
+      "id": "K3",
+      "kind": "decision",
+      "statement": "용구·공간 수정은 그 스테이션에 머무는 동안 효과가 유지되고, 자리를 옮기면 새 스테이션에서 다시 해야 한다.",
+      "misconception": "한 번 바꾼 용구는 어디서나 통한다.",
+      "source": "S1 '용기구·환경 수정, 보조기구·접근성 확보' — 환경 수정은 활동 장소에 묶인다는 설계 해석",
+      "conditions": "설치 비용 2포인트, 유지 중 매 5분 +8(감소 없음), 자리 이동 시 해제.",
+      "accuracy": "simplified — '장소에 묶인다'는 S1의 설계 해석이며, 소유자가 이 해석을 확인했다(2026-12-08). 수치(2포인트, +8)는 게임 단위 값이다.",
+      "implementedIn": "index.html#engine resolveTurn (gear)",
+      "tests": [
+        "tests/engine.test.mjs: K3"
+      ],
+      "ownerConfirmed": "2026-12-08"
+    },
+    {
+      "id": "K4",
+      "kind": "decision",
+      "statement": "자폐성장애 학생은 예고 없는 자리 이동에 크게 흔들리고, 이동하는 5분이나 그 직전 5분에 그림 일정표로 다음 순서를 보여 주면 흔들리지 않는다.",
+      "misconception": "이동은 모두에게 같은 일이다.",
+      "source": "S1 '구조화·예측가능 루틴, 시각적 단서'",
+      "conditions": "준비 없이 이동하면 참여도 −30.",
+      "accuracy": "simplified — '이동하는 5분이나 직전 5분 예고 인정'은 소유자가 확인한 해석이다(2026-12-08). 전환 반응의 크기(−30)는 게임 단위 값이며 개인차가 크다.",
+      "implementedIn": "index.html#engine DEFAULT_RULES.routineType, BALANCE.rotationShock",
+      "tests": [
+        "tests/engine.test.mjs: K4"
+      ],
+      "ownerConfirmed": "2026-12-08"
+    },
+    {
+      "id": "K5",
+      "kind": "decision",
+      "statement": "정지 신호는 학생이 지각할 수 있어야 통한다: 시각장애 학생은 소리(호루라기)만, 청각장애 학생은 시각 신호(깃발)만, 나머지 학생은 둘 중 하나로 멈춘다.",
+      "misconception": "호루라기 한 번이면 모두 멈춘다.",
+      "source": "S1 시각장애 '음향 신호' · 청각장애 '시각 신호' + S2 ④ 안전 점검",
+      "conditions": "공이 굴러오는 5분에 그 스테이션 학생이 신호를 지각하지 못하면 부딪힘(참여도 −20, 점수 −5).",
+      "accuracy": "simplified — 잔존 시력·청력, 보청기 등 개인차는 다루지 않는다.",
+      "implementedIn": "index.html#engine DEFAULT_RULES.perceives",
+      "tests": [
+        "tests/engine.test.mjs: K5"
+      ]
+    },
+    {
+      "id": "K6",
+      "kind": "verdict",
+      "statement": "수업 점수(0–100)를 실습 준비도와 같은 65/40 경계로 나눈다: 65 이상 주도지도 수준, 40–64 공동지도 수준, 39 이하 보조·관찰 수준.",
+      "misconception": "게임 등급이 곧 실습 역할 배정이다.",
+      "source": "S2 준비도 컷오프 65/40",
+      "conditions": "점수 = 매 5분 학급 평균 참여도의 평균 − 부딪힘 5점/회. 결과 화면에 '공식 평가를 대신하지 않음'을 표시한다.",
+      "accuracy": "label-only — 게임 결과의 이름표일 뿐, n8n 준비도 진단을 대신하지 않는다.",
+      "implementedIn": "index.html#engine score",
+      "tests": [
+        "tests/engine.test.mjs: K6"
+      ]
+    }
+  ],
+  "gameUnits": {
+    "note": "아래 값은 도메인 주장이 아니라 게임 균형 값이다. 절제 실험(qa/ablation.json)에서 바꾸는 것은 K1·K5 표뿐이다.",
+    "coreGain": 26,
+    "repeatGain": 20,
+    "repeatBonus": 12,
+    "gearHold": 8,
+    "rotationShock": 30,
+    "incidentDrop": 20,
+    "incidentScore": 5,
+    "decayPerFiveMinutes": {
+      "첫 수업": 10,
+      "통합 수업": 12,
+      "공개 수업": 15
+    },
+    "pointsPerFiveMinutes": {
+      "첫 수업": 4,
+      "통합 수업": 4,
+      "공개 수업": 5
+    }
+  },
+  "ownerQuestions": [],
+  "ownerAnswers": [
+    {
+      "date": "2026-12-08",
+      "ownerWords": "K3·K4 해석 맞아, 카드 이름도 그대로 가자",
+      "resolves": [
+        "K3·K4 해석 확인",
+        "지원 카드 이름(그림 일정표·과제 쪼개기·용구·공간 바꾸기·소리·손 안내·시범·손짓) 유지"
+      ]
+    }
+  ],
+  "onboarding": {
+    "guide": "수석교사 AI (체육관 안 픽셀 캐릭터)",
+    "note": "규칙을 이해한 뒤 수업을 시작한다(소유자 2회차). 각 단계는 진짜 엔진의 작은 장면에서 돈다.",
+    "steps": [
+      {
+        "steps": "1–2",
+        "kind": "say",
+        "rules": []
+      },
+      {
+        "steps": "3–5",
+        "kind": "watch → do → say(표)",
+        "rules": [
+          "K1"
+        ],
+        "doCheck": "자폐성장애 학생에게 맞는 카드로 '효과'"
+      },
+      {
+        "steps": "6–8",
+        "kind": "say → predict → do",
+        "rules": [
+          "K5"
+        ],
+        "doCheck": "같은 구역 시각장애·청각장애 학생 모두 멈춤(부딪힘 0)"
+      },
+      {
+        "steps": "9–10",
+        "kind": "watch → do",
+        "rules": [
+          "K4"
+        ],
+        "doCheck": "이동 전 그림 일정표로 '순서 알고 이동'"
+      },
+      {
+        "steps": "11–12",
+        "kind": "watch",
+        "rules": [
+          "K2",
+          "K3"
+        ]
+      },
+      {
+        "steps": "13",
+        "kind": "say(표)",
+        "rules": [
+          "K1",
+          "K2",
+          "K3",
+          "K4",
+          "K5"
+        ]
+      }
+    ]
+  }
+}

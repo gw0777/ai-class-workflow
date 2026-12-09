@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "userWords": [
+    "내가 하는 일에 이 스킬 깔고 갈만한 것 지금 햊해줘",
+    "적극 수행 강제 실행 결과까지"
+  ],
+  "context": "첨부 이미지: HKUDS/Game-Anything (Claude 스킬, MIT) 소개 영상 — '말 한마디로 공부가 게임으로'",
+  "frozen": true,
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "사용자의 실제 업무(이 저장소의 특수체육 현장 교육실습 파이프라인)에 Game-Anything 방법을 적용한다.",
+      "assumed": true,
+      "check": "결정 규칙이 special-pe-practicum의 n8n noteMap·매뉴얼 65/40에서 나온다 (design/knowledge.json S1·S2)."
+    },
+    {
+      "id": "R2",
+      "text": "지금 실행해서 결과물까지 낸다: 브라우저에서 바로 열리는 게임 1개.",
+      "assumed": false,
+      "check": "index.html 하나로 열리고 끝까지 플레이된다 (qa/verification.json opens-and-plays)."
+    },
+    {
+      "id": "R3",
+      "text": "퀴즈·수업 앱이 아니라 진짜 게임: 스테이션 운영(룸 매니지먼트) 장르, 자원(지원 포인트) 배분과 시점 결정.",
+      "assumed": true,
+      "check": "게임 안에 용어 설명·문제 풀이 화면이 없다. 피드백은 결과·코치 한마디로만 준다."
+    },
+    {
+      "id": "R4",
+      "text": "기록된 규칙이 결과를 결정한다.",
+      "assumed": false,
+      "check": "규칙 절제 시 같은 시드·같은 행동의 결과가 모두 달라진다 (qa/ablation.json)."
+    },
+    {
+      "id": "R5",
+      "text": "에이전트 학습 환경을 기본으로 켠다: 헤드리스 실행, 시드 재현, 합법 행동, 기준 정책 2종, 학습/평가 시드 구간.",
+      "assumed": true,
+      "check": "agents/run.mjs, env-card.md, qa/baselines.json."
+    },
+    {
+      "id": "R6",
+      "text": "저장소 규약을 지킨다: 자체 완결형 HTML, lang=ko, 라이트/다크, 루프 스테이션 98점 게이트와 기록, 용어 '특수체육' 통일.",
+      "assumed": false,
+      "check": "loop-station/records/20261208-225803-no-one-sits-out.json 검증 통과."
+    },
+    {
+      "id": "R7",
+      "text": "언어는 한국어 1개(ko)만 출시한다. GameHub 포트폴리오 등록(zh-CN·en 필수)은 하지 않는다.",
+      "assumed": true,
+      "check": "ga.json i18n = [\"ko\"]."
+    }
+  ],
+  "delegatedDefaults": "사용자가 '강제 실행'을 지시해 질문 1회(clarify)를 건너뛰고 기본값으로 임시 빌드를 만들었다. 스타일 승인·그레이박스·소유자 판정은 모두 pending이다."
+}

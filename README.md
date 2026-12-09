@@ -8,7 +8,7 @@
 | [`agent_system/`](./agent_system) | 교육 공동설계(co-design) 에이전트 시스템 |
 | [`book-publishing-app/`](./book-publishing-app) | 도서 출판 앱 |
 | [`loop-station/`](./loop-station) | 98점 품질 게이트 루프스테이션 + **루프 정석**(트리거·커넥터·메모리·서브에이전트·워크트리·스킬·사람 검토, [`LOOP_CANON.md`](./loop-station/LOOP_CANON.md)) (`agent.md` 참조) |
-| [`special-pe-practicum/`](./special-pe-practicum) | 특수체육 실습 자료 |
+| [`special-pe-practicum/`](./special-pe-practicum) | 특수체육 실습 자료 · 수업 운영 게임 [「한 명도 빠짐없이」](./loop-station/deliverables/20261208-225803-no-one-sits-out/README.md) (Game-Anything 방법 적용, 장애유형별 교수적합화·65/40 규칙) |
 | [`special_pe_visual_impairment/`](./special_pe_visual_impairment) | 시각장애 특수체육 자료 |
 | [`claude-mods/`](./claude-mods) · [`reports/`](./reports) | Claude 모드 설정 및 리포트 (paper_pipeline_v2 파이프라인 개선과 함께 통합) |
 | [`tournament-bracket.html`](./tournament-bracket.html) | 실시간 토너먼트 대진표 (`TOURNAMENT_README.md`) |

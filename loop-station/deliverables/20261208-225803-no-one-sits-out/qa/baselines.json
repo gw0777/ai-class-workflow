@@ -1,0 +1,79 @@
+{
+  "split": "heldout",
+  "seeds": [
+    100000,
+    100099
+  ],
+  "tier1": {
+    "random": {
+      "n": 100,
+      "mean": 24.1,
+      "bands": {
+        "lead": 0,
+        "coteach": 7,
+        "assist": 93
+      },
+      "allInRate": 0,
+      "incidentsMean": 0.75
+    },
+    "informed": {
+      "n": 100,
+      "mean": 90.5,
+      "bands": {
+        "lead": 100,
+        "coteach": 0,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    }
+  },
+  "tier2": {
+    "random": {
+      "n": 100,
+      "mean": 5,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 2.7
+    },
+    "informed": {
+      "n": 100,
+      "mean": 81.4,
+      "bands": {
+        "lead": 100,
+        "coteach": 0,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    }
+  },
+  "tier3": {
+    "random": {
+      "n": 100,
+      "mean": 0.6,
+      "bands": {
+        "lead": 0,
+        "coteach": 0,
+        "assist": 100
+      },
+      "allInRate": 0,
+      "incidentsMean": 4.72
+    },
+    "informed": {
+      "n": 100,
+      "mean": 73.7,
+      "bands": {
+        "lead": 99,
+        "coteach": 1,
+        "assist": 0
+      },
+      "allInRate": 1,
+      "incidentsMean": 0
+    }
+  }
+}
