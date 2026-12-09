@@ -2,14 +2,14 @@
   "version": 1,
   "candidate": {
     "file": "index.html",
-    "buildDigest": "sha256:dee786bfd7930b77113a7c1de675eb76d3d9096855762d007ce7cddbd076de67"
+    "buildDigest": "sha256:6886e8224610d9f39679b1f36cb4192b5ba24004a768e4024b2c53154c30b116"
   },
-  "ranAt": "2026-12-09T01:03:12.506Z",
+  "ranAt": "2026-12-09T23:00:15.348Z",
   "runner": "node v22.23.5, playwright chromium",
   "checks": [
     {
       "id": "opens-and-plays",
-      "title": "열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출 포함)",
+      "title": "열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출·실습 일지 연결 포함)",
       "pass": true,
       "details": {
         "consoleErrors": [],
@@ -37,7 +37,7 @@
             "fxNodes": 10,
             "endLabel": "건너뛰기 ▶▶",
             "hiddenWhilePlaying": true,
-            "settleMs": 2717,
+            "settleMs": 2715,
             "idleAfter": true,
             "fxClearedAfter": true
           },
@@ -76,6 +76,58 @@
           "busy": false,
           "fxNodes": 0,
           "log": 6
+        },
+        "practicumLoop": {
+          "desktop-light": {
+            "startNote": "n8n 역량진단 연계 — 준비도 50점(공동지도) → 추천 수업 ‘통합 수업’. 담당 학습자: 자폐성장애. 이번에 집중할 규칙: K4 자리 이동 예고, K5 정지 신호. 끝나면 ‘네 칸 실습 일지로 옮기기’로 일지 초안을 만들 수 있습니다.",
+            "startTier": "2",
+            "hash": "66b20d5b",
+            "hashSame": true,
+            "endFocus": [
+              "K4 자리 이동 예고: 자리 이동 2번, 흔들림 0회",
+              "K5 정지 신호: 공 사건 2번, 부딪힘 0회"
+            ],
+            "headers": true,
+            "sameAsNode": true,
+            "mentionsDx": true,
+            "layout": {
+              "hscroll": false,
+              "tooSmall": 0,
+              "outside": 0,
+              "textareaVisible": true
+            },
+            "copyStatus": "복사했습니다. 실습 일지에 붙여 넣으세요.",
+            "downloadName": "practicum-journal-2026-12-09-tier2-seed17.md",
+            "downloadSame": true,
+            "escClosed": true,
+            "focusBack": "journalBtn",
+            "plainHidesDx": true
+          },
+          "phone-dark": {
+            "startNote": "n8n 역량진단 연계 — 준비도 50점(공동지도) → 추천 수업 ‘통합 수업’. 담당 학습자: 자폐성장애. 이번에 집중할 규칙: K4 자리 이동 예고, K5 정지 신호. 끝나면 ‘네 칸 실습 일지로 옮기기’로 일지 초안을 만들 수 있습니다.",
+            "startTier": "2",
+            "hash": "66b20d5b",
+            "hashSame": true,
+            "endFocus": [
+              "K4 자리 이동 예고: 자리 이동 2번, 흔들림 0회",
+              "K5 정지 신호: 공 사건 2번, 부딪힘 0회"
+            ],
+            "headers": true,
+            "sameAsNode": true,
+            "mentionsDx": true,
+            "layout": {
+              "hscroll": false,
+              "tooSmall": 0,
+              "outside": 0,
+              "textareaVisible": true
+            },
+            "copyStatus": "복사했습니다. 실습 일지에 붙여 넣으세요.",
+            "downloadName": "practicum-journal-2026-12-09-tier2-seed17.md",
+            "downloadSame": true,
+            "escClosed": true,
+            "focusBack": "journalBtn",
+            "plainHidesDx": true
+          }
         }
       }
     },
@@ -100,7 +152,7 @@
           "predictFeedback": null,
           "spotOnFail": null,
           "completed": true,
-          "ms": 39405
+          "ms": 39451
         },
         "gameAfterIntro": true,
         "hintAfterStart": true,
@@ -207,6 +259,20 @@
             }
           }
         ],
+        "journalLayout": {
+          "desktop-light": {
+            "hscroll": false,
+            "tooSmall": 0,
+            "outside": 0,
+            "textareaVisible": true
+          },
+          "phone-dark": {
+            "hscroll": false,
+            "tooSmall": 0,
+            "outside": 0,
+            "textareaVisible": true
+          }
+        },
         "screenshots": [
           "local/desktop-light-1-start.png",
           "local/desktop-light-2-intro.png",
@@ -226,7 +292,9 @@
           "local/phone-dark-2-hazard.png",
           "local/phone-dark-3-result.png",
           "local/motion-result.png",
-          "local/motion-missed-signal.png"
+          "local/motion-missed-signal.png",
+          "local/desktop-light-4-journal.png",
+          "local/phone-dark-4-journal.png"
         ],
         "reducedMotionAnimation": "none",
         "reducedMotionIntro": {

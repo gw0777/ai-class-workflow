@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검수 보고서 — 「한 명도 빠짐없이」 제작·구성 가이드 + 슬라이드 + 실습 한 바퀴 연결(진단 → 맞춤 연습 → 네 칸 실습 일지)</title>
+<style>
+:root { --bg:#ffffff; --fg:#1a1a1a; --muted:#5c5c5c; --line:#dcdcdc;
+  --card:#f6f6f6; --accent:#2456a6; --pass:#1c7a3d; --fail:#b32424;
+  --bar:#2456a6; --barbg:#e4e4e4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181c; --fg:#e8e8e8; --muted:#a0a0a0; --line:#3a3d44;
+    --card:#20232a; --accent:#7fa7e0; --pass:#54c078; --fail:#e06c6c;
+    --bar:#7fa7e0; --barbg:#33363d; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; line-height:1.6; }
+main { max-width:60rem; margin:0 auto; }
+h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+a { color:var(--accent); }
+table { border-collapse:collapse; width:100%; margin:0.5rem 0; }
+th, td { border:1px solid var(--line); padding:0.4rem 0.6rem; text-align:left;
+  font-size:0.92rem; }
+th { background:var(--card); }
+.tablewrap { overflow-x:auto; }
+.tiles { display:flex; flex-wrap:wrap; gap:0.8rem; margin:1rem 0; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:0.8rem 1.2rem; min-width:9rem; }
+.tile .num { font-size:1.6rem; font-weight:bold; }
+.tile .lbl { color:var(--muted); font-size:0.85rem; }
+.badge { display:inline-block; padding:0.1rem 0.55rem; border-radius:999px;
+  font-size:0.8rem; font-weight:bold; }
+.badge.pass { background:var(--pass); color:#fff; }
+.badge.fail { background:var(--fail); color:#fff; }
+.bar { background:var(--barbg); border-radius:4px; height:0.6rem; width:100%;
+  min-width:6rem; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--bar); }
+.muted { color:var(--muted); font-size:0.88rem; }
+.sev-critical { color:var(--fail); font-weight:bold; }
+.sev-major { color:var(--fail); }
+.sev-minor { color:var(--muted); }
+footer { margin-top:3rem; color:var(--muted); font-size:0.85rem; }
+
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← 대시보드</a></p>
+<h1>검수 보고서: 「한 명도 빠짐없이」 제작·구성 가이드 + 슬라이드 + 실습 한 바퀴 연결(진단 → 맞춤 연습 → 네 칸 실습 일지)</h1>
+<div class="tablewrap"><table>
+<tr><th>run_id</th><td>20261210-080328-practicum-loop-guide</td></tr>
+<tr><th>생성 시각</th><td>2026-12-10T08:03:28+09:00</td></tr>
+<tr><th>유형</th><td>범용</td></tr>
+<tr><th>루브릭</th><td>loop-station/rubrics/general.md</td></tr>
+<tr><th>게이트</th><td>98점 이상</td></tr>
+<tr><th>최종 점수</th><td>98/100 <span class="badge pass">통과</span></td></tr>
+<tr><th>요구사항 요약</th><td>소유자 요청: &quot;제작 및 구성 대해서 10000자 내외로 구체적으로 구성 및 작성을 부탁합니다. 실행 위한 단계적 설계와 따라하기 버전으로 만들어줘 스토리 이해 버전으로 나에게 설명과 함께 해줘 그리고 내 지금하는 일에 대한 부분에 적용 및 확장을 실행해서 알려줘 그리고 내용을 기반으로 슬라이드로 제작을 병렬로 진행해&quot; — 가이드 문서(이야기·구성·단계적 설계·따라하기·적용 확장), 슬라이드 병렬 제작, 특수체육 실습 파이프라인에 적용·확장을 실제로 구현·실행. 저장소 규약: 98점 게이트, &quot;특수체육&quot; 용어 통일, 자체 완결형 HTML.</td></tr>
+</table></div>
+
+<h2>회전별 점수 추이</h2>
+<div class="tablewrap"><table>
+<tr><th>회전</th><th>총점</th><th></th><th>판정</th><th>감점 수</th></tr>
+<tr><td>1</td><td>91/100</td><td><div class="bar" role="img" aria-label="91점"><span style="width:91%"></span></div></td><td>재작업</td><td>8건</td></tr><tr><td>2</td><td>98/100</td><td><div class="bar" role="img" aria-label="98점"><span style="width:98%"></span></div></td><td>통과</td><td>2건</td></tr></table></div>
+
+<h2>최종 회전 항목별 점수</h2>
+<div class="tablewrap"><table>
+<tr><th>카테고리</th><th>하위 항목</th><th>점수</th><th>코멘트</th></tr>
+<tr><td>정확성</td><td>사실/내용 정확성</td><td>5/5</td><td>준비도 식·결손 영역이 워크플로 export의 Competency Engine 코드와 1,875개 조합 모두 같고, 65/40 경계가 0–100점 모두 n8n IF 노드·엔진 K6과 같음(테스트). 가이드의 수치(11/11, 6/6, 90.5/81.4/73.7 vs 24.1/5.0/0.6, 92→98)는 기록 파일 값과 일치</td></tr><tr><td>정확성</td><td>용어·표기 일관성</td><td>5/5</td><td>&quot;특수체육&quot; 용어로 통일(다른 명칭 0건), 규칙 이름(K1 맞는 지원 카드 … K5 정지 신호)·수업 이름(첫/통합/공개 수업)이 게임·bridge·가이드·슬라이드·README에서 같음</td></tr><tr><td>정확성</td><td>내부 일관성</td><td>5/5</td><td>처방·일지 함수는 게임 &lt;script id=&quot;bridge&quot;&gt; 한 벌만 두고 Node·n8n 코드가 그대로 읽음. 커밋된 n8n 코드 파일 = 생성 결과(테스트), 화면 일지 = Node 일지(글자까지, verify ①)</td></tr><tr><td>정확성</td><td>오탈자 없음</td><td>5/5</td><td>가이드 6장·슬라이드 15장·README 3개·일지 초안 문구 교정 — 오탈자 발견 없음</td></tr><tr><td>구조·완결성</td><td>논리적 구조</td><td>5/5</td><td>가이드: 이야기 → 구성(구조 그림) → 단계적 설계(9단계 표) → 따라하기(8단계+명령) → 적용·확장(실행 결과) → 다음 단계. 슬라이드도 같은 6부 순서</td></tr><tr><td>구조·완결성</td><td>요구사항 전부 반영</td><td>5/5</td><td>10,000자 내외 구체 작성, 단계적 설계, 따라하기 버전, 스토리 이해 버전, 내 업무 적용·확장 실행, 슬라이드 병렬 제작 모두 수행</td></tr><tr><td>구조·완결성</td><td>자체 완결성</td><td>5/5</td><td>게임은 여전히 index.html 한 파일(외부 의존 0), practicum-loop는 Node 기본 모듈만 사용, n8n 코드는 붙여 넣기만 하면 되는 단일 파일</td></tr><tr><td>구조·완결성</td><td>분량 적정</td><td>5/5</td><td>가이드 본문 약 1만 자(요청 &#x27;10000자 내외&#x27;), 슬라이드 15장, 일지 초안은 양식 한 장 분량</td></tr><tr><td>명료성</td><td>문장 명료성</td><td>5/5</td><td>가이드 문장은 짧은 평서문, 단계마다 &#x27;확인:&#x27; 한 줄로 통과 조건을 적음</td></tr><tr><td>명료성</td><td>대상 적합성</td><td>5/5</td><td>대상(특수체육 실습 지도자·실습생)에 맞춰 실습 일지 양식·준비도 단계·매뉴얼 영역 번호를 그대로 씀, 일지는 학생 이니셜 규칙을 지킴</td></tr><tr><td>명료성</td><td>정보 위계</td><td>5/5</td><td>가이드 각 장 첫 문장이 결론, 표·목록·그림으로 구조를 보여 줌(2장 구조 그림 스크린샷 확인)</td></tr><tr><td>명료성</td><td>예시·근거</td><td>5/5</td><td>실제 사례 #97·#98 재현 입력(가정값은 note에 명시) + 가상 중간 사례, 일지 초안 샘플 5판, 출처 파일 경로 명시</td></tr><tr><td>형식·표현</td><td>서식 일관성</td><td>5/5</td><td>새 버튼·창은 기존 픽셀 스타일(.btn·.sheet·.dx 점선 상자)을 따르고 라이트/다크 토큰 공유</td></tr><tr><td>형식·표현</td><td>시각 요소 품질</td><td>5/5</td><td>일지 창 데스크톱 라이트·휴대폰 다크 스크린샷 직접 검토(겹침 0·버튼 40px 이상·가로 스크롤 없음), 가이드 구조 그림 렌더 확인(잘림·겹침 없음)</td></tr><tr><td>형식·표현</td><td>한국어 어문 규범</td><td>5/5</td><td>가이드·README는 합니다체, 일지 초안은 실습 일지 양식의 해라체로 화면 단위 일관</td></tr><tr><td>형식·표현</td><td>매체 적합성</td><td>5/5</td><td>일지는 textarea(읽기 전용)+복사·.md 내려받기, Esc로 닫고 초점이 버튼으로 돌아감, 상태 문구 aria-live</td></tr><tr><td>실용성</td><td>즉시 사용 가능성</td><td>5/5</td><td>복사 버튼이 클릭 안에서 바로 복사하고 결과 문구를 보여 줌(verify: &#x27;복사했습니다&#x27;), CLI 4개 명령이 README대로 동작</td></tr><tr><td>실용성</td><td>재사용 용이성</td><td>5/5</td><td>처방 규칙 표(TYPE_RULE·GAP_RULES·BANDS)만 고치면 바뀜, n8n 코드는 명령 한 줄로 재생성</td></tr><tr><td>실용성</td><td>목적 부합</td><td>4/5</td><td>진단 → 맞춤 연습 → 성찰 일지를 코드와 테스트로 연결해 실행 확인. 잔여 — 실제 n8n 클라우드 워크플로에는 노드를 넣지 않음(이 환경에 n8n 도구 없음, 경미)</td></tr><tr><td>실용성</td><td>맥락 적합성</td><td>4/5</td><td>special-pe-practicum의 65/40·5개 장애유형·네 칸 일지와 정합. 잔여 — 게임 링크 기준 주소 미정, 아티팩트 링크의 쿼리 전달 미확인(경미)</td></tr></table></div>
+
+<h2>개선 이력 (회전별 감점·수정 지시)</h2>
+<h3>회전 1 — 91점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-major">중대 (-2)</span></td><td>loop-station/deliverables/20261208-225803-no-one-sits-out/index.html 일지 창 복사 버튼</td><td>Clipboard API 권한이 대기 중이면 복사 결과 문구가 나오지 않아 사용자가 복사됐는지 알 수 없음</td><td>클릭 안에서 execCommand 복사를 먼저 하고, 안 될 때만 Clipboard API(대기 중 문구 표시) — verify에 &#x27;복사했습니다&#x27; 확인 추가</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>loop-station/deliverables/20261208-225803-no-one-sits-out/index.html &lt;script id=&quot;bridge&quot;&gt; optionList</td><td>감점 원인이 없는 판에서 ① 옵션이 2개만 나옴(일지 규칙 3개 이상 위반)</td><td>잘 지킨 운영(부딪힘 0·흔들림 0)을 &#x27;지킬 운영&#x27; 옵션으로 보충, 테스트에 옵션 3개 이상 확인</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>loop-station/deliverables/20261208-225803-no-one-sits-out/index.html &lt;script id=&quot;bridge&quot;&gt; 이유 문구</td><td>옵션 줄의 줄표와 이유 안 줄표가 겹쳐 &#x27;— … — 지킬 운영&#x27;으로 읽힘</td><td>이유 안 줄표를 쉼표로 바꿈</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>가이드 문서 4장 3단계</td><td>엔진 함수 서명을 실제와 다르게 적음</td><td>createGame({tier, seed}) → step(상태, 행동) → observe(상태) → score(상태)로 고침</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>슬라이드 extend-rules·extend-results·verify-next</td><td>구현 전 설계와 빈 결과 자리가 남아 가이드 5장의 실행 결과와 어긋남</td><td>처방 표를 구현대로 고치고 결과 슬라이드에 실제 수치 반영</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/practicum-loop/tests/bridge.test.mjs</td><td>vm 컨텍스트가 다른 배열을 deepStrictEqual로 바로 비교해 같은 값인데 실패</td><td>양쪽을 펼쳐 같은 원형의 배열로 비교</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/practicum-loop/README.md (n8n에 붙이기)</td><td>실제 n8n 클라우드 워크플로(GShLyUWZH8rMcPVt)에 게임 처방 노드를 아직 넣지 않음 — 이 환경에 n8n 도구가 없어 노드 코드를 워크플로 export 코드와 이어 로컬 실행으로만 검증</td><td>소유자가 n8n에서 Code 노드를 붙이거나 n8n 접근을 열면 실행 기록(execution)으로 재검증</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/practicum-loop/n8n-game-link.code.js GAME_BASE</td><td>게임 링크의 기준 주소가 정해지지 않았고, claude.ai 아티팩트 링크가 ?tier=… 값을 게임에 넘기는지 확인하지 못함</td><td>소유자에게 게임을 둘 주소를 확인하고 GAME_BASE 설정 후 링크로 열어 진단 연계 안내가 뜨는지 확인</td></tr></table></div><h3>회전 2 — 98점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/practicum-loop/README.md (n8n에 붙이기)</td><td>실제 n8n 클라우드 워크플로(GShLyUWZH8rMcPVt)에 게임 처방 노드를 아직 넣지 않음 — 이 환경에 n8n 도구가 없어 노드 코드를 워크플로 export 코드와 이어 로컬 실행으로만 검증</td><td>소유자가 n8n에서 Code 노드를 붙이거나 n8n 접근을 열면 실행 기록(execution)으로 재검증</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/practicum-loop/n8n-game-link.code.js GAME_BASE</td><td>게임 링크의 기준 주소가 정해지지 않았고, claude.ai 아티팩트 링크가 ?tier=… 값을 게임에 넘기는지 확인하지 못함</td><td>소유자에게 게임을 둘 주소를 확인하고 GAME_BASE 설정 후 링크로 열어 진단 연계 안내가 뜨는지 확인</td></tr></table></div>
+
+<h2>산출물</h2>
+<div class="tablewrap"><table>
+<tr><th>경로</th><th>형식</th><th>설명</th></tr>
+<tr><td><a href="../../https://claude.ai/artifact/XV2KtbCAhtCGXkBFhc4T6K">https://claude.ai/artifact/XV2KtbCAhtCGXkBFhc4T6K</a></td><td>claude-doc</td><td>제작·구성 가이드 (6장, 약 1만 자, 구조 그림 1개)</td></tr><tr><td><a href="../../https://claude.ai/artifact/Ce32bbofhDCXFBdn2XfpVQ">https://claude.ai/artifact/Ce32bbofhDCXFBdn2XfpVQ</a></td><td>slides</td><td>같은 내용의 슬라이드 15장 (Slides 타입)</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/bridge.mjs">special-pe-practicum/practicum-loop/bridge.mjs</a></td><td>javascript</td><td>CLI: prescribe · n8n-run · n8n-snippet · journal, 게임 bridge 스크립트를 읽어 씀</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/n8n-game-link.code.js">special-pe-practicum/practicum-loop/n8n-game-link.code.js</a></td><td>javascript</td><td>n8n Code 노드용 게임 처방 코드 (자동 생성)</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/tests/bridge.test.mjs">special-pe-practicum/practicum-loop/tests/bridge.test.mjs</a></td><td>javascript</td><td>n8n 식 1,875개 조합 일치·65/40 경계·사례 3개·링크 왕복·일지 초안·CLI 테스트 9개</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/README.md">special-pe-practicum/practicum-loop/README.md</a></td><td>markdown</td><td>처방 규칙, 따라하기, n8n에 붙이는 법, 검증, 한계</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/index.html">loop-station/deliverables/20261208-225803-no-one-sits-out/index.html</a></td><td>html</td><td>&lt;script id=&quot;bridge&quot;&gt; 추가(엔진 무변경), 시작 화면 진단 연계 안내, 결과 화면 집중 규칙 결과·네 칸 실습 일지 창(복사·내려받기)</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs">loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs</a></td><td>javascript</td><td>6단계 실습 한 바퀴 연결 검사(데스크톱 라이트·휴대폰 다크) 추가</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json">loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json</a></td><td>json</td><td>6가지 검사 6/6 자동 통과</td></tr><tr><td><a href="../../special-pe-practicum/README.md">special-pe-practicum/README.md</a></td><td>markdown</td><td>디렉터리 구조·부록에 실습 한 바퀴 연결 추가</td></tr></table></div>
+<h2>비고</h2><p>엔진(&lt;script id=&quot;engine&quot;&gt;)은 바꾸지 않아 브라우저=헤드리스 해시가 그대로다(tier 2·seed 17 = 66b20d5b). 검증: 게임 단위 테스트 11/11, practicum-loop 테스트 9/9, code-mode-lab 25개, verify 6/6(진단 링크 안내·추천 수업, 집중 규칙 결과 2줄, 화면 일지 = Node 일지, 복사 &#x27;복사했습니다&#x27;, .md 내려받기 내용 일치, Esc 닫기·초점 복귀, 진단 없는 링크는 평소대로), loop-station unittest·validate·loopcanon validate OK. 슬라이드는 병렬 작업자가 Slides 타입으로 만들고 본 세션이 확장 결과를 반영했다. 사람 플레이 판정·스타일 승인은 pending.</p>
+
+<footer>루프 스테이션 — 98점 게이트 품질 시스템 (loopstation.py build 로 생성됨)</footer>
+</main>
+</body>
+</html>
