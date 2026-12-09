@@ -267,6 +267,176 @@
   },
   {
    "round": 2,
+   "total": 96,
+   "criteria": [
+    {
+     "category": "정확성",
+     "item": "사실/내용 정확성",
+     "score": 5,
+     "max": 5,
+     "comment": "준비도 식·결손 영역이 워크플로 export의 Competency Engine 코드와 1,875개 조합 모두 같고, 65/40 경계가 0–100점 모두 n8n IF 노드·엔진 K6과 같음(테스트). 가이드의 수치(11/11, 6/6, 90.5/81.4/73.7 vs 24.1/5.0/0.6, 92→98)는 기록 파일 값과 일치"
+    },
+    {
+     "category": "정확성",
+     "item": "용어·표기 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "\"특수체육\" 용어로 통일(다른 명칭 0건), 규칙 이름(K1 맞는 지원 카드 … K5 정지 신호)·수업 이름(첫/통합/공개 수업)이 게임·bridge·가이드·슬라이드·README에서 같음"
+    },
+    {
+     "category": "정확성",
+     "item": "내부 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "처방·일지 함수는 게임 <script id=\"bridge\"> 한 벌만 두고 Node·n8n 코드가 그대로 읽음. 커밋된 n8n 코드 파일 = 생성 결과(테스트), 화면 일지 = Node 일지(글자까지, verify ①)"
+    },
+    {
+     "category": "정확성",
+     "item": "오탈자 없음",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드 6장·슬라이드 15장·README 3개·일지 초안 문구 교정 — 오탈자 발견 없음"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "논리적 구조",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드: 이야기 → 구성(구조 그림) → 단계적 설계(9단계 표) → 따라하기(8단계+명령) → 적용·확장(실행 결과) → 다음 단계. 슬라이드도 같은 6부 순서"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "요구사항 전부 반영",
+     "score": 5,
+     "max": 5,
+     "comment": "10,000자 내외 구체 작성, 단계적 설계, 따라하기 버전, 스토리 이해 버전, 내 업무 적용·확장 실행, 슬라이드 병렬 제작 모두 수행"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "자체 완결성",
+     "score": 5,
+     "max": 5,
+     "comment": "게임은 여전히 index.html 한 파일(외부 의존 0), practicum-loop는 Node 기본 모듈만 사용, n8n 코드는 붙여 넣기만 하면 되는 단일 파일"
+    },
+    {
+     "category": "구조·완결성",
+     "item": "분량 적정",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드 본문 약 1만 자(요청 '10000자 내외'), 슬라이드 15장, 일지 초안은 양식 한 장 분량"
+    },
+    {
+     "category": "명료성",
+     "item": "문장 명료성",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드 문장은 짧은 평서문, 단계마다 '확인:' 한 줄로 통과 조건을 적음"
+    },
+    {
+     "category": "명료성",
+     "item": "대상 적합성",
+     "score": 5,
+     "max": 5,
+     "comment": "대상(특수체육 실습 지도자·실습생)에 맞춰 실습 일지 양식·준비도 단계·매뉴얼 영역 번호를 그대로 씀, 일지는 학생 이니셜 규칙을 지킴"
+    },
+    {
+     "category": "명료성",
+     "item": "정보 위계",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드 각 장 첫 문장이 결론, 표·목록·그림으로 구조를 보여 줌(2장 구조 그림 스크린샷 확인)"
+    },
+    {
+     "category": "명료성",
+     "item": "예시·근거",
+     "score": 5,
+     "max": 5,
+     "comment": "실제 사례 #97·#98 재현 입력(가정값은 note에 명시) + 가상 중간 사례, 일지 초안 샘플 5판, 출처 파일 경로 명시"
+    },
+    {
+     "category": "형식·표현",
+     "item": "서식 일관성",
+     "score": 5,
+     "max": 5,
+     "comment": "새 버튼·창은 기존 픽셀 스타일(.btn·.sheet·.dx 점선 상자)을 따르고 라이트/다크 토큰 공유"
+    },
+    {
+     "category": "형식·표현",
+     "item": "시각 요소 품질",
+     "score": 5,
+     "max": 5,
+     "comment": "일지 창 데스크톱 라이트·휴대폰 다크 스크린샷 직접 검토(겹침 0·버튼 40px 이상·가로 스크롤 없음), 가이드 구조 그림 렌더 확인(잘림·겹침 없음)"
+    },
+    {
+     "category": "형식·표현",
+     "item": "한국어 어문 규범",
+     "score": 5,
+     "max": 5,
+     "comment": "가이드·README는 합니다체, 일지 초안은 실습 일지 양식의 해라체로 화면 단위 일관"
+    },
+    {
+     "category": "형식·표현",
+     "item": "매체 적합성",
+     "score": 3,
+     "max": 5,
+     "comment": "claude.ai 뷰어 안에서는 페이지가 파일을 직접 내려받을 수 없어 '내려받기 (.md)' 버튼이 아무 동작도 하지 않음 (게시 단계에서 아티팩트 서버 경고로 발견, 2회차 브라우저 검사는 파일로 연 경우만 확인) — 중대 감점"
+    },
+    {
+     "category": "실용성",
+     "item": "즉시 사용 가능성",
+     "score": 5,
+     "max": 5,
+     "comment": "복사 버튼이 클릭 안에서 바로 복사하고 결과 문구를 보여 줌(verify: '복사했습니다'), CLI 4개 명령이 README대로 동작"
+    },
+    {
+     "category": "실용성",
+     "item": "재사용 용이성",
+     "score": 5,
+     "max": 5,
+     "comment": "처방 규칙 표(TYPE_RULE·GAP_RULES·BANDS)만 고치면 바뀜, n8n 코드는 명령 한 줄로 재생성"
+    },
+    {
+     "category": "실용성",
+     "item": "목적 부합",
+     "score": 4,
+     "max": 5,
+     "comment": "진단 → 맞춤 연습 → 성찰 일지를 코드와 테스트로 연결해 실행 확인. 잔여 — 실제 n8n 클라우드 워크플로에는 노드를 넣지 않음(이 환경에 n8n 도구 없음, 경미)"
+    },
+    {
+     "category": "실용성",
+     "item": "맥락 적합성",
+     "score": 4,
+     "max": 5,
+     "comment": "special-pe-practicum의 65/40·5개 장애유형·네 칸 일지와 정합. 잔여 — 게임 링크 기준 주소 미정, 아티팩트 링크의 쿼리 전달 미확인(경미)"
+    }
+   ],
+   "deductions": [
+    {
+     "severity": "major",
+     "points": -2,
+     "where": "loop-station/deliverables/20261208-225803-no-one-sits-out/index.html 일지 창 내려받기 버튼",
+     "reason": "뷰어 안에서는 Blob 링크 내려받기가 막혀 버튼이 아무 동작도 하지 않음",
+     "fix_directive": "뷰어 안에서는 downloads 기능(claude.use('downloads').save)으로 저장 확인 창을 띄우고, 기능이 없으면 버튼을 숨김. 파일로 열었을 때만 Blob 링크. verify에 뷰어 모의 검사(기능 있음·없음) 추가"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "special-pe-practicum/practicum-loop/README.md (n8n에 붙이기)",
+     "reason": "실제 n8n 클라우드 워크플로(GShLyUWZH8rMcPVt)에 게임 처방 노드를 아직 넣지 않음 — 이 환경에 n8n 도구가 없어 노드 코드를 워크플로 export 코드와 이어 로컬 실행으로만 검증",
+     "fix_directive": "소유자가 n8n에서 Code 노드를 붙이거나 n8n 접근을 열면 실행 기록(execution)으로 재검증"
+    },
+    {
+     "severity": "minor",
+     "points": -1,
+     "where": "special-pe-practicum/practicum-loop/n8n-game-link.code.js GAME_BASE",
+     "reason": "게임 링크의 기준 주소가 정해지지 않았고, claude.ai 아티팩트 링크가 ?tier=… 값을 게임에 넘기는지 확인하지 못함",
+     "fix_directive": "소유자에게 게임을 둘 주소를 확인하고 GAME_BASE 설정 후 링크로 열어 진단 연계 안내가 뜨는지 확인"
+    }
+   ],
+   "verdict": "revise"
+  },
+  {
+   "round": 3,
    "total": 98,
    "criteria": [
     {
@@ -379,7 +549,7 @@
      "item": "매체 적합성",
      "score": 5,
      "max": 5,
-     "comment": "일지는 textarea(읽기 전용)+복사·.md 내려받기, Esc로 닫고 초점이 버튼으로 돌아감, 상태 문구 aria-live"
+     "comment": "일지는 textarea(읽기 전용)+복사·.md 내려받기(뷰어 안에서는 downloads 기능의 저장 확인 창, 기능이 없으면 버튼 숨김), Esc로 닫고 초점이 버튼으로 돌아감, 상태 문구 aria-live"
     },
     {
      "category": "실용성",
@@ -431,5 +601,5 @@
  ],
  "final_total": 98,
  "passed": true,
- "notes": "엔진(<script id=\"engine\">)은 바꾸지 않아 브라우저=헤드리스 해시가 그대로다(tier 2·seed 17 = 66b20d5b). 검증: 게임 단위 테스트 11/11, practicum-loop 테스트 9/9, code-mode-lab 25개, verify 6/6(진단 링크 안내·추천 수업, 집중 규칙 결과 2줄, 화면 일지 = Node 일지, 복사 '복사했습니다', .md 내려받기 내용 일치, Esc 닫기·초점 복귀, 진단 없는 링크는 평소대로), loop-station unittest·validate·loopcanon validate OK. 슬라이드는 병렬 작업자가 Slides 타입으로 만들고 본 세션이 확장 결과를 반영했다. 사람 플레이 판정·스타일 승인은 pending."
+ "notes": "엔진(<script id=\"engine\">)은 바꾸지 않아 브라우저=헤드리스 해시가 그대로다(tier 2·seed 17 = 66b20d5b). 검증: 게임 단위 테스트 11/11, practicum-loop 테스트 9/9, code-mode-lab 25개, verify 6/6(진단 링크 안내·추천 수업, 집중 규칙 결과 2줄, 화면 일지 = Node 일지, 복사 '복사했습니다', .md 내려받기 내용 일치, 뷰어 안 downloads 기능 저장·기능 없을 때 버튼 숨김, Esc 닫기·초점 복귀, 진단 없는 링크는 평소대로), loop-station unittest·validate·loopcanon validate OK. 슬라이드는 병렬 작업자가 Slides 타입으로 만들고 본 세션이 확장 결과를 반영했다. 사람 플레이 판정·스타일 승인은 pending."
 }

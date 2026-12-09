@@ -2104,6 +2104,7 @@ body.fast .ball { left: 45%; }
   function openJournal() {
     $('#journalText').value = journalText();
     $('#journalStatus').textContent = '';
+    askDownloads();
     open('#journalOv');
   }
   function closeJournal() { close('#journalOv'); $('#journalBtn').focus({ preventScroll: true }); }
@@ -2119,14 +2120,40 @@ body.fast .ball { left: 45%; }
       navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(false); });
     } else done(false);
   }
+  // 내려받기: claude.ai 뷰어 안에서는 downloads 기능(저장 확인 창)으로, 파일로 직접 열었을 때는 Blob 링크로
+  var DL = null, dlState = 'none';   // none → asking → ready | off
+  function askDownloads() {
+    if (dlState !== 'none' || !window.claude || typeof window.claude.use !== 'function') return;
+    dlState = 'asking';
+    Promise.resolve().then(function () { return window.claude.use('downloads'); })
+      .then(function (d) { DL = d || null; }, function () { DL = null; })
+      .then(function () { dlState = DL ? 'ready' : 'off'; $('#journalSave').hidden = !DL; });
+  }
+  function journalFileName() { return 'practicum-journal-' + today() + '-tier' + game.tier + '-seed' + seed + '.md'; }
   function saveJournal() {
-    var blob = new Blob([$('#journalText').value + '\n'], { type: 'text/markdown;charset=utf-8' });
+    var name = journalFileName(), text = $('#journalText').value + '\n', st = $('#journalStatus');
+    if (DL) {
+      st.textContent = '저장 확인 창을 여는 중…';
+      DL.save({ filename: name, data: text }).then(function () { st.textContent = '내려받았습니다: ' + name; }, function (e) {
+        var c = e && e.code;
+        st.textContent = c === 'declined' ? '내려받기를 취소했습니다. 복사 버튼으로도 옮길 수 있습니다.'
+          : c === 'rate_limited' ? '저장 확인 창이 이미 열려 있습니다. 잠시 뒤 다시 누르세요.'
+          : '이 화면에서는 내려받을 수 없습니다. 복사 버튼을 쓰세요.';
+      });
+      return;
+    }
+    if (window.claude) {   // 뷰어 안: 직접 내려받기는 막혀 있다
+      askDownloads();
+      st.textContent = dlState === 'asking' ? '내려받기를 준비하는 중입니다. 잠시 뒤 다시 누르거나 복사 버튼을 쓰세요.' : '이 화면에서는 내려받을 수 없습니다. 복사 버튼을 쓰세요.';
+      return;
+    }
+    var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'practicum-journal-' + today() + '-tier' + game.tier + '-seed' + seed + '.md';
+    a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    $('#journalStatus').textContent = '내려받았습니다: ' + a.download;
+    st.textContent = '내려받았습니다: ' + name;
   }
 
   // ---------- 화면 전환 ----------

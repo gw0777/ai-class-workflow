@@ -413,6 +413,42 @@ async function browserChecks(pw) {
       pl[tag] = r;
       await ctx.close();
     }
+    // claude.ai 뷰어 안: 직접 내려받기는 막혀 있으므로 downloads 기능(claude.use)으로 저장한다.
+    // 기능이 있으면 save()에 같은 파일 이름·내용이 가고, 없으면(null) 내려받기 버튼을 숨긴다.
+    const viewer = {};
+    for (const mode of ['granted', 'absent']) {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+      await ctx.addInitScript((m) => {
+        window.__saved = [];
+        const ns = m === 'granted' ? Object.freeze({ save: (o) => { window.__saved.push({ filename: o.filename, data: o.data }); return Promise.resolve({ status: 'saved' }); } }) : null;
+        window.claude = Object.freeze({ use: (name) => new Promise((res) => setTimeout(() => res(name === 'downloads' ? ns : null), 50)) });
+      }, mode);
+      const page = await ctx.newPage();
+      watch(page, `loop-viewer-${mode}`);
+      let blobDownloads = 0;
+      page.on('download', () => { blobDownloads += 1; });
+      await page.goto(`${URL0}${Q}&fast=1`);
+      const node = episode({ tier: 2, seed: 17, policy: 'informed' });
+      await page.evaluate((actions) => { window.__game.start(2, 17); actions.forEach((a) => window.__game.act(a)); }, node.actions);
+      await page.waitForSelector('#endOv.show', { timeout: 5000 });
+      await page.click('#journalBtn');
+      await page.waitForSelector('#journalOv.show', { timeout: 3000 });
+      await page.waitForTimeout(300);
+      const text = await page.inputValue('#journalText');
+      const v = { saveVisible: await page.isVisible('#journalSave') };
+      if (v.saveVisible) {
+        await page.click('#journalSave');
+        await page.waitForFunction(() => /내려받았|내려받을 수 없|취소/.test(document.querySelector('#journalStatus').textContent), null, { timeout: 3000 }).catch(() => {});
+      }
+      v.status = await page.textContent('#journalStatus');
+      v.saved = await page.evaluate(() => window.__saved);
+      v.savedOk = v.saved.length === 1 && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(v.saved[0].filename) && v.saved[0].data === text + '\n';
+      await page.waitForTimeout(300);
+      v.blobDownloads = blobDownloads;
+      viewer[mode] = v;
+      await ctx.close();
+    }
+    pl.viewer = viewer;
     out.practicumLoop = pl;
   }
 
@@ -435,10 +471,13 @@ else console.log('Playwright 없음: 브라우저 검사 건너뜀 (헤드리스
 
 // ① 열리고 플레이된다 — 모션 연출을 켠 채로, 연출이 게임 결과를 바꾸지 않는다
 const mo = b && b.motion;
-const plv = b && b.practicumLoop ? Object.values(b.practicumLoop) : [];
+const plv = b && b.practicumLoop ? ['desktop-light', 'phone-dark'].map((k) => b.practicumLoop[k]).filter(Boolean) : [];
+const vw = b && b.practicumLoop && b.practicumLoop.viewer;
+const viewerOk = !!vw && vw.granted.saveVisible && vw.granted.savedOk && /내려받았습니다/.test(vw.granted.status) && vw.granted.blobDownloads === 0
+  && !vw.absent.saveVisible && vw.absent.saved.length === 0 && vw.absent.blobDownloads === 0;
 const loopOk = plv.length === 2 && plv.every((r) => /준비도 50점\(공동지도\)/.test(r.startNote) && /K4 자리 이동 예고, K5 정지 신호/.test(r.startNote) && r.startTier === '2'
   && r.hashSame && r.endFocus.length === 2 && r.headers && r.sameAsNode && r.mentionsDx && /복사했습니다/.test(r.copyStatus)
-  && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(r.downloadName) && r.downloadSame && r.escClosed && r.focusBack === 'journalBtn' && r.plainHidesDx);
+  && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(r.downloadName) && r.downloadSame && r.escClosed && r.focusBack === 'journalBtn' && r.plainHidesDx) && viewerOk;
 const motionOk = !!mo && mo.motionOn && mo.first.busy && mo.first.fxNodes > 0 && mo.first.idleAfter && mo.first.fxClearedAfter
   && ['f-throw', 'f-run', 'f-bal'].filter((n) => mo.activityAnimations.includes(n)).length >= 2
   && !!mo.hazard && mo.hazard.freezeOrBump > 0 && mo.hazard.ballPath === 1
