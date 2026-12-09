@@ -2,7 +2,8 @@
 // Game-Anything 방식 6가지 검사를 이 게임에 맞게 자동으로 돌리고 qa/verification.json에 남긴다.
 //   node qa/verify.mjs            (스크린샷은 qa/local/ — 커밋하지 않는 로컬 증거)
 // 자동 결과는 입장 관문(entry gate)일 뿐이다. 사람 플레이 판정은 qa/acceptance.json에서 따로 받는다.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -348,6 +349,109 @@ async function browserChecks(pw) {
     await page.close();
   }
 
+  // 6) 실습 한 바퀴 연결: n8n 진단 링크 → 시작 화면 안내 → 한 판 → 집중 규칙 결과 → 네 칸 실습 일지(복사·내려받기)
+  {
+    const bridgeSrc = readFileSync(GAME_HTML, 'utf8').match(/<script id="bridge">([\s\S]*?)<\/script>/)[1];
+    const bctx = {};
+    vm.runInNewContext(bridgeSrc, bctx);
+    const B = bctx.SPE_BRIDGE;
+    const Q = '?tier=2&seed=17&r=50&focus=K4,K5&type=AUT';
+    const pl = {};
+    for (const [tag, size, scheme] of [['desktop-light', { width: 1280, height: 800 }, 'light'], ['phone-dark', { width: 390, height: 844 }, 'dark']]) {
+      const ctx = await browser.newContext({ viewport: size, colorScheme: scheme, deviceScaleFactor: 1, acceptDownloads: true });
+      const page = await ctx.newPage();
+      watch(page, `loop-${tag}`);
+      await page.goto(`${URL0}${Q}&fast=1`);
+      const r = {};
+      r.startNote = await page.evaluate(() => { const n = document.querySelector('#dxNote'); return n.hidden ? '' : n.textContent; });
+      r.startTier = await page.evaluate(() => document.querySelector('.tierbtn[aria-pressed="true"]').dataset.tier);
+      const node = episode({ tier: 2, seed: 17, policy: 'informed' });
+      r.hash = await page.evaluate((actions) => { window.__game.start(2, 17); actions.forEach((a) => window.__game.act(a)); return window.__game.hash(); }, node.actions);
+      r.hashSame = r.hash === node.hash;
+      await page.waitForSelector('#endOv.show', { timeout: 5000 });
+      r.endFocus = await page.$$eval('#dxEndList li', (li) => li.map((x) => x.textContent));
+      await page.click('#journalBtn');
+      await page.waitForSelector('#journalOv.show', { timeout: 3000 });
+      const text = await page.inputValue('#journalText');
+      r.headers = ['## ① 옵션', '## ② 가설', '## ③ 액관해', '## ④ 지도'].map((h) => text.indexOf(h)).every((v, i, a) => v > 0 && (i === 0 || v > a[i - 1]));
+      const date = (text.match(/날짜: (\d{4}-\d{2}-\d{2})/) || [])[1];
+      const E2 = loadEngine();
+      const st = E2.play({ tier: 2, seed: 17 }, E2.informedPolicy);
+      const nodeText = B.journalDraft({
+        tierName: E2.TIERS[2].name, seed: 17, date, log: st.log,
+        students: st.students.map((s) => ({ type: s.type, typeLabel: E2.TYPES[s.type].label, minSeen: s.minSeen })),
+        score: E2.score(st), helps: 0, dx: B.readQuery(Q), stationNames: E2.STATIONS,
+        signalLabels: { WHISTLE: E2.SIGNALS.WHISTLE.label, FLAG: E2.SIGNALS.FLAG.label }
+      });
+      r.sameAsNode = text === nodeText;
+      r.mentionsDx = /준비도: 50점 \(공동지도\) — n8n 역량진단 연계/.test(text) && /집중 규칙: K4 자리 이동 예고, K5 정지 신호/.test(text);
+      r.layout = await page.evaluate(() => {
+        const sheet = document.querySelector('#journalOv .sheet').getBoundingClientRect();
+        const btns = [...document.querySelectorAll('#journalOv .btn')].map((b) => b.getBoundingClientRect());
+        const ta = document.querySelector('#journalText').getBoundingClientRect();
+        return {
+          hscroll: document.documentElement.scrollWidth > window.innerWidth + 1,
+          tooSmall: btns.filter((b) => b.height < 40).length,
+          outside: btns.filter((b) => b.left < sheet.left - 1 || b.right > sheet.right + 1).length,
+          textareaVisible: ta.height > 120 && ta.width > 200
+        };
+      });
+      await page.screenshot({ path: path.join(LOCAL, `${tag}-4-journal.png`) });
+      out.shots.push(`local/${tag}-4-journal.png`);
+      await page.click('#journalCopy');
+      await page.waitForFunction(() => /복사했|복사하지 못했/.test(document.querySelector('#journalStatus').textContent), null, { timeout: 3000 }).catch(() => {});
+      r.copyStatus = await page.textContent('#journalStatus');
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('#journalSave')]);
+      r.downloadName = dl.suggestedFilename();
+      r.downloadSame = readFileSync(await dl.path(), 'utf8') === text + '\n';
+      await page.keyboard.press('Escape');
+      r.escClosed = !(await page.isVisible('#journalOv'));
+      r.focusBack = await page.evaluate(() => document.activeElement && document.activeElement.id);
+      // 진단 링크가 없으면 평소대로 (안내·집중 규칙 칸이 숨겨진다)
+      await page.goto(`${URL0}?fast=1&tier=1&seed=3`);
+      r.plainHidesDx = await page.evaluate(() => document.querySelector('#dxNote').hidden && window.__game.dx() === null);
+      pl[tag] = r;
+      await ctx.close();
+    }
+    // claude.ai 뷰어 안: 직접 내려받기는 막혀 있으므로 downloads 기능(claude.use)으로 저장한다.
+    // 기능이 있으면 save()에 같은 파일 이름·내용이 가고, 없으면(null) 내려받기 버튼을 숨긴다.
+    const viewer = {};
+    for (const mode of ['granted', 'absent']) {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, acceptDownloads: true });
+      await ctx.addInitScript((m) => {
+        window.__saved = [];
+        const ns = m === 'granted' ? Object.freeze({ save: (o) => { window.__saved.push({ filename: o.filename, data: o.data }); return Promise.resolve({ status: 'saved' }); } }) : null;
+        window.claude = Object.freeze({ use: (name) => new Promise((res) => setTimeout(() => res(name === 'downloads' ? ns : null), 50)) });
+      }, mode);
+      const page = await ctx.newPage();
+      watch(page, `loop-viewer-${mode}`);
+      let blobDownloads = 0;
+      page.on('download', () => { blobDownloads += 1; });
+      await page.goto(`${URL0}${Q}&fast=1`);
+      const node = episode({ tier: 2, seed: 17, policy: 'informed' });
+      await page.evaluate((actions) => { window.__game.start(2, 17); actions.forEach((a) => window.__game.act(a)); }, node.actions);
+      await page.waitForSelector('#endOv.show', { timeout: 5000 });
+      await page.click('#journalBtn');
+      await page.waitForSelector('#journalOv.show', { timeout: 3000 });
+      await page.waitForTimeout(300);
+      const text = await page.inputValue('#journalText');
+      const v = { saveVisible: await page.isVisible('#journalSave') };
+      if (v.saveVisible) {
+        await page.click('#journalSave');
+        await page.waitForFunction(() => /내려받았|내려받을 수 없|취소/.test(document.querySelector('#journalStatus').textContent), null, { timeout: 3000 }).catch(() => {});
+      }
+      v.status = await page.textContent('#journalStatus');
+      v.saved = await page.evaluate(() => window.__saved);
+      v.savedOk = v.saved.length === 1 && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(v.saved[0].filename) && v.saved[0].data === text + '\n';
+      await page.waitForTimeout(300);
+      v.blobDownloads = blobDownloads;
+      viewer[mode] = v;
+      await ctx.close();
+    }
+    pl.viewer = viewer;
+    out.practicumLoop = pl;
+  }
+
   await browser.close();
   return out;
 }
@@ -367,6 +471,13 @@ else console.log('Playwright 없음: 브라우저 검사 건너뜀 (헤드리스
 
 // ① 열리고 플레이된다 — 모션 연출을 켠 채로, 연출이 게임 결과를 바꾸지 않는다
 const mo = b && b.motion;
+const plv = b && b.practicumLoop ? ['desktop-light', 'phone-dark'].map((k) => b.practicumLoop[k]).filter(Boolean) : [];
+const vw = b && b.practicumLoop && b.practicumLoop.viewer;
+const viewerOk = !!vw && vw.granted.saveVisible && vw.granted.savedOk && /내려받았습니다/.test(vw.granted.status) && vw.granted.blobDownloads === 0
+  && !vw.absent.saveVisible && vw.absent.saved.length === 0 && vw.absent.blobDownloads === 0;
+const loopOk = plv.length === 2 && plv.every((r) => /준비도 50점\(공동지도\)/.test(r.startNote) && /K4 자리 이동 예고, K5 정지 신호/.test(r.startNote) && r.startTier === '2'
+  && r.hashSame && r.endFocus.length === 2 && r.headers && r.sameAsNode && r.mentionsDx && /복사했습니다/.test(r.copyStatus)
+  && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(r.downloadName) && r.downloadSame && r.escClosed && r.focusBack === 'journalBtn' && r.plainHidesDx) && viewerOk;
 const motionOk = !!mo && mo.motionOn && mo.first.busy && mo.first.fxNodes > 0 && mo.first.idleAfter && mo.first.fxClearedAfter
   && ['f-throw', 'f-run', 'f-bal'].filter((n) => mo.activityAnimations.includes(n)).length >= 2
   && !!mo.hazard && mo.hazard.freezeOrBump > 0 && mo.hazard.ballPath === 1
@@ -375,9 +486,9 @@ const motionOk = !!mo && mo.motionOn && mo.first.busy && mo.first.fxNodes > 0 &&
   && mo.final.same && mo.final.resultVisible && mo.final.timelineCells > 0
   && b.reducedMotion === 'none' && b.reducedMotionIntro && b.reducedMotionIntro.typed && !b.reducedMotionIntro.typing
   && b.reducedMotionFx && !b.reducedMotionFx.motion && !b.reducedMotionFx.busy && b.reducedMotionFx.fxNodes === 0 && b.reducedMotionFx.log > 0;
-record('opens-and-plays', '열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출 포함)',
-  !!b && b.errors.length === 0 && b.play.startVisible && b.play.logAfterFirstTurn > 0 && b.play.resultVisible && b.play.retrySame && b.play.retrySkipsIntro && motionOk,
-  b ? { consoleErrors: b.errors, ...b.play, motion: b.motion, reducedMotionFx: b.reducedMotionFx } : 'browser not run');
+record('opens-and-plays', '열리고, 끝까지 두고, 다시 할 수 있다 (모션 연출·실습 일지 연결 포함)',
+  !!b && b.errors.length === 0 && b.play.startVisible && b.play.logAfterFirstTurn > 0 && b.play.resultVisible && b.play.retrySame && b.play.retrySkipsIntro && motionOk && loopOk,
+  b ? { consoleErrors: b.errors, ...b.play, motion: b.motion, reducedMotionFx: b.reducedMotionFx, practicumLoop: b.practicumLoop } : 'browser not run');
 
 // ② 처음 보는 사람이 할 일을 안다: 수석교사 AI의 이해하기(보기→직접 해 보기)를 거쳐야 수업이 시작된다 (자동 대리 지표 — 사람 관찰은 대기)
 const ie = b && b.introErrors;
@@ -391,8 +502,9 @@ record('newcomer-knows', '처음 보는 사람이 수석교사 AI의 안내로 �
 
 // ③ 선택한 스타일로 보기 좋다 (자동: 겹침·넘침·터치 크기 / 사람: 시각 검토 대기)
 record('looks-good', '데스크톱·휴대폰, 라이트·다크에서 깨지지 않는다 (자동 배치 검사)',
-  !!b && b.layout.every((l) => l.overlaps === 0 && l.outside === 0 && l.tooSmall === 0 && !l.hscroll && l.coachOverlaps === 0 && l.coachInside && l.intro.talkVisible && l.intro.talkInView && !l.intro.hscroll),
-  b ? { layout: b.layout, screenshots: b.shots, reducedMotionAnimation: b.reducedMotion, reducedMotionIntro: b.reducedMotionIntro } : 'browser not run',
+  !!b && b.layout.every((l) => l.overlaps === 0 && l.outside === 0 && l.tooSmall === 0 && !l.hscroll && l.coachOverlaps === 0 && l.coachInside && l.intro.talkVisible && l.intro.talkInView && !l.intro.hscroll)
+    && plv.length === 2 && plv.every((r) => !r.layout.hscroll && r.layout.tooSmall === 0 && r.layout.outside === 0 && r.layout.textareaVisible),
+  b ? { layout: b.layout, journalLayout: Object.fromEntries(Object.entries(b.practicumLoop || {}).map(([k, v]) => [k, v.layout])), screenshots: b.shots, reducedMotionAnimation: b.reducedMotion, reducedMotionIntro: b.reducedMotionIntro } : 'browser not run',
   '시각 검토자가 qa/local/ 스크린샷을 보고 판정');
 
 // ④ 재미있고 공정하다: 정보 기반 > 무작위, 난도 상승

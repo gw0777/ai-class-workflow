@@ -1,0 +1,16 @@
+{
+  "id": "case-98-high",
+  "source": "special-pe-practicum/README.md 검증 표 '고준비' (n8n execution #98): 이해5·여러번·효능감5 / 지적장애 → 준비도 90, 주도지도",
+  "note": "README에 기록되지 않은 안전·의사소통 값은 준비도 90이 나오도록 정한 가정값이다 (안전 4, 의사소통 4).",
+  "input": {
+    "traineeName": "연습-고준비",
+    "understanding": 5,
+    "experience": "여러 번",
+    "selfEfficacy": 5,
+    "safety": 4,
+    "communication": 4,
+    "disabilityType": "지적장애",
+    "activityType": "기초운동/이동"
+  },
+  "expect": { "readinessScore": 90, "band": "주도지도", "tier": 3, "focus": ["K2"] }
+}
