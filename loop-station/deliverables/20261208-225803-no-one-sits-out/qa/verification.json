@@ -2,9 +2,9 @@
   "version": 1,
   "candidate": {
     "file": "index.html",
-    "buildDigest": "sha256:6886e8224610d9f39679b1f36cb4192b5ba24004a768e4024b2c53154c30b116"
+    "buildDigest": "sha256:b010c9cfb8ed9e39cf00db6b71d6a4ff88f43a64e6d7757c8821894e29eea689"
   },
-  "ranAt": "2026-12-09T23:00:15.348Z",
+  "ranAt": "2026-12-09T23:11:01.641Z",
   "runner": "node v22.23.5, playwright chromium",
   "checks": [
     {
@@ -37,7 +37,7 @@
             "fxNodes": 10,
             "endLabel": "건너뛰기 ▶▶",
             "hiddenWhilePlaying": true,
-            "settleMs": 2715,
+            "settleMs": 2716,
             "idleAfter": true,
             "fxClearedAfter": true
           },
@@ -152,7 +152,7 @@
           "predictFeedback": null,
           "spotOnFail": null,
           "completed": true,
-          "ms": 39451
+          "ms": 39836
         },
         "gameAfterIntro": true,
         "hintAfterStart": true,
