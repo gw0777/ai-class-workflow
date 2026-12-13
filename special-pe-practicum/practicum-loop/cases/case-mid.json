@@ -1,0 +1,16 @@
+{
+  "id": "case-mid",
+  "source": "가상의 연습 입력 (공동지도 구간 확인용)",
+  "note": "실제 실습생 기록이 아니다.",
+  "input": {
+    "traineeName": "연습-중간",
+    "understanding": 4,
+    "experience": "1-2회",
+    "selfEfficacy": 3,
+    "safety": 3,
+    "communication": 2,
+    "disabilityType": "자폐성장애",
+    "activityType": "구기/게임"
+  },
+  "expect": { "readinessScore": 50, "band": "공동지도", "tier": 2, "focus": ["K4", "K5"] }
+}

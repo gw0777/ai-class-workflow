@@ -64,6 +64,12 @@ special-pe-practicum/
 │   └── practicum-journal-4mode.md         # 네 칸 실습 일지 (야생 학습 4모드, ⑤ 성찰일지 확장)
 ├── n8n/
 │   └── ape-practicum-diagnosis.workflow.json  # n8n 워크플로 정의 (import 가능)
+├── practicum-loop/                        # 진단(n8n) → 맞춤 연습(게임) → 네 칸 실습 일지 연결
+│   ├── README.md                          # 처방 규칙, 따라하기, n8n에 붙이는 법
+│   ├── bridge.mjs                         # CLI: prescribe · n8n-run · n8n-snippet · journal
+│   ├── n8n-game-link.code.js              # n8n Code 노드용 코드 (자동 생성)
+│   ├── cases/                             # 검증 사례 3개 (#97 저준비, #98 고준비, 중간)
+│   └── tests/bridge.test.mjs
 └── code-mode-lab/                         # Claude Code「Code Mode」켜고·끄고 비교 실습 (따라하기)
     ├── README.md                          # 영상↔공식 문서 대조, 실험 설계, macOS 따라하기 9단계
     ├── lab.py                             # 점검·설정 추가·실험 폴더·채점·세션 집계·보고서
@@ -75,6 +81,13 @@ special-pe-practicum/
 위 n8n `Competency Engine`의 장애유형별 핵심 적합화 5종과 65/40 컷오프가 그대로 게임의 결정 규칙(K1–K6)이 됩니다.
 실습생은 스테이션 수업 40분 동안 5분마다 지원 포인트를 나눠 쓰고, 공이 굴러오면 학생이 지각할 수 있는 정지 신호(호루라기·깃발)를 고릅니다.
 `index.html` 한 파일로 열리며, 헤드리스 에이전트 환경(`agents/run.mjs`)과 6가지 자동 검증(`qa/verify.mjs`, 6/6 통과)을 함께 제공합니다.
+
+## 부록 — 실습 한 바퀴 연결 ([`practicum-loop/`](practicum-loop/README.md))
+3단계 n8n 역량진단의 결과(준비도·결손 영역·장애유형)로 게임 「한 명도 빠짐없이」의 수업 난도와 집중할 규칙을 정하고, 게임 한 판의 기록으로 [네 칸 실습 일지](manual/practicum-journal-4mode.md) 초안을 만듭니다.
+- 65/40 → 첫 수업 / 통합 수업 / 공개 수업, 장애유형·결손 영역 → 집중 규칙 K1–K5 (최대 3개)
+- 게임 결과 화면 ‘네 칸 실습 일지로 옮기기’: ①옵션 3개 이상 ②가설(숫자 기준) ③액관해(게임에서 본 사실) ④지도(교훈 1줄), 복사·내려받기(.md)
+- 검증: 워크플로 export의 Competency Engine 코드와 1,875개 조합 일치, execution #97·#98 재현 사례, 브라우저 일지 = Node 일지 (`node --test practicum-loop/tests/*.test.mjs` 9/9)
+- 실제 n8n 워크플로에는 아직 노드를 넣지 않았습니다 (붙이는 법은 README).
 
 ## 부록 — Code Mode 비교 실습 ([`code-mode-lab/`](code-mode-lab/README.md))
 같은 연습용 진단 기록 40건을 Code Mode **켜고 한 번, 끄고 한 번** 똑같이 판정시켜 정확도·도구 호출·토큰·시간을 비교합니다.

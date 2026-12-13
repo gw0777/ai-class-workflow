@@ -1,0 +1,16 @@
+{
+  "id": "case-97-low",
+  "source": "special-pe-practicum/README.md 검증 표 '저준비' (n8n execution #97): 이해2·경험없음·효능감2 / 자폐성장애 → 준비도 25, 보조·관찰",
+  "note": "README에 기록되지 않은 안전·의사소통 값은 준비도 25가 나오도록 정한 가정값이다 (안전 3, 의사소통 2).",
+  "input": {
+    "traineeName": "연습-저준비",
+    "understanding": 2,
+    "experience": "없음",
+    "selfEfficacy": 2,
+    "safety": 3,
+    "communication": 2,
+    "disabilityType": "자폐성장애",
+    "activityType": "구기/게임"
+  },
+  "expect": { "readinessScore": 25, "band": "보조·관찰", "tier": 1, "focus": ["K4", "K1", "K5"] }
+}
