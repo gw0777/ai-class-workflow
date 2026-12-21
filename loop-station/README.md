@@ -40,6 +40,7 @@ python3 -m unittest discover -s loop-station/tests
 python3 loop-station/tools/loopcanon.py validate
 python3 loop-station/tools/loopcanon.py due --at 2026-11-20T09:05:00+09:00
 python3 loop-station/tools/loopcanon.py match --event loop-station/loops/samples/events.json
+python3 loop-station/tools/loopcanon.py build   # 루프 상태 페이지 site/loops.html
 ```
 
 ## 기록 JSON 스키마 (schema_version 1)

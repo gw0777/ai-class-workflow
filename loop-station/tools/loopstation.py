@@ -387,6 +387,7 @@ def render_index_page(records: list[dict]) -> str:
 <div class="tile"><div class="num">{avg_iter}</div><div class="lbl">평균 회전 수</div></div>
 </div>
 <p class="muted">유형별: {type_summary}</p>
+<p><a href="loops.html">루프 정석 상태 →</a></p>
 <div class="tablewrap"><table>
 <tr><th>run_id</th><th>일시</th><th>유형</th><th>제목</th><th>회전</th>
 <th>최종 점수</th><th></th><th>판정</th></tr>

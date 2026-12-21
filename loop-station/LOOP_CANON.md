@@ -104,7 +104,8 @@ python3 $T merge <run_id>                                   # ⑤ 합의/충돌/
 #     gate_record=true 이면 records/<run_id>.json 에 98점 게이트 채점 기록 (loopstation.py validate)
 python3 $T check <run_id>                                   # ⑥ 통과 → 사람 검토 대기 / 미충족 → 다음 회전 / 상한 → 중단
 python3 $T review <run_id> --decision approve --reviewer "담당 교수" --note "발송 승인" --lesson "다음엔 …"
-python3 $T status weekly-special-pe-digest                  # 상태 + 최근 이력
+python3 $T status weekly-special-pe-digest                  # 상태 + 최근 이력 (검토 대기면 며칠째인지)
+python3 $T build                                            # 루프 상태 페이지 site/loops.html (검수 대시보드에서 링크)
 ```
 
 `check`는 통과 시 종료 코드 0, 미충족·중단 시 1을 돌려주므로 자동화 루프의 분기로 쓸 수 있다.
@@ -127,6 +128,7 @@ python3 $T status weekly-special-pe-digest                  # 상태 + 최근 �
 |---|---|
 | 동시 실행 금지 | 같은 루프에 `진행 중`·`사람 검토 대기` 실행이 있으면 새 시작 거부 |
 | 중복 실행 방지 | 같은 예약 슬롯·같은 이벤트 id는 한 번만 시작 |
+| 기록 시각 | 이력·평가·상태·실행 메타의 시각은 모두 루프의 시간대(`trigger.utc_offset`)로 남긴다 |
 | 일일 상한 | 루프의 시간대 기준 하루 `daily_run_cap`회 초과 시 거부하고 이력에 `blocked` 기록 (`simulate`는 기록하지 않음) |
 | 회전 상한 | `check` 미충족이나 `review` 재작업 요청이 `max_rounds`에 닿으면 `중단(halted)` |
 | 메모리 손상 | 이력·평가 jsonl에 깨진 줄이 있으면 거부 (상한 계산이 틀어지지 않도록 fail-closed) |
