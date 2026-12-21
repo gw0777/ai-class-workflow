@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>한 명도 빠짐없이 — 특수체육 스테이션 수업</title>
-<meta name="claude:search" content="특수체육 스테이션 수업을 40분 동안 운영하는 턴제 경영 시뮬레이션 게임입니다. 처음에는 빨간 모자를 쓴 픽셀 캐릭터 수석교사 AI가 체육관을 걸어 다니며 규칙 네 가지를 보여 주고, 학생에게 맞는 지원 카드 고르기·정지 신호 맞혀 보기·자리 이동 전 예고를 직접 해 본 뒤 수업이 시작됩니다. 수업에서는 5분마다 지원 포인트를 학생들에게 나눠 쓰고, 공이 굴러오면 호루라기나 깃발로 정지 신호를 고릅니다. 픽셀 아트 체육관의 세 스테이션(던지기·달리기·균형)에서 학생이 공을 던지고 왕복 달리기를 하고 균형을 잡거나 벤치에 앉으며, 막히면 수석교사 AI를 눌러 조언을 듣습니다. 판이 끝나면 결과를 네 칸 실습 일지 초안(옵션·가설·액관해·지도)으로 옮겨 복사하거나 내려받을 수 있고, n8n 역량진단 링크로 열면 준비도에 맞는 수업과 집중할 규칙을 먼저 알려 줍니다. 교수적합화 연습 게임, 룸 매니지먼트 장르.">
+<meta name="claude:search" content="특수체육 스테이션 수업을 40분 동안 운영하는 턴제 경영 시뮬레이션 게임입니다. 처음에는 빨간 모자를 쓴 픽셀 캐릭터 수석교사 AI가 체육관을 걸어 다니며 규칙 네 가지를 보여 주고, 학생에게 맞는 지원 카드 고르기·정지 신호 맞혀 보기·자리 이동 전 예고를 직접 해 본 뒤 수업이 시작됩니다. 수업에서는 5분마다 지원 포인트를 학생들에게 나눠 쓰고, 공이 굴러오면 호루라기나 깃발로 정지 신호를 고릅니다. 픽셀 아트 체육관의 세 스테이션(던지기·달리기·균형)에서 학생이 공을 던지고 왕복 달리기를 하고 균형을 잡거나 벤치에 앉으며, 막히면 수석교사 AI를 눌러 조언을 듣습니다. 판이 끝나면 결과를 네 칸 실습 일지 초안(옵션·가설·액관해·지도)으로 옮겨 복사하거나 내려받을 수 있고, 시작 화면의 1분 역량 자가진단을 하면 준비도에 맞는 수업과 집중할 규칙을 먼저 알려 줍니다. 교수적합화 연습 게임, 룸 매니지먼트 장르.">
 <style>
 :root {
   --bg: #f4efe6; --ink: #1f2328; --muted: #57606a; --card: #ffffff; --line: #d0c6b6;
@@ -192,6 +192,14 @@ aside.panel { display: flex; flex-direction: column; gap: .7rem; }
 .tips { margin: .4rem 0 .8rem; padding-left: 1.1rem; font-size: .88rem; }
 .dx { border: 2px dashed var(--accent); background: var(--chip); padding: .45rem .7rem; font-size: .86rem; margin: .5rem 0; }
 .dx b { color: var(--ink); }
+.selfdx { margin: .5rem 0; font-size: .86rem; }
+.selfdx summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+.selfdx summary::before { content: '▸'; margin-right: .4rem; }
+.selfdx[open] summary::before { content: '▾'; }
+.dxform { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .35rem .8rem; margin-top: .4rem; }
+.dxform label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.dxform select { min-height: 36px; font: inherit; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 4px; }
+.dxform .fine, .dxform .btn { grid-column: 1 / -1; }
 #journalText { width: 100%; min-height: 16rem; font: .82rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 2px solid var(--line); padding: .5rem; resize: vertical; box-sizing: border-box; }
 #journalOv .sheet { max-width: 720px; }
 .fine { font-size: .74rem; color: var(--muted); }
@@ -357,7 +365,20 @@ body.fast .ball { left: 45%; }
     <h2 id="startTitle">오늘의 체육관</h2>
     <p class="lead">세 스테이션에서 학생들이 돌아가며 활동합니다. 5분마다 <b>지원 포인트</b>를 나눠 써서 아무도 벤치에 앉지 않게 하세요.</p>
     <p class="hook">호루라기는 들리는 학생만 멈춘다.</p>
-    <p class="dx" id="dxNote" hidden></p>
+    <p class="dx" id="dxNote" hidden aria-live="polite"></p>
+    <details class="selfdx" id="selfDx">
+      <summary>1분 역량 자가진단 (선택) — 준비도에 맞는 수업과 집중할 규칙 추천</summary>
+      <form id="selfDxForm" class="dxform">
+        <label>장애유형 이해 <select name="understanding"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>지도 자신감(자기효능감) <select name="selfEfficacy"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>안전·응급 지식 <select name="safety"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>의사소통 전략 <select name="communication"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label>현장 지도 경험 <select name="experience"><option>없음</option><option selected>1-2회</option><option>여러 번</option></select></label>
+        <label>담당 학습자 <select name="disabilityType"><option value="">정하지 않음</option><option>자폐성장애</option><option>지적장애</option><option>지체장애</option><option>시각장애</option><option>청각장애</option></select></label>
+        <p class="fine">1 = 거의 모름 · 3 = 보통 · 5 = 자신 있음. 입력값은 이 화면 밖으로 나가지 않고 저장되지 않습니다.</p>
+        <button class="btn" id="selfDxBtn" type="submit">진단 반영</button>
+      </form>
+    </details>
     <p class="fine" style="font-size:.85rem">하는 법: 학생 누르기 → 지원 카드 고르기 → ‘다음 5분’ 누르기. 8번이면 수업이 끝납니다.</p>
     <p class="fine" style="font-size:.85rem" id="introNote">처음에는 <b>수석교사 AI</b>가 체육관을 걸어 다니며 규칙 네 가지를 보여 주고, 하나씩 직접 해 본 다음 수업이 시작됩니다(약 2–3분).</p>
     <div class="tiers" id="tierList" role="group" aria-label="수업 고르기"></div>
@@ -809,9 +830,9 @@ body.fast .ball { left: 45%; }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script id="bridge">
-/* 실습 한 바퀴 연결 — n8n 역량진단 → 맞춤 연습(이 게임) → 네 칸 실습 일지
+/* 실습 한 바퀴 연결 — 역량 자가진단 → 맞춤 연습(이 게임) → 네 칸 실습 일지
    브라우저와 Node(special-pe-practicum/practicum-loop/bridge.mjs)가 같은 코드를 쓴다.
-   엔진 상태를 바꾸지 않는 순수 함수만 둔다. 준비도 식과 65/40 경계는 n8n Competency Engine·IF 노드와 같다. */
+   엔진 상태를 바꾸지 않는 순수 함수만 둔다. 준비도 65/40 경계는 엔진 K6 등급과 같다. 외부 서비스 없이 이 파일 안에서 끝난다. */
 (function (root) {
   'use strict';
 
@@ -829,7 +850,7 @@ body.fast .ball { left: 45%; }
   function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 1; }
   function clampScore(v) { return Math.max(0, Math.min(100, Math.round(v))); }
 
-  /** n8n Competency Engine과 같은 식: 5개 항목(1–5점) → round((합−5)/20×100). 이미 계산된 readinessScore가 있으면 그 값. */
+  /** 역량진단 식: 5개 항목(1–5점, 경험은 없음 1·1-2회 3·여러 번 5) → round((합−5)/20×100). 이미 계산된 readinessScore가 있으면 그 값. */
   function readiness(d) {
     if (d.readinessScore !== undefined && d.readinessScore !== null && d.readinessScore !== '' && isFinite(Number(d.readinessScore))) {
       return clampScore(Number(d.readinessScore));
@@ -839,7 +860,7 @@ body.fast .ball { left: 45%; }
     return clampScore(((sum - 5) / 20) * 100);
   }
 
-  /** 결손 영역: n8n 출력(gaps 배열·gapsText 문자열)을 그대로 쓰고, 없으면 같은 기준(2점 이하, 경험 없음)으로 계산. */
+  /** 결손 영역: 이미 정리된 gaps 배열·gapsText 문자열이 있으면 그대로 쓰고, 없으면 2점 이하·경험 없음 기준으로 계산. */
   function gapsOf(d) {
     if (Array.isArray(d.gaps)) return d.gaps.slice();
     if (typeof d.gapsText === 'string' && d.gapsText && d.gapsText !== '주요 결손 없음') return d.gapsText.split(/\s*,\s*/);
@@ -1002,7 +1023,7 @@ body.fast .ball { left: 45%; }
     L.push('');
     L.push('차시: 게임 연습 (한 명도 빠짐없이 · ' + (input.tierName || '') + ' · 수업 번호 ' + input.seed + ')  날짜: ' + (input.date || '____'));
     L.push('학생: 가상 학생 ' + students.length + '명 (' + students.map(function (s, i) { return letter(i) + ' ' + (s.typeLabel || s.type); }).join(', ') + ')');
-    L.push(dx ? '준비도: ' + dx.r + '점 (' + dx.band + ') — n8n 역량진단 연계' + (dx.typeLabel ? ', 담당 학습자 ' + dx.typeLabel : '') : '준비도: ____점 (보조·관찰 / 공동지도 / 주도지도)');
+    L.push(dx ? '준비도: ' + dx.r + '점 (' + dx.band + ') — 역량진단 연계' + (dx.typeLabel ? ', 담당 학습자 ' + dx.typeLabel : '') : '준비도: ____점 (보조·관찰 / 공동지도 / 주도지도)');
     if (dx) L.push('일지에서 연습할 칸: ' + dx.cells);
     if (dx && dx.focus.length) L.push('집중 규칙: ' + dx.focus.map(function (k) { return k + ' ' + RULES[k]; }).join(', '));
     L.push('');
@@ -1080,7 +1101,7 @@ body.fast .ball { left: 45%; }
   var SHIRTS = ['#4c8bf5', '#f5a524', '#2fb36d', '#e05d8d', '#8250df', '#14a3b8'];
 
   var B = window.SPE_BRIDGE;
-  var DX = B.readQuery(location.search);   // n8n 역량진단 연계 (practicum-loop의 게임 링크)
+  var DX = B.readQuery(location.search);   // 역량진단 연계: 진단 링크(?r=…) 또는 시작 화면 자가진단
   var tier = clampTier(Number(params.get('tier')) || (DX ? DX.tier : 1));
   var seed = Number(params.get('seed')) || randomSeed();
   var game = null, actions = [], selected = null, hintStep = 0, lastEvents = {}, kids = [], paused = false;
@@ -2220,6 +2241,7 @@ body.fast .ball { left: 45%; }
   window.__game = {
     journal: journalText,
     dx: function () { return DX; },
+    selfDx: function (d) { var f = $('#selfDxForm'); Object.keys(d || {}).forEach(function (k) { if (f.elements[k]) f.elements[k].value = d[k]; }); applySelfDx(); return DX; },
     start: function (t, s) { stopIntro(); close('#startOv'); close('#endOv'); hintStep = 3; startGame(clampTier(t), s); return E.hash(game); },
     startIntro: function () { close('#startOv'); close('#endOv'); startIntro(); },
     intro: function () {
@@ -2244,13 +2266,31 @@ body.fast .ball { left: 45%; }
   paintPixelArt();
   $('#pauseRules').innerHTML = rulesTable();
   coachHome(true);
-  if (DX) {
+  function showDx() {
+    if (!DX) return;
     $('#dxNote').hidden = false;
-    $('#dxNote').innerHTML = '<b>n8n 역량진단 연계</b> — 준비도 ' + DX.r + '점(' + esc(DX.band) + ') → 추천 수업 ‘' + esc(DX.tierName) + '’.'
+    $('#dxNote').innerHTML = '<b>역량진단 연계</b> — 준비도 ' + DX.r + '점(' + esc(DX.band) + ') → 추천 수업 ‘' + esc(DX.tierName) + '’.'
       + (DX.typeLabel ? ' 담당 학습자: ' + esc(DX.typeLabel) + '.' : '')
       + (DX.focus.length ? ' 이번에 집중할 규칙: ' + DX.focus.map(function (k) { return esc(k + ' ' + B.RULES[k]); }).join(', ') + '.' : '')
       + ' 끝나면 ‘네 칸 실습 일지로 옮기기’로 일지 초안을 만들 수 있습니다.';
   }
+  // 시작 화면 자가진단: 같은 처방 함수(B.prescribe)로 준비도·추천 수업·집중 규칙을 정한다. 외부로 보내거나 저장하지 않는다.
+  function applySelfDx(ev) {
+    if (ev) ev.preventDefault();
+    var f = $('#selfDxForm'), d = {};
+    ['understanding', 'selfEfficacy', 'safety', 'communication', 'experience', 'disabilityType'].forEach(function (k) { d[k] = f.elements[k].value; });
+    if (!d.disabilityType) delete d.disabilityType;
+    var p = B.prescribe(d);
+    DX = B.readQuery('?' + p.gameQuery);
+    tier = DX.tier;
+    showDx();
+    renderTiers();
+    $('#selfDx').open = false;
+    $('#dxNote').setAttribute('tabindex', '-1');
+    $('#dxNote').focus();
+  }
+  $('#selfDxForm').addEventListener('submit', applySelfDx);
+  showDx();
   renderTiers();
   if (params.get('autostart') === '1') { startGame(tier, seed); }
   else open('#startOv');

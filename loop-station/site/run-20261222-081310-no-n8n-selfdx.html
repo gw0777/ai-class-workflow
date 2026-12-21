@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검수 보고서 — n8n 없이 실습 한 바퀴: 게임 안 1분 역량 자가진단 → 맞춤 연습 → 네 칸 실습 일지</title>
+<style>
+:root { --bg:#ffffff; --fg:#1a1a1a; --muted:#5c5c5c; --line:#dcdcdc;
+  --card:#f6f6f6; --accent:#2456a6; --pass:#1c7a3d; --fail:#b32424;
+  --bar:#2456a6; --barbg:#e4e4e4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181c; --fg:#e8e8e8; --muted:#a0a0a0; --line:#3a3d44;
+    --card:#20232a; --accent:#7fa7e0; --pass:#54c078; --fail:#e06c6c;
+    --bar:#7fa7e0; --barbg:#33363d; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; line-height:1.6; }
+main { max-width:60rem; margin:0 auto; }
+h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+a { color:var(--accent); }
+table { border-collapse:collapse; width:100%; margin:0.5rem 0; }
+th, td { border:1px solid var(--line); padding:0.4rem 0.6rem; text-align:left;
+  font-size:0.92rem; }
+th { background:var(--card); }
+.tablewrap { overflow-x:auto; }
+.tiles { display:flex; flex-wrap:wrap; gap:0.8rem; margin:1rem 0; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:0.8rem 1.2rem; min-width:9rem; }
+.tile .num { font-size:1.6rem; font-weight:bold; }
+.tile .lbl { color:var(--muted); font-size:0.85rem; }
+.badge { display:inline-block; padding:0.1rem 0.55rem; border-radius:999px;
+  font-size:0.8rem; font-weight:bold; }
+.badge.pass { background:var(--pass); color:#fff; }
+.badge.fail { background:var(--fail); color:#fff; }
+.bar { background:var(--barbg); border-radius:4px; height:0.6rem; width:100%;
+  min-width:6rem; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--bar); }
+.muted { color:var(--muted); font-size:0.88rem; }
+.sev-critical { color:var(--fail); font-weight:bold; }
+.sev-major { color:var(--fail); }
+.sev-minor { color:var(--muted); }
+footer { margin-top:3rem; color:var(--muted); font-size:0.85rem; }
+
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← 대시보드</a></p>
+<h1>검수 보고서: n8n 없이 실습 한 바퀴: 게임 안 1분 역량 자가진단 → 맞춤 연습 → 네 칸 실습 일지</h1>
+<div class="tablewrap"><table>
+<tr><th>run_id</th><td>20261222-081310-no-n8n-selfdx</td></tr>
+<tr><th>생성 시각</th><td>2026-12-22T08:13:10+09:00</td></tr>
+<tr><th>유형</th><td>범용</td></tr>
+<tr><th>루브릭</th><td>loop-station/rubrics/general.md</td></tr>
+<tr><th>게이트</th><td>98점 이상</td></tr>
+<tr><th>최종 점수</th><td>98/100 <span class="badge pass">통과</span></td></tr>
+<tr><th>요구사항 요약</th><td>소유자 요청: &quot;가능한 사항을 적극 수용 및 적용할 것 n8n 쓰지 말기로 해&quot; — 직전 보고의 열린 질문(게임 기준 주소, n8n 노드 추가)에 대한 답. n8n 의존을 없애고, 진단을 외부 서비스 없이 수행하도록 적용. 저장소 규약: 98점 게이트, &quot;특수체육&quot; 용어, 자체 완결형 HTML.</td></tr>
+</table></div>
+
+<h2>회전별 점수 추이</h2>
+<div class="tablewrap"><table>
+<tr><th>회전</th><th>총점</th><th></th><th>판정</th><th>감점 수</th></tr>
+<tr><td>1</td><td>93/100</td><td><div class="bar" role="img" aria-label="93점"><span style="width:93%"></span></div></td><td>재작업</td><td>6건</td></tr><tr><td>2</td><td>98/100</td><td><div class="bar" role="img" aria-label="98점"><span style="width:98%"></span></div></td><td>통과</td><td>2건</td></tr></table></div>
+
+<h2>최종 회전 항목별 점수</h2>
+<div class="tablewrap"><table>
+<tr><th>카테고리</th><th>하위 항목</th><th>점수</th><th>코멘트</th></tr>
+<tr><td>정확성</td><td>사실/내용 정확성</td><td>5/5</td><td>준비도 식·결손 기준이 명세와 1,875개 조합 모두 같고(문자열 폼 값 포함), 65/40 경계가 0–100점 모두 엔진 K6과 같음(테스트). 화면 자가진단 처방 = Node 처방(브라우저 검사)</td></tr><tr><td>정확성</td><td>용어·표기 일관성</td><td>5/5</td><td>&#x27;역량진단 연계&#x27;로 통일, 게임 파일 n8n 0건(테스트로 고정), &quot;특수체육&quot; 용어 유지</td></tr><tr><td>정확성</td><td>내부 일관성</td><td>5/5</td><td>처방 함수는 bridge 한 벌, 자가진단·진단 링크·Node CLI가 같은 함수. 가이드·슬라이드·README가 n8n 없는 구조로 같은 설명</td></tr><tr><td>정확성</td><td>오탈자 없음</td><td>5/5</td><td>새 문구(자가진단 폼·안내·README·CLAUDE.md) 교정 — 오탈자 없음</td></tr><tr><td>구조·완결성</td><td>논리적 구조</td><td>5/5</td><td>자가진단 → 처방 → 한 판 → 일지 순서가 화면·README·가이드에서 같음</td></tr><tr><td>구조·완결성</td><td>요구사항 전부 반영</td><td>5/5</td><td>&quot;n8n 쓰지 말기로&quot; → 게임·CLI·테스트에서 n8n 의존 제거, 진단은 게임 안 자가진단으로 대체, 결정을 CLAUDE.md·README에 기록. &quot;가능한 사항 적극 수용&quot; → 링크 기준 주소 문제를 자가진단으로 해소</td></tr><tr><td>구조·완결성</td><td>자체 완결성</td><td>5/5</td><td>게임은 index.html 한 파일, 외부 서비스 0, 자가진단 입력은 저장·전송하지 않음</td></tr><tr><td>구조·완결성</td><td>분량 적정</td><td>5/5</td><td>폼 6칸 + 안내 1줄, README는 따라하기 A(게임만)·B(링크) 두 갈래</td></tr><tr><td>명료성</td><td>문장 명료성</td><td>5/5</td><td>폼 척도 안내 한 줄(1 거의 모름·3 보통·5 자신 있음)과 개인정보 안내</td></tr><tr><td>명료성</td><td>대상 적합성</td><td>5/5</td><td>실습생이 n8n 없이 1분 안에 스스로 진단하고 바로 연습, 지도교사는 링크로 나눠 줄 수도 있음</td></tr><tr><td>명료성</td><td>정보 위계</td><td>5/5</td><td>자가진단은 접힌 선택 항목이라 처음 하는 사람의 시작 흐름을 막지 않음</td></tr><tr><td>명료성</td><td>예시·근거</td><td>5/5</td><td>사례 3개·명세 기반 테스트·스크린숏(desktop-light/phone-dark 5-selfdx)</td></tr><tr><td>형식·표현</td><td>서식 일관성</td><td>5/5</td><td>폼은 기존 .dx·.btn·토큰을 따르고 라이트/다크 공유</td></tr><tr><td>형식·표현</td><td>시각 요소 품질</td><td>5/5</td><td>휴대폰 다크 스크린숏 직접 검토: 넘침 0, 컨트롤 34px 이상, 펼침 표시(▸/▾)</td></tr><tr><td>형식·표현</td><td>한국어 어문 규범</td><td>5/5</td><td>화면은 합니다체, 일지는 해라체 유지</td></tr><tr><td>형식·표현</td><td>매체 적합성</td><td>5/5</td><td>select+submit 폼(키보드 조작 가능), 반영 후 안내로 초점 이동·aria-live</td></tr><tr><td>실용성</td><td>즉시 사용 가능성</td><td>5/5</td><td>게임 링크 하나로 진단부터 일지까지 — 별도 서버·계정 불필요</td></tr><tr><td>실용성</td><td>재사용 용이성</td><td>5/5</td><td>규칙 표만 고치면 화면·CLI가 함께 바뀜, n8n 중단 결정이 CLAUDE.md에 남아 다음 세션이 따름</td></tr><tr><td>실용성</td><td>목적 부합</td><td>4/5</td><td>진단 → 연습 → 성찰을 외부 서비스 없이 실행 확인. 잔여 — 저장소의 다른 문서(code-mode-lab·claude-project-publisher·실습 매뉴얼)는 n8n 언급이 남아 있음(경미)</td></tr><tr><td>실용성</td><td>맥락 적합성</td><td>4/5</td><td>special-pe-practicum 머리에 결정 공지를 달았으나 3단계 본문은 기록으로 그대로 둠(경미)</td></tr></table></div>
+
+<h2>개선 이력 (회전별 감점·수정 지시)</h2>
+<h3>회전 1 — 93점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-major">중대 (-2)</span></td><td>가이드 문서 1·5·6장, 슬라이드 12–15장</td><td>n8n 연계 구조로 설명이 남아 구현과 어긋남</td><td>자가진단 구조로 고쳐 쓰고 n8n 남은 일 항목 삭제</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>loop-station/deliverables/20261208-225803-no-one-sits-out/index.html .selfdx summary</td><td>펼침 표시가 사라짐</td><td>summary::before ▸/▾ 추가 후 verify 재실행</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>loop-station/deliverables/20261208-225803-no-one-sits-out/README.md</td><td>n8n 표현이 남음</td><td>&#x27;기존 역량진단 규칙(보관본)&#x27;·&#x27;준비도 진단&#x27;으로 고침</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>CLAUDE.md</td><td>n8n 중단 결정이 작업 규칙에 없음</td><td>&#x27;n8n 사용 중단&#x27; 절 추가</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/code-mode-lab, claude-project-publisher, manual/practicum-manual.md, loop-station/LOOP_CANON.md</td><td>다른 프로젝트 문서의 n8n 언급은 이번 범위 밖이라 그대로 둠</td><td>소유자가 저장소 전체 정리를 원하면 문서별로 대체 문구 적용</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/README.md 3단계</td><td>n8n 워크플로 설명 본문은 기록으로 남기고 머리 공지로만 중단을 표시</td><td>소유자 확인 후 3단계를 &#x27;역량진단(자가진단)&#x27;으로 다시 쓰거나 보관 절로 이동</td></tr></table></div><h3>회전 2 — 98점</h3><div class="tablewrap"><table><tr><th>등급(감점)</th><th>위치</th><th>사유</th><th>수정 지시</th></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/code-mode-lab, claude-project-publisher, manual/practicum-manual.md, loop-station/LOOP_CANON.md</td><td>다른 프로젝트 문서의 n8n 언급은 이번 범위 밖이라 그대로 둠</td><td>소유자가 저장소 전체 정리를 원하면 문서별로 대체 문구 적용</td></tr><tr><td><span class="sev-minor">경미 (-1)</span></td><td>special-pe-practicum/README.md 3단계</td><td>n8n 워크플로 설명 본문은 기록으로 남기고 머리 공지로만 중단을 표시</td><td>소유자 확인 후 3단계를 &#x27;역량진단(자가진단)&#x27;으로 다시 쓰거나 보관 절로 이동</td></tr></table></div>
+
+<h2>산출물</h2>
+<div class="tablewrap"><table>
+<tr><th>경로</th><th>형식</th><th>설명</th></tr>
+<tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/index.html">loop-station/deliverables/20261208-225803-no-one-sits-out/index.html</a></td><td>html</td><td>시작 화면 1분 역량 자가진단(5개 항목+담당 학습자) 추가, n8n 표현 제거, 엔진 무변경</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs">loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verify.mjs</a></td><td>javascript</td><td>자가진단 브라우저 검사(화면 처방 = Node 처방, 배치) 추가</td></tr><tr><td><a href="../../loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json">loop-station/deliverables/20261208-225803-no-one-sits-out/qa/verification.json</a></td><td>json</td><td>6/6 자동 통과</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/bridge.mjs">special-pe-practicum/practicum-loop/bridge.mjs</a></td><td>javascript</td><td>n8n 함수·명령 제거, CLI는 prescribe·journal</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/tests/bridge.test.mjs">special-pe-practicum/practicum-loop/tests/bridge.test.mjs</a></td><td>javascript</td><td>명세 기반 1,875개 조합·경계·사례·링크·일지·CLI·n8n 의존 없음 테스트 9개</td></tr><tr><td><a href="../../special-pe-practicum/practicum-loop/README.md">special-pe-practicum/practicum-loop/README.md</a></td><td>markdown</td><td>자가진단 구조로 다시 씀</td></tr><tr><td><a href="../../special-pe-practicum/README.md">special-pe-practicum/README.md</a></td><td>markdown</td><td>n8n 중단 공지, 디렉터리·부록 갱신</td></tr><tr><td><a href="../../CLAUDE.md">CLAUDE.md</a></td><td>markdown</td><td>n8n 사용 중단 작업 규칙</td></tr></table></div>
+<h2>비고</h2><p>n8n-game-link.code.js 삭제. 엔진은 그대로라 결과 해시 동일(통합 수업·시드 17 = 66b20d5b). 검증: practicum-loop 9/9, 게임 규칙 11/11, verify 6/6(자가진단: 준비도 50점(공동지도)·통합 수업·K4·K5, 화면=Node, 휴대폰 넘침 0). 가이드 문서·슬라이드도 같은 구조로 고침. 사람 플레이 판정·스타일 승인은 pending.</p>
+
+<footer>루프 스테이션 — 98점 게이트 품질 시스템 (loopstation.py build 로 생성됨)</footer>
+</main>
+</body>
+</html>
