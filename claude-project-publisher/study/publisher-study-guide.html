@@ -44,6 +44,12 @@ mark{background:var(--hi);color:#1b1a19;padding:0 .15em}
 .nm{font-weight:700;font-size:15px;line-height:1.3}
 .wk{font-size:13px;color:var(--muted);white-space:nowrap}
 .detail{margin-top:14px;background:var(--panel);border:1px solid var(--rule);padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px}
+.gate{margin-top:18px;border:2px solid var(--cloth);padding:18px 20px}
+.gate .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px}
+.gate ol,.gate ul{margin:6px 0 0;padding-left:20px}
+.gate li{margin-bottom:5px}
+.paths{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.paths div{background:var(--panel);border:1px solid var(--rule);padding:12px 14px}
 .detail ul{grid-column:1/-1;margin:8px 0 0;padding-left:20px}
 .detail li{margin-bottom:6px}
 .btn{all:unset;cursor:pointer;border:1.5px solid var(--ink);padding:8px 14px;font-weight:600;font-size:15px;min-height:28px;text-align:center}
@@ -104,7 +110,7 @@ dd{margin:2px 0 0;color:var(--muted);font-size:15px}
 .src{font-size:14.5px;padding-left:18px}
 .src a{color:var(--ink)}
 footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
-@media(max-width:860px){.hero .top,.lab,.two{grid-template-columns:minmax(0,1fr)}.qs,.checks,dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.gate .cols,.paths,.hero .top,.lab,.two{grid-template-columns:minmax(0,1fr)}.qs,.checks,dl{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.route{grid-template-columns:minmax(0,1fr);gap:4px}.route::before{left:27px;right:auto;top:20px;bottom:20px;width:6px;height:auto}.stop{flex-direction:row;text-align:left;gap:14px;padding:2px 0}.dot{width:54px;height:54px;flex:none}.wk{margin-left:auto}.mf{grid-template-columns:minmax(0,1fr)}.mf .q{border-bottom:0;padding-bottom:2px}.cells{grid-template-columns:repeat(6,minmax(0,1fr))}.detail{grid-template-columns:minmax(0,1fr)}.chain{flex-direction:column}.node{flex:none}.arrow{transform:rotate(90deg);line-height:1}}
 @media(prefers-reduced-motion:reduce){.progress i{transition:none}}
 </style>
@@ -112,9 +118,9 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
 <header class="band hero">
   <div class="wrap top">
     <div>
-      <span class="ver">v1.0 · 2026-12-01</span>
+      <span class="ver">v1.1 · 2026-12-21</span>
       <h1>1인 출판사,<br>ISBN으로 달리기</h1>
-      <p style="margin-top:14px">스레드 사례에서 출발해 <b>전자데이터 기반 출판사</b> 설계까지 정리한 학습 노트다. 핵심은 세 가지다. 출판사 신고 → 발행자번호 → ISBN 순서, 발행 후 30일 납본, 그리고 책·판매·교육 결과를 하나의 ID로 잇는 데이터 구조.</p>
+      <p style="margin-top:14px">스레드 사례에서 출발해 <b>전자데이터 기반 출판사</b> 설계까지 정리한 학습 노트다. 핵심은 세 가지다. 출판사 신고 → 발행자번호 → ISBN 순서, 발행 후 30일 납본, 그리고 책·판매·교육 결과를 하나의 ID로 잇는 데이터 구조. <b>v1.1: 사립대 교원이므로, 출판사를 직접 경영해도 되는지 학교 답변이 먼저다.</b></p>
     </div>
     <div class="figs" aria-label="꼭 외울 숫자">
       <div class="fig"><b>30일</b><span>발행일부터 납본 기한</span></div>
@@ -124,7 +130,7 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
     </div>
   </div>
   <nav class="wrap toc" aria-label="단원">
-    <a href="#roadmap">설립 노선도</a><a href="#fix">바로잡기</a><a href="#isbn">ISBN 실습</a><a href="#data">데이터 구조</a><a href="#quiz">퀴즈</a><a href="#check">체크리스트</a><a href="#terms">용어</a><a href="#versions">버전 기록</a>
+    <a href="#roadmap">설립 노선도</a><a href="#gate">겸직 관문</a><a href="#fix">바로잡기</a><a href="#isbn">ISBN 실습</a><a href="#data">데이터 구조</a><a href="#quiz">퀴즈</a><a href="#check">체크리스트</a><a href="#terms">용어</a><a href="#versions">버전 기록</a>
   </nav>
 </header>
 
@@ -134,6 +140,15 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
     <p class="lead">정거장을 누르면 그 단계의 할 일이 열린다. 주차는 순조로울 때 기준이다. 꼬리표: <span class="tag t-ok">확인됨</span> 공식 출처 <span class="tag t-case">사례</span> 경험담 <span class="tag t-warn">⚠️ 확인 필요</span></p>
     <ol class="route" id="route"></ol>
     <div class="detail" id="detail" aria-live="polite"></div>
+    <div class="gate" id="gate">
+      <h3>0단계 관문: 사립대 교원의 겸직 <span class="tag t-ok">확인됨</span></h3>
+      <p>사립학교법 제55조 → 국공립 교원 복무 규정 준용 → 국가공무원법 제64조, 복무규정 제25·26조. 출판사를 <mark>스스로 경영</mark>하는 것은 허가가 아니라 금지 대상(제25조)으로 볼 가능성이 있다 <span class="tag t-warn">⚠️ 학교 판단</span></p>
+      <div class="cols">
+        <div><b>학교 복무 담당 부서에 서면으로 물을 것</b><ol><li>1인 출판사 대표 운영이 허가 대상인가, 금지되는 영리업무인가?</li><li>외부 출판사·플랫폼에서 내고 인세를 받으면 허가가 필요한가?</li><li>교원 창업 특례나 학내 절차가 있는가? <span class="tag t-warn">⚠️</span></li><li>허가 신청 서류와 처리 기간은?</li><li>가족이 대표인 출판사에서 내 저서를 내면 유의할 점은?</li></ol></div>
+        <div><b>알아둘 것</b><ul><li>계속성: 매일·매주·매월 반복되면 업무로 본다 <span class="tag t-case">2차</span></li><li>지속적인 인세 수입도 겸직허가 예시에 들어간다 <span class="tag t-case">2차</span></li><li>근무시간 안의 겸직 업무는 원칙적으로 금지 <span class="tag t-case">2차</span></li><li>명의만 바꾸고 실제로 경영하면 같은 문제가 될 수 있다 <span class="tag t-warn">⚠️</span></li></ul></div>
+      </div>
+      <div class="paths"><div><b>경로 A · 허가</b><br>노선도대로 내 출판사를 세운다. 허가서 사본을 보관한다.</div><div><b>경로 B · 불가</b><br>저자로 출간한다(외부 출판사·플랫폼). works·content_units·outcomes 데이터는 그대로 쌓는다.</div></div>
+    </div>
   </div>
 </section>
 
@@ -179,8 +194,8 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
 <section class="band" id="quiz">
   <div class="wrap">
     <div class="quizhead">
-      <h2>확인 퀴즈 10문항</h2>
-      <div><span class="score" id="score">0 / 10</span> <button class="btn" id="qreset" type="button">다시 풀기</button></div>
+      <h2>확인 퀴즈 11문항</h2>
+      <div><span class="score" id="score">0 / 11</span> <button class="btn" id="qreset" type="button">다시 풀기</button></div>
     </div>
     <div class="qs" id="qs"></div>
   </div>
@@ -207,14 +222,14 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
   <div class="wrap two">
     <div>
       <h2>버전 기록</h2>
-      <p class="lead">같은 날(2026-12-01) 대화 안에서 방향이 다섯 번 정리됐다.</p>
+      <p class="lead">v0.1~v1.0은 2026-12-01, v1.1은 2026-12-21.</p>
       <ol class="tl" id="tl"></ol>
     </div>
     <div>
       <h2>아직 결정할 것</h2>
       <p class="lead">답이 정해지면 Claude 프로젝트의 06 파일을 갱신한다.</p>
       <ol style="padding-left:20px;margin:0 0 24px">
-        <li><b>소속 대학이 국립인가 사립인가?</b> 국립이면 신고 전에 겸직 허가.</li>
+        <li><s>국립인가 사립인가</s> → <b>사립</b>. 다음은 <b>학교 답변</b>: 직접 경영이 허가 대상인가 금지 대상인가.</li>
         <li><b>'결과 자료 데이터'의 범위</b>: 판매·이용 / 실습 역량진단 / 연구 결과.</li>
         <li><b>레포 PDF·PPTX 자료의 저작권 귀속</b>: 출간 후보 4·5순위 결정.</li>
         <li>출판사명과 사업장 주소, 첫 출간 형태(전자책만인가 POD도인가).</li>
@@ -226,19 +241,19 @@ footer{border-top:1px solid var(--rule);color:var(--muted);font-size:14px}
         <li><a href="https://www.mcst.go.kr/site/s_minwon/eMinwon/formatCivil/openProcessCivil/openProcView.jsp?pSeq=59609">문화체육관광부 출판사 신고 민원</a></li>
         <li><a href="https://www.kyobobook.co.kr/partners/ebook-new-guide">교보문고 eBook 신규 거래</a> · <a href="https://www.kyobobook.co.kr/partners/pod-new-guide">바로출판 POD</a></li>
         <li><a href="https://www.tosspayments.com/about/fee">토스페이먼츠 이용요금</a></li>
-        <li><a href="https://www.mpm.go.kr/mpm/info/infoService/BizService06">인사혁신처 겸직 허가</a></li>
+        <li><a href="https://www.mpm.go.kr/mpm/info/infoService/BizService06">인사혁신처 겸직 허가</a> · <a href="https://hangyo.com/mobile/article.html?no=104080">한국교육신문: 영리업무 금지 및 겸직 허가</a></li>
       </ul>
     </div>
   </div>
 </section>
 
-<footer class="band"><div class="wrap">기준일 2026-12-01. 법·비용·절차는 실행 직전에 공식 출처로 다시 확인한다. 원본 자료: 레포 <b>claude-project-publisher/</b> (PR #13), Claude 프로젝트 "출판사 만들고 ISBN으로 달리기".</div></footer>
+<footer class="band"><div class="wrap">기준일 2026-12-21 (v1.1). 법·비용·절차는 실행 직전에 공식 출처로 다시 확인한다. 원본 자료: 레포 <b>claude-project-publisher/</b> (PR #13), Claude 프로젝트 "출판사 만들고 ISBN으로 달리기".</div></footer>
 
 <script>
 {
 const T={ok:'<span class="tag t-ok">확인됨</span>',cs:'<span class="tag t-case">사례</span>',w:'<span class="tag t-warn">⚠️ 확인 필요</span>',g:'<span class="tag t-gen">일반 원칙</span>'};
 const stages=[
- ['사전 결정','1주차','신고 전에 막힐 일을 먼저 없앤다.',[['겸직 확인: 국립대 교원은 국가공무원법 제64조, 기관장 허가','ok'],['사립대는 학교 규정 확인','w'],['출판사명 중복·상표 확인','w'],['사업장 주소: 자택 가능 여부는 건물 용도에 따라 다름','cs'],['첫 출간 2종 선정 (교보 종이책 신규 거래는 최소 2종)','ok'],['원고 저작권 점검, works.csv에 후보 등록','']]],
+ ['사전 결정','1주차','신고 전에 막힐 일을 먼저 없앤다.',[['겸직 관문: 사립대 교원도 사립학교법 제55조로 국가공무원법 제64조·복무규정 준용','ok'],['직접 경영은 금지되는 영리업무로 볼 가능성 → 학교에 서면 질의 (아래 관문 상자)','w'],['학교 답을 받기 전에는 1단계로 가지 않는다',''],['출판사명 중복·상표 확인','w'],['사업장 주소: 자택 가능 여부는 건물 용도에 따라 다름','cs'],['첫 출간 2종 선정 (교보 종이책 신규 거래는 최소 2종)','ok'],['원고 저작권 점검, works.csv에 후보 등록','']]],
  ['출판사 신고','1~2주차','관할 시·군·구청 또는 정부24.',[['신고서 → 검토·수리 → 등록면허세 납부 → 신고확인증','ok'],['서류: 신고서, 신분증, 임차 시 임대차계약서','w'],['처리: 약 3영업일(후기) ~ 5일(원문)','cs'],['등록면허세 금액은 지역별로 다름','w']]],
  ['사업자등록','2주차','신고확인증을 들고 홈택스로.',[['업종: 출판업(면세), 상담 사례 코드 221100','w'],['직접 판매하면 통신판매업 부업종 + 구청 신고','w'],['사업자명 표기 제1금융권 통장 (교보 eBook 조건)','ok'],['신고 전 판매분은 면세 안 될 수 있음 → 신고 전엔 팔지 않기','cs']]],
  ['발행자번호·ISBN','2~3주차','서지정보유통지원시스템(한국서지표준센터).',[['발행자번호 신청: 신고확인증 첨부, 5업무일 이내','ok'],['담당자 ISBN 교육 이수 (신청 전후 언제나)','ok'],['책·형태별 ISBN 신청, 종이책과 전자책은 별개','cs'],['발급 즉시 editions에 기록하고 체크디지트 검증','']]],
@@ -299,7 +314,8 @@ const Q=[
  ['실습생 데이터를 기록할 때 사람을 가리키는 키는?',['실명','학번','가명 ID (P-로 시작)','전화번호'],2,'장애 관련 정보는 민감정보일 수 있으므로 가명과 동의 범위 안에서만 쓴다.'],
  ['토스페이먼츠 33만 원의 구성은?',['가입비 33만 원','가입비 22만 + 연관리비 11만','연관리비 33만 원','카드 수수료 선납'],1,'공식 요금 페이지 기준이며 계약 형태에 따라 다를 수 있다.'],
  ['1인 출판사가 처음 열기에 배본사가 필요 없는 교보 채널은?',['종이책 일반 거래','eBook과 바로출판 POD','오프라인 매장 입고','도매 납품'],1,'종이책 일반 거래는 배본사 계약서와 최소 2종이 필요하다.'],
- ['claude.ai 프로젝트 화면에서 "프로젝트 지식"에 해당하는 메뉴는?',['메모리','예정됨','컨텍스트','폴더 추가'],2,'컨텍스트 → 추가로 파일을 올리고, 지침 → 편집에 00 파일을 붙여넣는다.']
+ ['claude.ai 프로젝트 화면에서 "프로젝트 지식"에 해당하는 메뉴는?',['메모리','예정됨','컨텍스트','폴더 추가'],2,'컨텍스트 → 추가로 파일을 올리고, 지침 → 편집에 00 파일을 붙여넣는다.'],
+ ['사립대 교원이 1인 출판사를 직접 경영하려 할 때 가장 먼저 할 일은?',['출판사 신고','사업자등록','학교에 겸직 가능 여부 서면 질의','발행자번호 신청'],2,'사립학교법 제55조로 국가공무원법 복무규정이 준용되며, 직접 경영은 금지 대상일 가능성이 있다.']
 ];
 const KEY='pubguide-quiz-v1';let ans={};
 try{ans=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ans={}}
@@ -313,7 +329,7 @@ qs.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;co
 document.getElementById('qreset').onclick=()=>{ans={};try{localStorage.removeItem(KEY)}catch(e){}renderQ()};
 renderQ();
 
-const C=['소속 대학 복무 담당 부서에 겸직 허가 절차 문의','출판사명 후보 3개 정하고 중복 확인','사업장 주소 결정 (자택이면 건물 용도 확인)','첫 출간 2종 확정 (매뉴얼 + 실습일지 워크북)','원고 저작권 점검표 통과 여부 확인','works.csv에 후보작 등록','Claude 프로젝트 컨텍스트에 00 파일과 통합본 업로드','지침 → 편집에 00 파일 내용 붙여넣기','결정 질문 Q1~Q3 답을 프로젝트 대화에 입력','관할 구청에 등록면허세 금액·처리기한 문의'];
+const C=['학교 복무 담당 부서에 서면 질의: 1인 출판사 직접 경영 가능 여부','출판사명 후보 3개 정하고 중복 확인','사업장 주소 결정 (자택이면 건물 용도 확인)','첫 출간 2종 확정 (매뉴얼 + 실습일지 워크북)','원고 저작권 점검표 통과 여부 확인','works.csv에 후보작 등록','Claude 프로젝트 컨텍스트에 00 파일과 통합본 업로드','지침 → 편집에 00 파일 내용 붙여넣기','결정 질문 Q1~Q3 답을 프로젝트 대화에 입력','관할 구청에 등록면허세 금액·처리기한 문의'];
 const CK='pubguide-check-v1';let done={};
 try{done=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){done={}}
 const checks=document.getElementById('checks'),bar=document.getElementById('bar');
@@ -322,7 +338,7 @@ const prog=()=>{const n=C.filter((_,i)=>done[i]).length;bar.style.width=(n/C.len
 checks.addEventListener('change',e=>{const i=e.target.dataset.i;done[i]=e.target.checked;try{localStorage.setItem(CK,JSON.stringify(done))}catch(x){}prog()});
 prog();
 
-const G=[['출판사 신고확인증','시·군·구청이 발급. 사업자등록과 발행자번호 신청에 필요.'],['발행자번호','출판사마다 부여되는 번호. ISBN의 한 부분.'],['ISBN-13','책의 형태·판마다 붙는 국제표준도서번호. 978/979로 시작.'],['체크디지트','ISBN 13번째 자리. 오타를 잡는 검증 숫자.'],['납본','발행 후 30일 안에 국립중앙도서관에 자료를 내는 법정 의무.'],['도서정가제','정가 표시, 직접 할인 10%, 총 혜택 15% 한도. 전자책도 적용.'],['판권면','저자·발행인·발행일·정가·ISBN을 적는 면. 면세 요건과 연결.'],['POD','주문형 인쇄. 재고 없이 주문이 들어올 때 찍는다.'],['겸직 허가','교원이 영리업무를 겸할 때 받는 허가. 국립은 국가공무원법.'],['가명 ID','실명 대신 쓰는 식별자(P-로 시작). 결과 데이터의 기본 키.'],['consent_scope','동의 범위. 내부분석, 연구, 공개데이터셋 중 하나.'],['컨텍스트 / 지침','claude.ai 프로젝트의 지식 파일 칸 / 모든 대화에 적용되는 규칙 칸.']];
+const G=[['출판사 신고확인증','시·군·구청이 발급. 사업자등록과 발행자번호 신청에 필요.'],['발행자번호','출판사마다 부여되는 번호. ISBN의 한 부분.'],['ISBN-13','책의 형태·판마다 붙는 국제표준도서번호. 978/979로 시작.'],['체크디지트','ISBN 13번째 자리. 오타를 잡는 검증 숫자.'],['납본','발행 후 30일 안에 국립중앙도서관에 자료를 내는 법정 의무.'],['도서정가제','정가 표시, 직접 할인 10%, 총 혜택 15% 한도. 전자책도 적용.'],['판권면','저자·발행인·발행일·정가·ISBN을 적는 면. 면세 요건과 연결.'],['POD','주문형 인쇄. 재고 없이 주문이 들어올 때 찍는다.'],['겸직 허가','다른 직무를 겸할 때 받는 사전 허가. 사립대도 사립학교법 제55조로 준용.'],['영리업무 금지','스스로 경영해 영리를 추구하는 업무는 허가가 아니라 금지(복무규정 제25조).'],['가명 ID','실명 대신 쓰는 식별자(P-로 시작). 결과 데이터의 기본 키.'],['consent_scope','동의 범위. 내부분석, 연구, 공개데이터셋 중 하나.'],['컨텍스트 / 지침','claude.ai 프로젝트의 지식 파일 칸 / 모든 대화에 적용되는 규칙 칸.']];
 document.getElementById('dl').innerHTML=G.map(([t,d])=>`<div><dt>${t}</dt><dd>${d}</dd></div>`).join('');
 
 const V=[
@@ -330,7 +346,8 @@ const V=[
  ['v0.2','방향 확정: 내 실행 로드맵',['답변: 내 실행용, 시작 전, 특수체육 교재·레포 연계·일반 노하우 모두','납본·ISBN·교보·토스·정가제·면세·겸직을 공식 출처로 확인']],
  ['v0.3','확장: 전자데이터 기반 출판사',['Claude 프로젝트용 컨텍스트 팩: 지침, 지식 문서 7개, 데이터 표 9개','검증 도구(ISBN·납본 기한·정가제·정산식), PR #13, CI 통과']],
  ['v0.4','설정: Claude 프로젝트 가동',['"출판사 만들고 ISBN으로 달리기" 프로젝트 생성','컨텍스트에 00 파일과 통합본 업로드 확인, 지침 편집 안내']],
- ['v1.0','정리: 이 학습 노트',['반응형 학습 페이지 + 같은 내용의 마크다운','노선도, 바로잡기, ISBN 실습, 퀴즈, 체크리스트, 용어, 버전 기록']]
+ ['v1.0','정리: 이 학습 노트',['반응형 학습 페이지 + 같은 내용의 마크다운','노선도, 바로잡기, ISBN 실습, 퀴즈, 체크리스트, 용어, 버전 기록']],
+ ['v1.1','갱신: 사립대 교원 겸직 관문',['결정 질문 Q1 답: 사립대학','사립학교법 제55조 준용 구조, 학교 질의 5개, 경로 A/B, 퀴즈 11번 추가']]
 ];
 document.getElementById('tl').innerHTML=V.map(([v,t,b],i)=>`<li class="${i===V.length-1?'now':''}"><h3><span>${v}</span>${t}</h3><ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
 }
