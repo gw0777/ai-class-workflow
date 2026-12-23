@@ -3,6 +3,8 @@
 **파이프라인**: Scholar Gateway + PubMed (논문 수집) → Notion (실습 5영역 DB화) → n8n (역량진단·교수적합화 워크플로)
 **생성일**: 2026-05-31
 
+> **2026-12-21 소유자 결정: n8n은 더 쓰지 않습니다.** 역량진단(준비도·결손 영역·65/40 역할)은 [`practicum-loop/`](practicum-loop/README.md)과 게임 「한 명도 빠짐없이」 시작 화면의 1분 자가진단이 같은 식으로 대신합니다. 이 계산은 외부 서비스 없이 파일 안에서 끝납니다. 아래 3단계의 n8n 워크플로와 `n8n/` export는 기록과 규칙 출처로만 남겨 둡니다.
+
 예비·현직 교사의 **특수체육 현장 교육실습(field practicum)** 을 지원하는 지식 베이스 + 자동화 워크플로입니다.
 운동·근골격계 자가진단 앱([ai-workout PR #2](https://github.com/gw0777/ai-workout/pull/2))과 **병렬**로 제작된 대칭 구조이며,
 이 저장소의 직접교수·개별화 지도모형 자료(`9장 직접교수_개별화 지도모형.pdf`)와 연계됩니다.
@@ -64,10 +66,9 @@ special-pe-practicum/
 │   └── practicum-journal-4mode.md         # 네 칸 실습 일지 (야생 학습 4모드, ⑤ 성찰일지 확장)
 ├── n8n/
 │   └── ape-practicum-diagnosis.workflow.json  # n8n 워크플로 정의 (import 가능)
-├── practicum-loop/                        # 진단(n8n) → 맞춤 연습(게임) → 네 칸 실습 일지 연결
-│   ├── README.md                          # 처방 규칙, 따라하기, n8n에 붙이는 법
-│   ├── bridge.mjs                         # CLI: prescribe · n8n-run · n8n-snippet · journal
-│   ├── n8n-game-link.code.js              # n8n Code 노드용 코드 (자동 생성)
+├── practicum-loop/                        # 자가진단 → 맞춤 연습(게임) → 네 칸 실습 일지 연결 (외부 서비스 없음)
+│   ├── README.md                          # 처방 규칙, 따라하기, 검증
+│   ├── bridge.mjs                         # CLI: prescribe · journal
 │   ├── cases/                             # 검증 사례 3개 (#97 저준비, #98 고준비, 중간)
 │   └── tests/bridge.test.mjs
 └── code-mode-lab/                         # Claude Code「Code Mode」켜고·끄고 비교 실습 (따라하기)
@@ -83,11 +84,11 @@ special-pe-practicum/
 `index.html` 한 파일로 열리며, 헤드리스 에이전트 환경(`agents/run.mjs`)과 6가지 자동 검증(`qa/verify.mjs`, 6/6 통과)을 함께 제공합니다.
 
 ## 부록 — 실습 한 바퀴 연결 ([`practicum-loop/`](practicum-loop/README.md))
-3단계 n8n 역량진단의 결과(준비도·결손 영역·장애유형)로 게임 「한 명도 빠짐없이」의 수업 난도와 집중할 규칙을 정하고, 게임 한 판의 기록으로 [네 칸 실습 일지](manual/practicum-journal-4mode.md) 초안을 만듭니다.
+역량진단 5개 항목(게임 시작 화면의 1분 자가진단 또는 진단 링크)으로 게임 「한 명도 빠짐없이」의 수업 난도와 집중할 규칙을 정하고, 게임 한 판의 기록으로 [네 칸 실습 일지](manual/practicum-journal-4mode.md) 초안을 만듭니다.
 - 65/40 → 첫 수업 / 통합 수업 / 공개 수업, 장애유형·결손 영역 → 집중 규칙 K1–K5 (최대 3개)
 - 게임 결과 화면 ‘네 칸 실습 일지로 옮기기’: ①옵션 3개 이상 ②가설(숫자 기준) ③액관해(게임에서 본 사실) ④지도(교훈 1줄), 복사·내려받기(.md)
-- 검증: 워크플로 export의 Competency Engine 코드와 1,875개 조합 일치, execution #97·#98 재현 사례, 브라우저 일지 = Node 일지 (`node --test practicum-loop/tests/*.test.mjs` 9/9)
-- 실제 n8n 워크플로에는 아직 노드를 넣지 않았습니다 (붙이는 법은 README).
+- 검증: 진단 식 1,875개 조합이 명세와 일치, 저준비·고준비·중간 사례, 화면 자가진단 = Node 처방, 브라우저 일지 = Node 일지 (`node --test practicum-loop/tests/*.test.mjs` 9/9)
+- n8n은 쓰지 않습니다. 모든 계산은 게임 파일 안에서 끝나고 자가진단 입력값은 저장하지 않습니다.
 
 ## 부록 — Code Mode 비교 실습 ([`code-mode-lab/`](code-mode-lab/README.md))
 같은 연습용 진단 기록 40건을 Code Mode **켜고 한 번, 끄고 한 번** 똑같이 판정시켜 정확도·도구 호출·토큰·시간을 비교합니다.

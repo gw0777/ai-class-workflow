@@ -44,6 +44,12 @@ update_notion(id=actual_id)  # 실제 ID 사용
 
 파이프라인: Scholar Gateway + PubMed (논문 수집) → Notion (5영역 DB화) → n8n (역량진단·교수적합화 워크플로)
 
+### n8n 사용 중단 (2026-12-21 소유자 결정)
+
+- 새 작업에서 n8n 워크플로·Data Table을 만들거나 고치거나 호출하지 않는다.
+- 역량진단은 `special-pe-practicum/practicum-loop/`와 게임 시작 화면의 자가진단으로 한다. 같은 식(5개 항목 → 준비도, 65/40)을 쓴다.
+- 아래 n8n ID는 지난 기록을 참고할 때만 쓴다.
+
 ### 핵심 파라미터
 
 - 준비도 컷오프: **65점**(주도지도) / **40점**(공동지도) — ai-workout과 동일한 65/40 기준

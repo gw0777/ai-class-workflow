@@ -349,7 +349,7 @@ async function browserChecks(pw) {
     await page.close();
   }
 
-  // 6) 실습 한 바퀴 연결: n8n 진단 링크 → 시작 화면 안내 → 한 판 → 집중 규칙 결과 → 네 칸 실습 일지(복사·내려받기)
+  // 6) 실습 한 바퀴 연결: 진단 링크(또는 시작 화면 자가진단) → 시작 화면 안내 → 한 판 → 집중 규칙 결과 → 네 칸 실습 일지(복사·내려받기)
   {
     const bridgeSrc = readFileSync(GAME_HTML, 'utf8').match(/<script id="bridge">([\s\S]*?)<\/script>/)[1];
     const bctx = {};
@@ -384,7 +384,7 @@ async function browserChecks(pw) {
         signalLabels: { WHISTLE: E2.SIGNALS.WHISTLE.label, FLAG: E2.SIGNALS.FLAG.label }
       });
       r.sameAsNode = text === nodeText;
-      r.mentionsDx = /준비도: 50점 \(공동지도\) — n8n 역량진단 연계/.test(text) && /집중 규칙: K4 자리 이동 예고, K5 정지 신호/.test(text);
+      r.mentionsDx = /준비도: 50점 \(공동지도\) — 역량진단 연계/.test(text) && /집중 규칙: K4 자리 이동 예고, K5 정지 신호/.test(text);
       r.layout = await page.evaluate(() => {
         const sheet = document.querySelector('#journalOv .sheet').getBoundingClientRect();
         const btns = [...document.querySelectorAll('#journalOv .btn')].map((b) => b.getBoundingClientRect());
@@ -410,6 +410,21 @@ async function browserChecks(pw) {
       // 진단 링크가 없으면 평소대로 (안내·집중 규칙 칸이 숨겨진다)
       await page.goto(`${URL0}?fast=1&tier=1&seed=3`);
       r.plainHidesDx = await page.evaluate(() => document.querySelector('#dxNote').hidden && window.__game.dx() === null);
+      // 시작 화면 1분 자가진단: 화면에서 고른 값 → 같은 처방 함수 → 안내·추천 수업이 바뀐다 (외부 서비스 없음)
+      const form = { understanding: '4', selfEfficacy: '3', safety: '3', communication: '2', experience: '1-2회', disabilityType: '자폐성장애' };
+      await page.click('#selfDx summary');
+      for (const [k, v] of Object.entries(form)) await page.selectOption(`#selfDxForm select[name="${k}"]`, v);
+      r.selfDxLayout = await page.evaluate(() => {
+        const sheet = document.querySelector('#startOv .sheet').getBoundingClientRect();
+        const ctl = [...document.querySelectorAll('#selfDxForm select, #selfDxForm button')].map((e) => e.getBoundingClientRect());
+        return { hscroll: document.documentElement.scrollWidth > window.innerWidth + 1, outside: ctl.filter((b) => b.left < sheet.left - 1 || b.right > sheet.right + 1).length, tooSmall: ctl.filter((b) => b.height < 34).length };
+      });
+      await page.screenshot({ path: path.join(LOCAL, `${tag}-5-selfdx.png`) });
+      out.shots.push(`local/${tag}-5-selfdx.png`);
+      await page.click('#selfDxBtn');
+      const sd = await page.evaluate(() => ({ dx: window.__game.dx(), note: document.querySelector('#dxNote').hidden ? '' : document.querySelector('#dxNote').textContent, tier: document.querySelector('.tierbtn[aria-pressed="true"]').dataset.tier, closed: !document.querySelector('#selfDx').open }));
+      const expectDx = B.readQuery('?' + B.prescribe(form).gameQuery);
+      r.selfDx = { note: sd.note, tier: sd.tier, closed: sd.closed, same: JSON.stringify(sd.dx) === JSON.stringify(expectDx) };
       pl[tag] = r;
       await ctx.close();
     }
@@ -477,7 +492,9 @@ const viewerOk = !!vw && vw.granted.saveVisible && vw.granted.savedOk && /내려
   && !vw.absent.saveVisible && vw.absent.saved.length === 0 && vw.absent.blobDownloads === 0;
 const loopOk = plv.length === 2 && plv.every((r) => /준비도 50점\(공동지도\)/.test(r.startNote) && /K4 자리 이동 예고, K5 정지 신호/.test(r.startNote) && r.startTier === '2'
   && r.hashSame && r.endFocus.length === 2 && r.headers && r.sameAsNode && r.mentionsDx && /복사했습니다/.test(r.copyStatus)
-  && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(r.downloadName) && r.downloadSame && r.escClosed && r.focusBack === 'journalBtn' && r.plainHidesDx) && viewerOk;
+  && /^practicum-journal-\d{4}-\d{2}-\d{2}-tier2-seed17\.md$/.test(r.downloadName) && r.downloadSame && r.escClosed && r.focusBack === 'journalBtn' && r.plainHidesDx
+  && r.selfDx.same && r.selfDx.tier === '2' && r.selfDx.closed && /준비도 50점\(공동지도\)/.test(r.selfDx.note) && /K4 자리 이동 예고, K5 정지 신호/.test(r.selfDx.note)
+  && !r.selfDxLayout.hscroll && r.selfDxLayout.outside === 0 && r.selfDxLayout.tooSmall === 0) && viewerOk;
 const motionOk = !!mo && mo.motionOn && mo.first.busy && mo.first.fxNodes > 0 && mo.first.idleAfter && mo.first.fxClearedAfter
   && ['f-throw', 'f-run', 'f-bal'].filter((n) => mo.activityAnimations.includes(n)).length >= 2
   && !!mo.hazard && mo.hazard.freezeOrBump > 0 && mo.hazard.ballPath === 1
