@@ -456,7 +456,10 @@ class BudgetRoundTwoTests(unittest.TestCase):
         rep = team.check_budget(t1 + "\n\n본문\n\n" + t2, cap=180)
         self.assertEqual(len(rep["tables"]), 2)
         msgs = [p["problem"] for p in rep["problems"]]
-        self.assertEqual(msgs, ["1행 표의 항목 합 200 > 상한 180"], "합계는 표마다, 상한도 표마다")
+        # 5회전: 상한은 표마다, 그리고 예산표가 여러 개면 전체 합도
+        self.assertEqual(msgs[0], "1행 표의 항목 합 200 > 상한 180", "합계는 표마다, 상한도 표마다")
+        self.assertTrue(msgs[1].startswith("예산표 2개 전체 합 350 > 상한 180"), msgs)
+        self.assertEqual(len(msgs), 2)
 
     def test_compound_quantity_and_basis_column(self):
         text = "\n".join(
@@ -613,7 +616,8 @@ class BudgetRoundThreeTests(unittest.TestCase):
         rep = team.check_budget(text, cap=team.parse_money("5000만"))
         msgs = [p["problem"] for p in rep["problems"]]
         self.assertEqual(rep["item_sum"], 90_500_000)
-        self.assertIn("1행 표의 항목 합 90,500,000 > 상한 50,000,000", msgs)
+        # 4회전: 지원 상한은 정부지원 열 합과 비교한다(자부담 포함 총사업비가 아니라)
+        self.assertIn("1행 표의 정부지원(지원금) 열 합 79,000,000 > 상한 50,000,000", msgs)
         self.assertEqual(len(msgs), 1, "구성 열 합은 맞으므로 상한 초과 하나뿐")
         bad = text.replace("| 9,000,000 | 1,500,000 |", "| 9,000,000 | 1,000,000 |")
         self.assertIn(
@@ -704,3 +708,193 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+NO_VERDICT = 'print("지적 1: 일정 모순\\n## 결론\\n일정을 다시 볼 것")\n'
+SUPPORT_HEAD = [
+    "| 비목 | 산출근거 | 정부지원사업비(원) | 자기부담사업비(원) | 합계 |",
+    "|---|---|---|---|---|",
+]
+
+
+class RoundFourFixTests(unittest.TestCase):
+    """3회전 검수(새 창)가 재현한 결함마다 하나씩."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.t = StubTeam(Path(self._tmp.name))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    # 중대 2: 칸 전체를 끝까지 읽는다. 못 읽으면 None(지어내지 않는다)
+    def test_parse_money_reads_whole_cell(self):
+        cases = {
+            "1억 5,000만원": 150_000_000,
+            "1억5천만원": 150_000_000,
+            "1.5억": 150_000_000,
+            "120만": 1_200_000,
+            "1,200,000원": 1_200_000,
+            "1억 2,345만 6,789원": 123_456_789,
+            "1,200천원": 1_200_000,
+            "₩ 3,000": 3_000,
+        }
+        for cell, want in cases.items():
+            self.assertEqual(team.parse_money(cell), want, cell)
+        self.assertEqual(team.parse_money("1,200", 1_000), 1_200_000, "숫자만 있으면 표 단위")
+        for cell in ("오천만원", "1억 5천", "70%", "1,000(부가세 별도)", "1,500,000원 + 500,000원", "", "-"):
+            self.assertIsNone(team.parse_money(cell), cell)
+
+    def test_mixed_unit_amount_over_cap_is_caught(self):
+        text = "\n".join(
+            ["| 비목 | 단가 | 수량 | 금액 |", "|---|---|---|---|", "| 외주용역비 | 1억 5,000만원 | 1 | 1억 5,000만원 |"]
+        )
+        rep = team.check_budget(text, cap=120_000_000)
+        self.assertEqual(rep["exit_code"], team.EXIT_BUDGET)
+        self.assertEqual(rep["item_sum"], 150_000_000)
+
+    def test_unreadable_cells_go_to_human_not_wrong_numbers(self):
+        text = "\n".join(
+            SUPPORT_HEAD
+            + [
+                "| 인건비 | 1,500,000원×6개월 + 500,000원 | 7,000,000 | 2,500,000 | 9,500,000 |",
+                "| 비율 | | 70% | 30% | 100% |",
+            ]
+        )
+        rep = team.check_budget(text)
+        self.assertEqual(rep["problems"], [], "못 읽은 칸을 틀린 숫자로 대조하지 않는다")
+        self.assertEqual(rep["exit_code"], team.EXIT_NEEDS_HUMAN)
+        self.assertEqual(len(rep["needs_human"]), 2)
+
+    # 중대 1: 지원 상한은 정부지원 열과 비교한다(구성 열이 없을 때만 금액 열)
+    def test_cap_compares_support_column(self):
+        ok = "\n".join(SUPPORT_HEAD + ["| 외주용역비 | 32,500,000원×2회 | 50,000,000 | 15,000,000 | 65,000,000 |"])
+        rep = team.check_budget(ok, cap=team.parse_money("5000만"))
+        self.assertEqual(rep["exit_code"], team.EXIT_OK, rep["problems"])
+        self.assertEqual(rep["cap_basis"], "support")
+        over = "\n".join(SUPPORT_HEAD + ["| 외주용역비 | 35,000,000원×2회 | 55,000,000 | 15,000,000 | 70,000,000 |"])
+        rep = team.check_budget(over, cap=team.parse_money("5000만"))
+        self.assertEqual(rep["exit_code"], team.EXIT_BUDGET)
+        self.assertTrue(any("정부지원" in p["problem"] for p in rep["problems"]))
+        rep = team.check_budget(ok, cap=team.parse_money("5000만"), cap_basis="total")
+        self.assertEqual(rep["exit_code"], team.EXIT_BUDGET, "총사업비 기준을 고르면 합계 열과 비교")
+
+    def test_cli_rejects_unreadable_cap(self):
+        budget = self.t.tmp / "b.md"
+        budget.write_text(BudgetTests.TABLE, encoding="utf-8")
+        for cap in ("오천만원", "1억 5천만원"):
+            proc = subprocess.run(
+                [sys.executable, str(TOOLS / "team.py"), "check-budget", str(budget), "--cap", cap],
+                capture_output=True,
+                text=True,
+            )
+            want = team.EXIT_USAGE if cap == "오천만원" else None
+            if want:
+                self.assertEqual(proc.returncode, want, proc.stdout + proc.stderr)
+            else:
+                self.assertIn("상한 150,000,000원", proc.stdout)
+
+    # 경미: 승인 품목은 품목 열과 대조(비목은 재료비 같은 분류)
+    def test_approved_list_matches_item_column(self):
+        text = "\n".join(
+            [
+                "| 비목 | 품목 | 단가 | 수량 | 금액 |",
+                "|---|---|---|---|---|",
+                "| 재료비 | 노트북 | 2,000,000 | 1 | 2,000,000 |",
+            ]
+        )
+        rep = team.check_budget(text, approved=["노트북"])
+        self.assertEqual(rep["exit_code"], team.EXIT_OK, rep["problems"])
+
+    # 경미: --round를 직접 줘도 로그보다 뒤로 가지 않고, 판정 없음 재전송은 같은 회전
+    def test_explicit_round_cannot_go_below_log(self):
+        cfg = StubTeam.config({"a": {"command": self.t.stub("a", OK_FIX)}})
+        for _ in range(2):
+            team.dispatch(cfg, {"workers": {}}, task="review", brief_path=self.t.brief, run_dir=self.t.run, now=NOW)
+        res = team.dispatch(
+            cfg, {"workers": {}}, task="review", brief_path=self.t.brief, run_dir=self.t.run, round_no=1, now=NOW
+        )
+        self.assertTrue(res["answer"].endswith("review_r3_a.md"), res["answer"])
+
+    def test_no_verdict_resend_keeps_round(self):
+        cfg = StubTeam.config({"n": {"command": self.t.stub("n", NO_VERDICT)}})
+        res = team.dispatch(cfg, {"workers": {}}, task="review", brief_path=self.t.brief, run_dir=self.t.run, now=NOW)
+        self.assertEqual(res["exit_code"], team.EXIT_NO_VERDICT)
+        self.assertEqual(team.next_round(self.t.run, "review"), 1, "판정 없음은 회전으로 세지 않는다")
+
+
+class RoundFiveFixTests(unittest.TestCase):
+    """4회전 검수(새 창)가 재현한 결함마다 하나씩."""
+
+    # 중대: 합계 줄의 구성 열(정부지원·자부담)도 위 항목들의 세로 합과, 그 줄의 구성 합=합계와 대조
+    def test_total_row_part_columns_are_checked(self):
+        rows = [
+            "| 외주용역비 | 25,000,000원×2회 | 40,000,000 | 10,000,000 | 50,000,000 |",
+            "| 장비 | 3,750,000원×4대 | 10,000,000 | 5,000,000 | 15,000,000 |",
+        ]
+        bad = "\n".join(SUPPORT_HEAD + rows + ["| 합계 | | 45,000,000 | 15,000,000 | 65,000,000 |"])
+        rep = team.check_budget(bad, cap=team.parse_money("5000만"))
+        msgs = [p["problem"] for p in rep["problems"]]
+        self.assertEqual(rep["exit_code"], team.EXIT_BUDGET)
+        self.assertTrue(any("정부지원사업비(원) 45,000,000 ≠ 위 항목 합 50,000,000" in m for m in msgs), msgs)
+        self.assertTrue(any("구성 열 합 60,000,000 ≠ 합계 65,000,000" in m for m in msgs), msgs)
+        good = "\n".join(SUPPORT_HEAD + rows + ["| 합계 | | 50,000,000 | 15,000,000 | 65,000,000 |"])
+        self.assertEqual(team.check_budget(good, cap=team.parse_money("5000만"))["exit_code"], team.EXIT_OK)
+
+    # 중대: 예산표가 여러 개면 전체 정부지원 합도 상한과 비교
+    def test_cap_is_checked_across_tables(self):
+        stage = SUPPORT_HEAD + ["| 외주용역비 | 20,000,000원×2회 | 30,000,000 | 10,000,000 | 40,000,000 |"]
+        text = "\n".join(["## 1단계", *stage, "", "## 2단계", *stage])
+        rep = team.check_budget(text, cap=team.parse_money("5000만"))
+        self.assertEqual(rep["exit_code"], team.EXIT_BUDGET)
+        self.assertTrue(any("전체" in p["problem"] and "60,000,000" in p["problem"] for p in rep["problems"]))
+
+    # 경미: 숫자 확인표가 복합 금액을 한 덩어리로, 긴 단위를 먼저 잡는다
+    def test_number_extraction_keeps_compound_amounts(self):
+        rep = team.check_sources(
+            "기간 6개월, 예산 1억 5,000만원, 인건비 1,500,000원×2명×6개월", fetch=lambda u: (None, "", "x")
+        )
+        nums = [n["value"] for n in rep["numbers"]]
+        self.assertIn("1억 5,000만원", nums)
+        self.assertIn("6개월", nums)
+        self.assertNotIn("6개", nums)
+
+    # 경미: 검수자(코덱스)는 작업 폴더 전체가 아니라 빈 검수 폴더에서 돈다
+    def test_reviewer_runs_in_empty_folder(self):
+        cfg = json.loads((TOOLS.parent / "team.json").read_text(encoding="utf-8"))
+        self.assertNotEqual(cfg["workers"]["codex"]["cwd"], ".")
+
+
+class RoundFiveFollowUpTests(unittest.TestCase):
+    """5회전 검수(새 창)가 재현한 결함 — 품질 게이트 회전을 다 쓴 뒤 고친 것(재검수 전)."""
+
+    HEAD = [
+        "| 비목 | 품목 | 산출근거 | 정부지원사업비(원) | 자기부담사업비(원) | 합계 |",
+        "|---|---|---|---|---|---|",
+    ]
+
+    # 중대: 어떤 구성 열이든 읽을 수 없는 칸은 사람 확인(6) — 조용히 건너뛰어 통과시키지 않는다
+    def test_unreadable_self_funding_cell_needs_human(self):
+        for cell in ("9,000,000(현물)", "오백만원"):
+            text = "\n".join(self.HEAD + [f"| 재료비 | 노트북 | 2,000,000원×10대 | 15,000,000 | {cell} | 20,000,000 |"])
+            rep = team.check_budget(text, cap=team.parse_money("5000만"), approved=["노트북"])
+            self.assertEqual(rep["exit_code"], team.EXIT_NEEDS_HUMAN, cell)
+            self.assertTrue(any("자기부담사업비(원) 칸을 읽을 수 없음" in h["problem"] for h in rep["needs_human"]))
+
+    def test_dash_means_zero_in_part_column(self):
+        text = "\n".join(self.HEAD + ["| 재료비 | 노트북 | 2,000,000원×10대 | 20,000,000 | - | 20,000,000 |"])
+        rep = team.check_budget(text, cap=team.parse_money("5000만"))
+        self.assertEqual(rep["exit_code"], team.EXIT_OK, rep["problems"] + rep["needs_human"])
+
+    # 경미: 읽을 수 없는 구성 칸이 있는 묶음의 소계·합계 줄은 세로 합 대조를 지어내지 않는다
+    def test_unreadable_part_skips_vertical_sum(self):
+        text = "\n".join(
+            self.HEAD
+            + [
+                "| 재료비 | 노트북 | 2,000,000원×1대 | 오백만원 | 0 | 2,000,000 |",
+                "| 소계 | | | 2,000,000 | 0 | 2,000,000 |",
+            ]
+        )
+        rep = team.check_budget(text)
+        self.assertEqual(rep["problems"], [], "지어낸 '≠ 위 항목 합 0'이 없어야 한다")
+        self.assertEqual(rep["exit_code"], team.EXIT_NEEDS_HUMAN)

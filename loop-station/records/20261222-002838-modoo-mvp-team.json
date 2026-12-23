@@ -708,9 +708,363 @@
         }
       ],
       "verdict": "revise"
+    },
+    {
+      "round": 4,
+      "total": 91,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 5,
+          "max": 5,
+          "comment": "README 확인 상태 표의 출처 10행을 check-sources로 다시 열어 모두 확인됨. codex 0.179.0 도움말의 --device-auth, --sandbox read-only, --skip-git-repo-check, 표준입력 실재"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "팀장/직원·초안/검수·통과/고침, 종료 코드 0~8이 CLAUDE.md·README·team.py에서 같음"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "CLAUDE.md 7절 2항 '빈 폴더로 복사'와 README '미리 만들지 않는다'가 어긋남(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 5,
+          "max": 5,
+          "comment": "검수 대상 7개 파일에서 맞춤법·띄어쓰기 오류를 찾지 못함"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md·README 모두 흐름이 자연스러움"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 2,
+          "max": 5,
+          "comment": "R12 '합계 꼼꼼히' 누락: 합계 줄에서 합계 열만 대조하고 정부지원·자부담 열의 세로 합과 줄 안의 구성 합은 검사하지 않아 틀린 합계 줄이 통과(중대)"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "README만 보고 설치·로그인·ping·첫 한 바퀴를 따라갈 수 있음"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "목적에 비해 넘치거나 모자라지 않음"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "짧은 평서문과 명령 예시"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "비개발자가 그대로 붙여 넣을 수 있는 인용 블록 안내"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "README 맨 위에 현재 상태와 완료 조건"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 5,
+          "max": 5,
+          "comment": "주장마다 공식 주소와 원문 문구, 미확인은 미확인으로 밝힘"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "표·번호·코드 블록 체계가 같음"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계별 파일 표"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "'-다' 체 일관"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "Markdown·JSON·Python 관례, 테스트 55개 통과"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 4,
+          "max": 5,
+          "comment": "숫자 확인표가 '1억 5,000만원'을 '5,000만원'으로, '6개월'을 '6개'로 잘못 표시(경미)"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "team.json의 fallback과 명령만 바꾸면 구성 변경 가능"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 2,
+          "max": 5,
+          "comment": "상한을 표마다 따로 비교해, 예산표가 여러 개이고 정부지원 합계가 상한을 넘어도 통과(중대)"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 4,
+          "max": 5,
+          "comment": "첨부 이름으로 작성자를 가리면서 코덱스 작업 폴더는 log.jsonl·초안 답 파일이 있는 작업 폴더 전체(경미)"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:864-874",
+          "reason": "합계·소계 줄은 합계(금액) 열만 항목 합과 비교하고 정부지원·자부담 열의 세로 합과 그 줄의 구성 합은 검사하지 않음. 재현: 합계 줄 정부지원 45,000,000·자부담 15,000,000·합계 65,000,000(실제 정부지원 합 50,000,000)에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "합계·소계 줄의 구성 열마다 위 항목들의 열 합과 대조하고, 그 줄에도 구성 열 합=합계 검사를 적용, 테스트 추가"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:909-920",
+          "reason": "상한을 표마다 비교하고 여러 예산표의 정부지원 합을 더하지 않음. 재현: 1·2단계 표 정부지원 30,000,000씩(합 60,000,000)에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "예산표가 2개 이상이면 전체 정부지원 합도 상한과 비교하고 기준을 CLAUDE.md 6절에 밝힘"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:570-573",
+          "reason": "NUM_RE가 '1억 5,000만원'에서 '5,000만원'만, '6개월'을 '6개'로 잡음",
+          "fix_directive": "복합 금액은 한 덩어리로, 단위는 긴 것부터"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:91",
+          "reason": "'저장소 밖의 빈 폴더로 복사'가 README '미리 만들지 않는다'와 어긋남",
+          "fix_directive": "'새 이름으로 복사(폴더를 미리 만들지 않음)'로 맞춤"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "team.json:25 cwd \".\"",
+          "reason": "검수자가 작업 폴더 전체(초안 답 파일 머리말, log.jsonl)를 읽을 수 있는 곳에서 돎",
+          "fix_directive": "검수자 cwd를 빈 폴더로 하거나 CLAUDE.md에 밝힘"
+        }
+      ],
+      "verdict": "revise"
+    },
+    {
+      "round": 5,
+      "total": 95,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 2,
+          "max": 5,
+          "comment": "README 확인 상태 표 주소 10개를 다시 열어 모두 확인됨. 그러나 '읽을 수 없는 칸은 사람 확인(6)' 약속이 자부담 열에서 깨져 금액 대조가 거짓 통과(중대)"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "팀장/직원, 초안/검수, 통과/고침, 종료 코드 이름이 문서와 코드 사이에서 같음"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "읽을 수 없는 구성 칸이 소계·합계 줄에서 0으로 계산되어 사람 확인(6)이어야 할 표가 거짓 '≠ 위 항목 합 0'과 함께 8로 나옴(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 4,
+          "max": 5,
+          "comment": "출력 문구 조사 오류 '정부지원사업비을 읽을 수 없음'(경미)"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "조직→순서→기준→규칙→확인→서류 기준→안전→보고→코드 순서"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 5,
+          "max": 5,
+          "comment": "R1~R13 모두 반영"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "설치·로그인·전화 확인·첫 한 바퀴가 문서 안에서 끝남"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md 118줄, README 148줄"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "짧은 평서문, 명령마다 다음 행동"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "맥·윈도우 복사 명령과 예문"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "README 맨 위에 현재 상태와 완료 조건"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 5,
+          "max": 5,
+          "comment": "확인 상태 표의 주소와 인용 문구를 직접 확인"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "표·번호·코드 블록 일관"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계·파일 표"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "문서 본문 규범 준수"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "마크다운·JSON·표준 라이브러리 파이썬"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 5,
+          "max": 5,
+          "comment": "테스트 59개 통과"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "명부와 fallback만 바꾸면 구성 변경"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 5,
+          "max": 5,
+          "comment": "세 기준과 금액 점검이 도구와 양식에 들어감"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "저장소 밖 복사, 자동 승인 끄기, 비밀번호 금지"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:917-928",
+          "reason": "자기부담처럼 정부지원이 아닌 구성 열을 읽을 수 없으면 '구성 열 합=합계' 대조를 조용히 건너뛰고 사람 확인도 남기지 않아 거짓 통과. 재현: `| 재료비 | 노트북 | 2,000,000원×10대 | 15,000,000 | 9,000,000(현물) | 20,000,000 |`에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "모든 구성 열에서 비어 있지 않은 칸을 읽을 수 없으면 needs_human에 올려 6을 내고, '(현물)'·'-' 테스트 추가"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:919-921",
+          "reason": "읽을 수 없는 구성 칸을 0으로 세로 합에 넣어 소계·합계 줄에 지어낸 불일치가 생김",
+          "fix_directive": "그 묶음·표에 읽을 수 없는 구성 칸이 있으면 세로 합 대조를 건너뛰고 사람 확인으로"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:927",
+          "reason": "'{header[k]}을 읽을 수 없음' 조사 오류",
+          "fix_directive": "'{header[k]} 칸을 읽을 수 없음'"
+        }
+      ],
+      "verdict": "revise"
     }
   ],
-  "final_total": 88,
+  "final_total": 95,
   "passed": false,
-  "notes": "팀 규칙(다시 보내기 최대 2번 = 3회전)에 따라 3회전 고침에서 멈추고 사용자 판단을 기다린다. 클라우드 컨테이너에서는 직원 연결 0/2(코덱스 미설치, 안티그래비티 비대화식 옵션 미확인)라 대체 순서대로 초안은 팀장(클로드)이 직접 쓰고, 검수는 앞 대화를 모르는 새 창(서브에이전트)이 맡았다. 같은 클로드끼리의 검수라 완전히 독립된 검사는 아니다. 3회전 남은 결함: 중대 2(지원 상한을 총사업비와 비교, 억·만 혼합 금액을 앞부분만 읽음) + 경미 6. 팀장이 중대 2건과 README 사실 지적 2건을 실행·원문으로 재현 확인함. 검증: ruff check·format 통과, 단위 테스트 47개 통과, README 확인 상태 표 주소 9/9 확인됨."
+  "notes": "5회전(품질 게이트 최대)까지 돌려 69 → 84 → 88 → 91 → 95, 마지막 판정 고침이라 미통과. 1~3회전은 팀 규칙(다시 보내기 최대 2번)대로 멈췄고, 사용자가 진행을 허가해 4·5회전을 이어 갔다(작업 기록은 새 실행으로 분리). 직원 연결: 이 클라우드 PC에 코덱스 CLI 0.179.0을 설치하고 로그인·작업 주소(auth.openai.com, chatgpt.com)를 허용한 개인 환경으로 옮겼지만, 사용자 기기 코드 로그인이 만료되어 0/2. 그래서 초안은 팀장(클로드), 검수는 앞 대화를 모르는 새 창(서브에이전트)이 맡았다. 같은 클로드끼리의 검수라 완전히 독립된 검사는 아니다. 5회전 지적(중대 1: 읽을 수 없는 자부담 칸을 조용히 건너뜀, 경미 2)은 회전을 다 쓴 뒤 테스트를 먼저 만들어 고쳤고 재검수는 받지 않았다. 검증: ruff check·format 통과, 단위 테스트 62개 통과, README 확인 상태 표 주소 10개 확인됨(설치 명령 속 주소 2개는 이 환경에서 막혀 공식 README 원문과 글자 대조)."
 }

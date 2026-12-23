@@ -337,8 +337,8 @@ def next_round(run_dir: Path, task: str) -> int:
             entry = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if entry.get("task") != task:
-            continue
+        if entry.get("task") != task or entry.get("no_verdict"):
+            continue  # 판정 없음(종료 코드 4) 재전송은 같은 회전이다
         done += 1
         if isinstance(entry.get("round"), int):
             highest = max(highest, entry["round"])
@@ -383,10 +383,9 @@ def dispatch(
     now: dt.datetime | None = None,
 ) -> dict:
     """대체 순서대로 직원을 불러 답 파일을 남긴다. 반환값의 exit_code로 다음 행동을 정한다.
-    round_no를 주지 않으면 log.jsonl에서 같은 작업 수를 세어 정한다."""
+    회전은 log.jsonl에서 센 값이 기준이다. round_no를 줘도 그보다 뒤로 갈 수 없다."""
     now = now or now_kst()
-    if round_no is None:
-        round_no = next_round(run_dir, task)
+    round_no = max(round_no or 0, next_round(run_dir, task))
     max_rounds = int(config.get("max_rounds", 3))
     if round_no > max_rounds:
         return {
@@ -515,6 +514,7 @@ def finish(config, task, brief_path, run_dir, round_no, name, res, attempts, now
                     "answer": str(path),
                     "worker": name,
                     "verdict": verdict,
+                    "no_verdict": task == "review" and verdict is None,
                     "attempts": attempts,
                 },
                 ensure_ascii=False,
@@ -568,8 +568,8 @@ def ping(config: dict, status: dict, names: list[str], now: dt.datetime, work_di
 URL_RE = re.compile(r"https?://[^\s<>()\[\]\"'`“”]+")
 QUOTE_RE = re.compile(r"[\"“]([^\"“”]{4,200})[\"”]")
 NUM_RE = re.compile(
-    r"(?<![\w.])\d[\d,]*(?:\.\d+)?\s*(?:억|천만|백만|만)?\s*"
-    r"(?:원|%|퍼센트|명|개|건|회|곳|대|시간|개월|주|일|년|배|점|달러)"
+    r"(?<![\w.])\d[\d,]*(?:\.\d+)?\s*(?:억\s*(?:\d[\d,]*(?:\.\d+)?\s*(?:천만|백만|만))?|천만|백만|만)?\s*"
+    r"(?:원|%|퍼센트|개월|시간|명|개|건|회|곳|대|주|일|년|배|점|달러)"
 )
 
 
@@ -689,23 +689,34 @@ BUDGET_HEAD_KEYS = (
     "비용",
 )
 PART_KEYS = ("사업비", "지원금", "자부담", "부담금", "현금", "현물")
+SUPPORT_KEYS = ("정부지원", "지원금", "국비", "보조금")
 TOTAL_LABEL_RE = re.compile(r"합계|총계|총액|총사업비|사업비계|^계$")
 
 
+_N = r"(\d+(?:\.\d+)?)"
+MONEY_RE = re.compile(rf"^(?:{_N}억)?(?:{_N}천만)?(?:{_N}백만)?(?:{_N}만)?(?:{_N}천)?{_N}?(억원|백만원|천원|만원|원)?$")
+MONEY_PARTS = (100_000_000, 10_000_000, 1_000_000, 10_000, 1_000)
+
+
 def parse_money(cell: str, unit: int = 1) -> int | None:
-    """'1,200,000원', '120만', '1.5억' → 원. 숫자만 있으면 표의 단위(unit, 예: 천원=1000)를 곱한다.
-    '원'·'만'·'억' 같은 표시가 붙어 있으면 표 단위보다 그 표시를 따른다."""
-    s = cell.replace(",", "").replace(" ", "").replace("₩", "")
-    m = re.match(r"^(\d+(?:\.\d+)?)(억|천만|백만|만|천)?(원)?", s)
-    if not m:
+    """칸 전체를 끝까지 읽어 원으로 바꾼다. '1,200,000원', '120만', '1.5억', '1억 5,000만원', '1억5천만원'.
+    숫자만 있으면 표의 단위(unit, 예: 천원=1000)를 곱한다. 억·만·원 같은 표시가 붙어 있으면 그 표시를 따른다.
+    한글 숫자(오천만원), %, 덧셈, 괄호 설명처럼 끝까지 읽을 수 없는 칸은 None — 앞부분만 읽어 지어내지 않는다."""
+    s = re.sub(r"[,\s₩]", "", cell)
+    m = MONEY_RE.match(s)
+    if not s or not m or not any(m.group(k) for k in range(1, 7)):
         return None
-    if m.group(2):
-        mult = SUFFIX_MULT[m.group(2)]
-    elif m.group(3):
-        mult = 1
-    else:
-        mult = unit
-    return int(round(float(m.group(1)) * mult))
+    if m.group(1) and m.group(5) and not any(m.group(k) for k in (2, 3, 4)):
+        return None  # '1억 5천'은 1억 5천만인지 1억 5천 원인지 모호하다 — 사람 확인
+    total = sum(float(m.group(k + 1)) * mult for k, mult in enumerate(MONEY_PARTS) if m.group(k + 1))
+    has_suffix = any(m.group(k) for k in range(1, 6))
+    if m.group(6):
+        word = m.group(7)
+        mult = UNIT_MULT[word] if word else (1 if has_suffix else unit)
+        total += float(m.group(6)) * mult
+    elif m.group(7) and m.group(7) != "원":
+        return None  # '1만천원'처럼 끝 단위가 앞 숫자와 겹치는 표기
+    return int(round(total))
 
 
 MULT_SPLIT_RE = re.compile(r"\s*[×xX*]\s*")
@@ -718,9 +729,9 @@ def parse_qty(cell: str) -> float | None:
         return None
     total = 1.0
     for part in parts:
-        m = re.match(r"^(\d+(?:\.\d+)?)", part.strip())
+        m = re.match(r"^(\d+(?:\.\d+)?)\s*[가-힣A-Za-z]*$", part.strip())
         if not m:
-            return None
+            return None  # '6개월 + 500,000원'처럼 숫자 뒤에 다른 계산이 붙으면 사람 확인
         total *= float(m.group(1))
     return total
 
@@ -775,11 +786,39 @@ def _table_unit(lines: list[str], header_idx: int) -> int:
     return 1
 
 
-def check_budget(text: str, cap: int | None = None, approved: list[str] | None = None) -> dict:
+def _part_value(cells: list[str], idx: int, col_units: dict, unit: int) -> int | None:
+    """구성 열(정부지원·자부담 등) 칸: 비어 있거나 '-'이면 0, 아니면 끝까지 읽는다(못 읽으면 None)."""
+    raw = _cell(cells, idx).strip()
+    if raw in ("", "-", "–", "—"):
+        return 0
+    return _money(cells, idx, col_units, unit)
+
+
+def _check_parts(cells, lineno, label, amount, sums, what, ctx, bad) -> list[dict]:
+    """합계·소계 줄: 구성 열(정부지원·자부담 등)마다 위 항목들의 세로 합, 그리고 그 줄의 구성 열 합=합계.
+    위 항목 중 못 읽은 칸이 있는 열(bad)은 세로 합을 지어내지 않고 건너뛴다(그 칸은 이미 사람 확인에 올라 있다)."""
+    out = []
+    values = {k: _part_value(cells, k, ctx["col_units"], ctx["unit"]) for k in ctx["part_cols"]}
+    for k, v in values.items():
+        if v is not None and k not in bad and v != sums[k]:
+            out.append(
+                {"line": lineno, "label": label, "problem": f"{what} {ctx['header'][k]} {v:,} ≠ 위 항목 합 {sums[k]:,}"}
+            )
+    if amount is not None and values and all(v is not None for v in values.values()):
+        total = sum(values.values())
+        if total != amount:
+            out.append({"line": lineno, "label": label, "problem": f"{what} 구성 열 합 {total:,} ≠ 합계 {amount:,}"})
+    return out
+
+
+def check_budget(text: str, cap: int | None = None, approved: list[str] | None = None, cap_basis: str = "auto") -> dict:
     """금액 표를 찾아 대조한다.
     - 줄마다 단가×수량(또는 산출근거)=금액, 지원금+자부담 같은 구성 열의 합=합계 열
-    - 소계는 위 항목 합, 합계(총사업비 포함)는 표마다 따로, 상한은 표마다
-    - 승인 품목은 머리글이 비목·품목·항목인 열로 대조
+    - 소계는 위 항목 합, 합계(총사업비 포함)는 표마다 따로. 합계·소계 줄의 구성 열도 세로 합과 대조
+    - 상한은 표마다, 그리고 예산표가 2개 이상이면 전체 합도
+    - 지원 상한은 정부지원·지원금 열의 합과 비교한다(cap_basis="auto"). 그런 열이 없거나 "total"이면 금액 열
+    - 승인 품목은 품목 열을 먼저, 없으면 비목·항목 열로 대조
+    - 끝까지 읽을 수 없는 금액 칸(한글 숫자, %, 덧셈 등)은 틀린 숫자로 대조하지 않고 '사람 확인'으로 보낸다
     - '(단위: 천원)'·'금액(만원)' 단위를 원으로 바꿔 계산
     읽은 금액 줄이 0개이거나 금액 열을 못 찾은 예산표가 있으면 통과가 아니라 '사람 확인'이다."""
     lines = text.splitlines()
@@ -806,7 +845,9 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
             continue  # 지표·일정 표 등은 예산표가 아니다
         unit = _table_unit(lines, header_idx)
         col_units = {k: UNIT_MULT[m.group(1)] for k, h in enumerate(header) if (m := COL_UNIT_RE.search(h))}
-        idx_label = _col(header, "비목", "품목", "항목")
+        idx_label = _col(header, "품목")
+        if idx_label is None:
+            idx_label = _col(header, "비목", "항목")
         idx_label = 0 if idx_label is None else idx_label
         idx_price = _col(header, "단가")
         idx_qty = _col(header, "수량")
@@ -821,13 +862,20 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
         ]
         if idx_amt is None and len(part_cols) == 1:
             idx_amt, part_cols = part_cols[0], []
-        table = {"line": header_idx + 1, "item_sum": 0, "unit": unit, "rows": 0}
+        support_cols = [k for k in part_cols if any(key in header[k].replace(" ", "") for key in SUPPORT_KEYS)]
+        table = {"line": header_idx + 1, "item_sum": 0, "support_sum": 0, "unit": unit, "rows": 0}
         tables.append(table)
         if idx_amt is None:
             needs_human.append({"line": header_idx + 1, "label": "표", "problem": "금액 열을 찾지 못함 — 사람 확인"})
             continue
 
         group_sum = 0
+        part_sum = dict.fromkeys(part_cols, 0)  # 표 전체 구성 열 세로 합
+        group_part = dict.fromkeys(part_cols, 0)  # 소계 묶음의 구성 열 세로 합
+        bad_parts: set[int] = set()  # 표 안에서 못 읽은 구성 열
+        group_bad: set[int] = set()  # 소계 묶음 안에서 못 읽은 구성 열
+        ctx = {"part_cols": part_cols, "header": header, "col_units": col_units, "unit": unit}
+
         for offset, raw in enumerate(body):
             lineno = body_start + offset + 1
             cells = _cells(raw)
@@ -843,7 +891,12 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
                             "problem": f"소계 {amount:,} ≠ 위 항목 합 {group_sum:,}",
                         }
                     )
+                problems += _check_parts(
+                    cells, lineno, label or _cell(cells, 0), amount, group_part, "소계", ctx, group_bad
+                )
                 group_sum = 0
+                group_part = dict.fromkeys(part_cols, 0)
+                group_bad = set()
                 continue
             if kind == "total":
                 totals.append({"line": lineno, "label": label or _cell(cells, 0), "amount": amount})
@@ -855,12 +908,15 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
                             "problem": f"합계 {amount:,} ≠ 이 표의 항목 합 {table['item_sum']:,}",
                         }
                     )
+                problems += _check_parts(
+                    cells, lineno, label or _cell(cells, 0), amount, part_sum, "합계 줄", ctx, bad_parts
+                )
                 continue
             price = _money(cells, idx_price, col_units, unit)
             qty = parse_qty(_cell(cells, idx_qty)) if idx_qty is not None else None
             row = {"line": lineno, "label": label, "price": price, "qty": qty, "amount": amount}
             if amount is None:
-                problems.append({**row, "problem": "금액을 읽을 수 없음"})
+                needs_human.append({**row, "problem": f"금액을 읽을 수 없음 — 사람 확인: {_cell(cells, idx_amt)}"})
             elif price is not None and qty is not None:
                 if int(round(price * qty)) != amount:
                     problems.append({**row, "problem": f"단가×수량={int(round(price * qty)):,} ≠ 금액 {amount:,}"})
@@ -875,7 +931,18 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
             else:
                 problems.append({**row, "problem": "단가×수량 근거 없음"})
             if part_cols and amount is not None:
-                parts = [_money(cells, k, col_units, unit) for k in part_cols]
+                parts = [_part_value(cells, k, col_units, unit) for k in part_cols]
+                for k, v in zip(part_cols, parts, strict=True):
+                    if v is None:  # 어떤 구성 열이든 못 읽은 칸은 사람 확인 — 조용히 건너뛰지 않는다
+                        needs_human.append(
+                            {**row, "problem": f"{header[k]} 칸을 읽을 수 없음 — 사람 확인: {_cell(cells, k)}"}
+                        )
+                        bad_parts.add(k)
+                        group_bad.add(k)
+                    part_sum[k] += v or 0
+                    group_part[k] += v or 0
+                    if k in support_cols:
+                        table["support_sum"] += v or 0
                 if all(v is not None for v in parts) and sum(parts) != amount:
                     problems.append({**row, "problem": f"구성 열 합 {sum(parts):,} ≠ 합계 {amount:,}"})
             if approved_norm and _norm_label(label) not in approved_norm:
@@ -885,12 +952,28 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
                 group_sum += amount
             table["rows"] += 1
             rows.append(row)
-        if cap is not None and table["item_sum"] > cap:
+        use_support = bool(support_cols) and cap_basis != "total"
+        table["cap_basis"] = "support" if use_support else "total"
+        compared = table["support_sum"] if use_support else table["item_sum"]
+        what = "정부지원(지원금) 열 합" if use_support else "항목 합"
+        if cap is not None and compared > cap:
             problems.append(
                 {
                     "line": table["line"],
                     "label": "상한",
-                    "problem": f"{table['line']}행 표의 항목 합 {table['item_sum']:,} > 상한 {cap:,}",
+                    "problem": f"{table['line']}행 표의 {what} {compared:,} > 상한 {cap:,}",
+                }
+            )
+    compared_tables = [t for t in tables if "cap_basis" in t and t["rows"]]
+    if cap is not None and len(compared_tables) >= 2:
+        overall = sum(t["support_sum"] if t["cap_basis"] == "support" else t["item_sum"] for t in compared_tables)
+        if overall > cap:
+            problems.append(
+                {
+                    "line": 0,
+                    "label": "상한",
+                    "problem": f"예산표 {len(compared_tables)}개 전체 합 {overall:,} > 상한 {cap:,} "
+                    "(요약표와 세부표가 같은 돈을 두 번 적은 것이면 한 표만 남기고 다시 돌린다)",
                 }
             )
     if not rows:
@@ -908,6 +991,7 @@ def check_budget(text: str, cap: int | None = None, approved: list[str] | None =
         "tables": tables,
         "item_sum": sum(t["item_sum"] for t in tables),
         "cap": cap,
+        "cap_basis": "support" if any(t.get("cap_basis") == "support" for t in tables) else "total",
         "problems": problems,
         "needs_human": needs_human,
     }
@@ -937,19 +1021,29 @@ def build_parser() -> argparse.ArgumentParser:
     sd.add_argument("--task", choices=["draft", "review"], required=True)
     sd.add_argument("--brief", type=Path, required=True)
     sd.add_argument("--run", type=Path, required=True)
-    sd.add_argument("--round", type=int, default=None, help="생략하면 log.jsonl에서 자동으로 센다")
+    sd.add_argument(
+        "--round", type=int, default=None, help="생략 권장 — log.jsonl에서 자동으로 센다(이보다 작은 값은 무시)"
+    )
     sd.add_argument("--exclude", action="append", default=[])
     sc = sub.add_parser("check-sources")
     sc.add_argument("file", type=Path)
     sb = sub.add_parser("check-budget")
     sb.add_argument("file", type=Path)
     sb.add_argument("--cap", type=str, default=None)
+    sb.add_argument(
+        "--cap-basis",
+        choices=("auto", "total"),
+        default="auto",
+        help="auto: 정부지원·지원금 열이 있으면 그 합을 상한과 비교 / total: 총사업비(금액·합계 열)와 비교",
+    )
     sb.add_argument("--approved", type=Path, default=None, help="승인 품목 목록 파일(한 줄에 하나)")
     sl = sub.add_parser("log-lead", help="팀장이 직접 처리한 초안·검수를 기록(대체 순서 마지막 단계)")
     sl.add_argument("--run", type=Path, required=True)
     sl.add_argument("--task", choices=["draft", "review"], required=True)
     sl.add_argument("--answer", type=Path, required=True)
-    sl.add_argument("--round", type=int, default=None, help="생략하면 log.jsonl에서 자동으로 센다")
+    sl.add_argument(
+        "--round", type=int, default=None, help="생략 권장 — log.jsonl에서 자동으로 센다(이보다 작은 값은 무시)"
+    )
     sl.add_argument("--verdict", choices=["통과", "고침"], default=None)
     sl.add_argument("--who", default="lead", help="lead(팀장 직접) 또는 new-window(새 창 검수)")
     return p
@@ -971,15 +1065,26 @@ def main(argv: list[str] | None = None) -> int:
             print(f"주소 {len(report['urls'])}개 · 숫자 {len(report['numbers'])}개 · 종료 코드 {report['exit_code']}")
             return report["exit_code"]
         cap = parse_money(args.cap) if args.cap else None
+        if args.cap and cap is None:
+            print(
+                f"상한을 읽을 수 없습니다: {args.cap!r} — 아라비아 숫자로 적어 주세요(예: 5000만, 1억 5,000만원)",
+                file=sys.stderr,
+            )
+            return EXIT_USAGE
         approved = None
         if args.approved:
             if not args.approved.is_file():
                 print(f"승인 품목 파일이 없습니다: {args.approved}", file=sys.stderr)
                 return EXIT_USAGE
             approved = args.approved.read_text(encoding="utf-8").splitlines()
-        report = check_budget(text, cap, approved)
+        report = check_budget(text, cap, approved, args.cap_basis)
         print(
-            f"항목 {len(report['rows'])}줄 · 항목 합 {report['item_sum']:,}원" + (f" · 상한 {cap:,}원" if cap else "")
+            f"항목 {len(report['rows'])}줄 · 항목 합 {report['item_sum']:,}원"
+            + (
+                f" · 상한 {cap:,}원({'정부지원 열' if report['cap_basis'] == 'support' else '총사업비'} 기준)"
+                if cap
+                else ""
+            )
         )
         for prob in report["problems"]:
             print(f"  ✗ {prob['line']}행 {prob['label']}: {prob['problem']}")
@@ -1003,8 +1108,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"답 파일이 없습니다: {args.answer}", file=sys.stderr)
             return EXIT_USAGE
         args.run.mkdir(parents=True, exist_ok=True)
-        if args.round is None:
-            args.round = next_round(args.run, args.task)
+        args.round = max(args.round or 0, next_round(args.run, args.task))
         with (args.run / "log.jsonl").open("a", encoding="utf-8") as fh:
             entry = {
                 "at": now.isoformat(),

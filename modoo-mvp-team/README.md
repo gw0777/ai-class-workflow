@@ -34,7 +34,8 @@ flowchart LR
 
 ### 1단계: 팀장 자리 만들기 (내 컴퓨터)
 
-1. 이 `modoo-mvp-team` 폴더를 **저장소 밖의 빈 폴더**로 복사한다. 예) 바탕화면의 `AI팀` 폴더
+1. 이 `modoo-mvp-team` 폴더를 **저장소 밖**에 새 이름(예: 바탕화면의 `AI팀`)으로 복사한다.
+   - **`AI팀` 폴더를 미리 만들지 않는다.** 미리 만들어 두면 `AI팀/modoo-mvp-team` 한 단계 아래로 들어가 CLAUDE.md가 맨 위에 오지 않는다.
    - 맥 터미널: `cp -R <저장소 경로>/modoo-mvp-team ~/Desktop/AI팀`
    - 윈도우 PowerShell: `Copy-Item -Recurse <저장소 경로>\modoo-mvp-team $HOME\Desktop\AI팀`
    - 윈도우에서는 이 문서의 `python3`를 `py`로 바꿔 쓴다. 도구는 npm으로 깐 `codex.cmd` 같은 실행 파일도 경로에서 찾아 부른다.
@@ -49,7 +50,7 @@ flowchart LR
 
 | 직원 | 공식 설치 방법 (2026-12-22 공식 저장소에서 확인) | 로그인 |
 |---|---|---|
-| 코덱스 CLI | `npm install -g @openai/codex` 또는 `brew install --cask codex` | `codex` 실행 → Sign in with ChatGPT (**사용자가 직접**) |
+| 코덱스 CLI | 맥·리눅스: `curl -fsSL https://chatgpt.com/codex/install.sh \| sh` · 윈도우 PowerShell: `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"` (공식 README의 첫 안내). 패키지 관리자로도 된다: `npm install -g @openai/codex`(Node.js 필요) 또는 `brew install --cask codex`(Homebrew 필요) | `codex` 실행 → Sign in with ChatGPT (**사용자가 직접**). 브라우저가 없는 곳은 `codex login --device-auth` → 휴대폰에서 코드 입력 |
 | 안티그래비티 CLI(`agy`) | antigravity.google의 Download 페이지 (Gemini CLI 공식 README가 안내하는 곳) | 사용자가 직접 |
 
 - 로그인 창이 안 뜨면 프로그램을 한 번 직접 켜서 로그인한다. 비밀번호를 클로드 채팅창에 쓰지 않는다.
@@ -69,7 +70,7 @@ flowchart LR
 - 한도 메모장은 `python3 tools/team.py status`로 본다.
 - **안티그래비티에 한 줄 실행이나 표준입력이 없으면** 셋 중 하나를 고른다. 공식 README는 `agy`를 대화형 터미널로, 에이전트용 명령은 `gemini-api`로 따로 안내한다(아래 확인 상태 표).
   1. 코덱스 1명 운영: 초안은 코덱스, 검수는 새 창. `team.json`의 `fallback`에서 `agy`만 빼면 된다.
-  2. `gemini-api` 사용: API 키가 필요하고 요금이 따로 든다. 키는 채팅창에 쓰지 않고 사용자가 직접 설정한다.
+  2. `gemini-api` 사용: API 키가 필요하다. 무료 등급(Free Tier)은 제한된 모델만 쓸 수 있고, 기본 모델은 유료 키가 필요하다(아래 확인 상태 표). 키는 채팅창에 쓰지 않고 사용자가 직접 설정한다.
   3. 안티그래비티는 사람이 직접 쓰는 자료 조사용으로만 두고, 팀에서는 뺀다.
 
 ### 첫 한 바퀴
@@ -107,16 +108,17 @@ python3 tools/team.py dispatch --task review --brief <작업폴더>/briefs/revie
 테스트는 가짜 직원 스크립트로 연결·대체·한도·재확인·판정·첨부·주소·금액 규칙을 검사한다.
 
 ```bash
-python3 -m unittest discover -s modoo-mvp-team/tests
+python3 -m unittest discover -s tests      # 복사한 팀 폴더(AI팀) 안에서
 ```
 
-## 확인 상태 (2026-12-22, 한국 시각)
+## 확인 상태 (2026-12-22~23, 한국 시각)
 
 출처 칸은 `check-sources`로 다시 열어 대조할 수 있다(주소 — "그 페이지 안의 문구").
 
 | 내용 | 상태 | 출처 |
 |---|---|---|
-| 코덱스 CLI 설치 명령, ChatGPT 계정 로그인 | 확인 | https://raw.githubusercontent.com/openai/codex/main/README.md — "npm install -g @openai/codex" "Sign in with ChatGPT" |
+| 코덱스 CLI 설치 명령, ChatGPT 계정 로그인 | 확인 | https://raw.githubusercontent.com/openai/codex/main/README.md — "chatgpt.com/codex/install.sh" "Codex CLI can also be installed via the following package managers" "Sign in with ChatGPT" |
+| `gemini-api` 무료 등급은 제한 모델, 기본 모델은 유료 키 | 확인 | https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/README.md — "On the Free Tier, pass" "require a Paid API key" |
 | `codex exec` 비대화식 실행, 표준입력(`-`), `--skip-git-repo-check` | 확인 | https://raw.githubusercontent.com/openai/codex/main/codex-rs/exec/src/cli.rs — "instructions are read from stdin" "skip-git-repo-check" |
 | `--sandbox` 옵션 | 확인 | https://raw.githubusercontent.com/openai/codex/main/codex-rs/utils/cli/src/shared_options.rs — "Select the sandbox policy to use when executing model-generated shell" |
 | `read-only` 값 | 확인 | https://raw.githubusercontent.com/openai/codex/main/codex-rs/utils/cli/src/sandbox_mode_cli_arg.rs — "SandboxModeCliArg::ReadOnly => SandboxMode::ReadOnly" |
@@ -128,7 +130,8 @@ python3 -m unittest discover -s modoo-mvp-team/tests
 | 코덱스 exec는 오류 출력에 머리말과 지시서 원문을 다시 찍는다 | 확인 | https://raw.githubusercontent.com/openai/codex/main/codex-rs/exec/src/event_processor_with_human_output.rs — "OpenAI Codex v{VERSION}" |
 | 안티그래비티 데이터 제공 끄기 설정 위치 | **미확인** | 공식 화면에서 사용자가 직접 확인 |
 | 요금(클로드 코드 유료 요금제부터 등), 무료 계정 한도, 안티그래비티 약관 해석 | **영상 주장 — 미확인** | 시작 전 각 공식 문서 확인 |
-| 클라우드 세션에서 두 직원 연결 | 불가(현재) | 두 CLI 미설치, 로그인 불가, OpenAI 주소가 네트워크 허용 목록에 없음 |
+| 클라우드 세션에서 코덱스 연결 | 준비됨 · 로그인 대기 | 코덱스 v0.179.0 설치, `codex exec --help`에서 `--sandbox read-only`·`--skip-git-repo-check`·표준입력 확인. 로그인(`auth.openai.com`)·작업(`chatgpt.com`) 주소를 허용한 개인 환경으로 옮김. 사용자의 기기 코드 로그인이 남음 |
+| 클라우드 세션에서 안티그래비티 연결 | 불가(현재) | 공식 사이트 antigravity.google이 네트워크 허용 목록에 없음 |
 
 ## 폴더
 

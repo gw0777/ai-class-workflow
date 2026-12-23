@@ -22,7 +22,7 @@
         "read-only",
         "-"
       ],
-      "cwd": ".",
+      "cwd": "review_sandbox",
       "help_command": [
         "codex",
         "exec",
@@ -33,7 +33,7 @@
         "read-only",
         "--skip-git-repo-check"
       ],
-      "_확인": "codex exec·표준입력 '-'·--skip-git-repo-check(codex-rs/exec/src/cli.rs), --sandbox(codex-rs/utils/cli/src/shared_options.rs), read-only 값(sandbox_mode_cli_arg.rs) 모두 openai/codex 공식 소스에서 확인. 설치된 버전과 다를 수 있으므로 ping이 도움말로 다시 대조한다."
+      "_확인": "codex exec·표준입력 '-'·--skip-git-repo-check(codex-rs/exec/src/cli.rs), --sandbox(codex-rs/utils/cli/src/shared_options.rs), read-only 값(sandbox_mode_cli_arg.rs) 모두 openai/codex 공식 소스에서 확인. 설치된 버전과 다를 수 있으므로 ping이 도움말로 다시 대조한다. 실행 파일로도 확인: codex-cli 0.179.0의 `codex exec --help`에 --sandbox(read-only)·--skip-git-repo-check·표준입력 안내가 있음(2026-12-23)."
     }
   },
   "fallback": {
