@@ -20,6 +20,7 @@ Python 표준 라이브러리만 사용한다. 명세: loop-station/LOOP_CANON.m
     python3 loop-station/tools/loopcanon.py review <run_dir|run_id> --decision approve|revise \\
         --reviewer 이름 --note "검토 의견" [--lesson "스킬 메모리에 남길 교훈"]
     python3 loop-station/tools/loopcanon.py status <loop_id>
+    python3 loop-station/tools/loopcanon.py build
 """
 
 from __future__ import annotations
@@ -159,6 +160,11 @@ def parse_offset(text: str) -> timezone:
         raise LoopError(f"utc_offset 형식 오류: {text!r} (예: +09:00)")
     sign = 1 if text[0] == "+" else -1
     return timezone(sign * timedelta(hours=int(m.group(1)), minutes=int(m.group(2))))
+
+
+def loop_tz(spec: dict) -> timezone:
+    """루프의 시간대. 이력·상태·실행 메타의 시각은 모두 이 시간대로 남긴다."""
+    return parse_offset(spec["trigger"]["utc_offset"])
 
 
 def parse_time(text: str) -> datetime:
@@ -817,6 +823,7 @@ def start_run(
     paths: Paths, spec: dict, at: datetime, event: dict | None = None
 ) -> Path:
     """트리거를 확인하고 가드를 통과하면 실행 폴더를 만든다. 실행 폴더 경로를 돌려준다."""
+    at = at.astimezone(loop_tz(spec))
     mem = Memory(paths, spec["loop_id"])
     try:
         plan = plan_run(paths, spec, at, event)
@@ -893,8 +900,8 @@ def report_skeleton() -> dict:
 
 
 def merge_run(paths: Paths, run_dir: Path, at: datetime | None = None) -> dict:
-    at = at or _now()
     meta = _load_run(run_dir)
+    at = (at or _now()).astimezone(loop_tz(load_spec(paths, meta["loop_id"])))
     if meta["status"] != "running":
         raise LoopError(
             f"진행 중인 실행만 병합할 수 있습니다 (현재 {STATUS_LABELS[meta['status']]})"
@@ -1161,6 +1168,7 @@ def check_run(
             f"진행 중인 실행만 판정할 수 있습니다 (현재 {STATUS_LABELS[meta['status']]})"
         )
     spec = load_spec(paths, meta["loop_id"])
+    at = at.astimezone(loop_tz(spec))
     mem = Memory(paths, meta["loop_id"])
     record_path = record_path or (paths.records / f"{meta['run_id']}.json")
 
@@ -1222,6 +1230,7 @@ def review_run(
             f"사람 검토 대기 상태에서만 검토할 수 있습니다 (현재 {STATUS_LABELS[meta['status']]})"
         )
     spec = load_spec(paths, meta["loop_id"])
+    at = at.astimezone(loop_tz(spec))
     mem = Memory(paths, meta["loop_id"])
 
     reviewed_round = meta["round"]
@@ -1358,6 +1367,125 @@ def _cmd_simulate(paths: Paths, spec: dict, at: datetime, event: dict | None) ->
     return 0
 
 
+WEEKDAY_LABELS = dict(zip(WEEKDAYS, "월화수목금토일"))
+
+
+def describe_trigger(spec: dict) -> str:
+    trig = spec["trigger"]
+    if trig["type"] == "schedule":
+        days = "·".join(WEEKDAY_LABELS[d] for d in trig["weekdays"])
+        return f"시간 기반: 매주 {days} {trig['time']} ({trig['utc_offset']})"
+    return f"이벤트 기반: {trig['source']} · 키워드 {len(trig['any_keywords'])}개"
+
+
+def review_wait_days(state: dict, now: datetime) -> int | None:
+    """사람 검토 대기가 며칠째인지. 대기 중이 아니거나 시각을 모르면 None."""
+    if state.get("status") != "awaiting_review" or not state.get("updated_at"):
+        return None
+    try:
+        since = parse_time(state["updated_at"])
+    except LoopError:
+        return None
+    return max(0, (now - since).days)
+
+
+def list_runs(paths: Paths, loop_id: str) -> list[dict]:
+    runs = []
+    for meta_path in sorted((paths.runs / loop_id).glob("*/run.json"), reverse=True):
+        try:
+            runs.append(_load_run(meta_path.parent))
+        except LoopError:
+            runs.append({"run_id": meta_path.parent.name, "status": None, "round": "?"})
+    return runs
+
+
+def loop_overview(paths: Paths) -> list[dict]:
+    """대시보드용 루프별 요약. 현재 시각에 의존하지 않아 build가 멱등하다."""
+    rows = []
+    for spec in load_all_specs(paths):
+        mem = Memory(paths, spec["loop_id"])
+        rows.append(
+            {
+                "spec": spec,
+                "state": mem.state(),
+                "lessons": mem.lessons(),
+                "history": mem.read("history")[-5:],
+                "runs": list_runs(paths, spec["loop_id"]),
+            }
+        )
+    return rows
+
+
+def render_loops_page(overview: list[dict]) -> str:
+    e = loopstation._e
+    sections = []
+    for row in overview:
+        spec, state = row["spec"], row["state"]
+        status = STATUS_LABELS.get(state["status"], state["status"])
+        notice = ""
+        if state["status"] == "awaiting_review":
+            notice = (
+                f'<p class="sev-major">사람 검토 대기 중 (시작 {e(state.get("updated_at") or "—")}). '
+                "검토(review)를 기록해야 다음 실행이 시작됩니다.</p>"
+            )
+        run_rows = (
+            "".join(
+                f"<tr><td>{e(r['run_id'])}</td>"
+                f"<td>{e(STATUS_LABELS.get(r.get('status'), '손상'))}</td>"
+                f"<td>{e(r.get('round'))}</td><td>{e(r.get('started_at', '—'))}</td></tr>"
+                for r in row["runs"]
+            )
+            or '<tr><td colspan="4" class="muted">실행 없음</td></tr>'
+        )
+        hist_rows = (
+            "".join(
+                f"<tr><td>{e(h.get('at'))}</td><td>{e(h.get('event'))}</td>"
+                f"<td>{e(h.get('run_id') or '—')}</td></tr>"
+                for h in reversed(row["history"])
+            )
+            or '<tr><td colspan="3" class="muted">이력 없음</td></tr>'
+        )
+        lesson_items = (
+            "".join(
+                f"<li>{e(le['date'])} [{e(le['run_id'])}] {e(le['text'])}</li>"
+                for le in row["lessons"]
+            )
+            or '<li class="muted">아직 없음</li>'
+        )
+        sections.append(
+            f"""<h2>{e(spec["title"])} <span class="muted">({e(spec["loop_id"])})</span></h2>
+<div class="tiles">
+<div class="tile"><div class="num">{e(status)}</div><div class="lbl">상태</div></div>
+<div class="tile"><div class="num">{e(state.get("round", 0))}</div><div class="lbl">회전</div></div>
+<div class="tile"><div class="num">{len(row["runs"])}</div><div class="lbl">실행 수</div></div>
+<div class="tile"><div class="num">{len(row["lessons"])}</div><div class="lbl">스킬 메모리 교훈</div></div>
+</div>
+<p class="muted">{e(describe_trigger(spec))} · 검토자 {e(spec["human_review"]["reviewer"])}</p>
+{notice}
+<h3>실행</h3>
+<div class="tablewrap"><table><tr><th>run_id</th><th>상태</th><th>회전</th><th>시작</th></tr>{run_rows}</table></div>
+<h3>최근 이력</h3>
+<div class="tablewrap"><table><tr><th>시각</th><th>이벤트</th><th>run_id</th></tr>{hist_rows}</table></div>
+<h3>스킬 메모리 교훈</h3>
+<ul>{lesson_items}</ul>"""
+        )
+    body = (
+        '<p><a href="index.html">← 검수 대시보드</a></p>\n<h1>루프 정석 상태</h1>\n'
+        '<p class="muted">loopcanon.py build 로 생성. 루프별 상태·실행·이력·교훈.</p>\n'
+        + ("\n".join(sections) or '<p class="muted">루프 명세 없음</p>')
+    )
+    return loopstation._PAGE.substitute(
+        title="루프 정석 상태", css=loopstation._CSS, body=body
+    )
+
+
+def build_loops_page(paths: Paths) -> Path:
+    out = paths.root / "site" / "loops.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_loops_page(loop_overview(paths)), encoding="utf-8")
+    return out
+
+
 def _cmd_status(paths: Paths, loop_id: str) -> int:
     spec = load_spec(paths, loop_id)
     mem = Memory(paths, loop_id)
@@ -1366,6 +1494,11 @@ def _cmd_status(paths: Paths, loop_id: str) -> int:
     print(
         f"  상태: {STATUS_LABELS[state['status']]} · 실행 {state['run_id'] or '—'} · 회전 {state['round']}"
     )
+    days = review_wait_days(state, _now())
+    if days is not None:
+        print(
+            f"  검토 대기 {days}일째 — review로 승인/재작업을 기록해야 다음 실행이 시작됩니다"
+        )
     print(f"  스킬 메모리 교훈: {len(mem.lessons())}개")
     history = mem.read("history")
     for h in history[-5:]:
@@ -1410,6 +1543,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--lesson")
     p = sub.add_parser("status", help="루프 상태와 최근 이력")
     p.add_argument("loop_id")
+    sub.add_parser("build", help="루프 상태 페이지(site/loops.html) 생성")
 
     args = parser.parse_args(argv)
     paths = Paths(args.root.resolve())
@@ -1475,6 +1609,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "status":
             return _cmd_status(paths, args.loop_id)
+        if args.cmd == "build":
+            print(f"생성: {build_loops_page(paths)}")
+            return 0
     except LoopError as exc:
         print(f"[거부] {exc}", file=sys.stderr)
         return 1

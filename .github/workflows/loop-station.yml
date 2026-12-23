@@ -30,4 +30,5 @@ jobs:
       - name: 사이트 빌드 (멱등성 확인)
         run: |
           python loop-station/tools/loopstation.py build
+          python loop-station/tools/loopcanon.py build
           git diff --exit-code loop-station/site/

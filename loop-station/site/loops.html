@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루프 정석 상태</title>
+<style>
+:root { --bg:#ffffff; --fg:#1a1a1a; --muted:#5c5c5c; --line:#dcdcdc;
+  --card:#f6f6f6; --accent:#2456a6; --pass:#1c7a3d; --fail:#b32424;
+  --bar:#2456a6; --barbg:#e4e4e4; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16181c; --fg:#e8e8e8; --muted:#a0a0a0; --line:#3a3d44;
+    --card:#20232a; --accent:#7fa7e0; --pass:#54c078; --fail:#e06c6c;
+    --bar:#7fa7e0; --barbg:#33363d; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:2rem 1rem; background:var(--bg); color:var(--fg);
+  font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; line-height:1.6; }
+main { max-width:60rem; margin:0 auto; }
+h1 { font-size:1.5rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+a { color:var(--accent); }
+table { border-collapse:collapse; width:100%; margin:0.5rem 0; }
+th, td { border:1px solid var(--line); padding:0.4rem 0.6rem; text-align:left;
+  font-size:0.92rem; }
+th { background:var(--card); }
+.tablewrap { overflow-x:auto; }
+.tiles { display:flex; flex-wrap:wrap; gap:0.8rem; margin:1rem 0; }
+.tile { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:0.8rem 1.2rem; min-width:9rem; }
+.tile .num { font-size:1.6rem; font-weight:bold; }
+.tile .lbl { color:var(--muted); font-size:0.85rem; }
+.badge { display:inline-block; padding:0.1rem 0.55rem; border-radius:999px;
+  font-size:0.8rem; font-weight:bold; }
+.badge.pass { background:var(--pass); color:#fff; }
+.badge.fail { background:var(--fail); color:#fff; }
+.bar { background:var(--barbg); border-radius:4px; height:0.6rem; width:100%;
+  min-width:6rem; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--bar); }
+.muted { color:var(--muted); font-size:0.88rem; }
+.sev-critical { color:var(--fail); font-weight:bold; }
+.sev-major { color:var(--fail); }
+.sev-minor { color:var(--muted); }
+footer { margin-top:3rem; color:var(--muted); font-size:0.85rem; }
+
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← 검수 대시보드</a></p>
+<h1>루프 정석 상태</h1>
+<p class="muted">loopcanon.py build 로 생성. 루프별 상태·실행·이력·교훈.</p>
+<h2>특수체육 실습 문의 메일 우선 처리 <span class="muted">(practicum-inquiry-triage)</span></h2>
+<div class="tiles">
+<div class="tile"><div class="num">대기</div><div class="lbl">상태</div></div>
+<div class="tile"><div class="num">0</div><div class="lbl">회전</div></div>
+<div class="tile"><div class="num">0</div><div class="lbl">실행 수</div></div>
+<div class="tile"><div class="num">0</div><div class="lbl">스킬 메모리 교훈</div></div>
+</div>
+<p class="muted">이벤트 기반: email · 키워드 4개 · 검토자 실습 담당 교수</p>
+
+<h3>실행</h3>
+<div class="tablewrap"><table><tr><th>run_id</th><th>상태</th><th>회전</th><th>시작</th></tr><tr><td colspan="4" class="muted">실행 없음</td></tr></table></div>
+<h3>최근 이력</h3>
+<div class="tablewrap"><table><tr><th>시각</th><th>이벤트</th><th>run_id</th></tr><tr><td colspan="3" class="muted">이력 없음</td></tr></table></div>
+<h3>스킬 메모리 교훈</h3>
+<ul><li class="muted">아직 없음</li></ul>
+<h2>특수체육 주간 연구 다이제스트 <span class="muted">(weekly-special-pe-digest)</span></h2>
+<div class="tiles">
+<div class="tile"><div class="num">사람 검토 대기</div><div class="lbl">상태</div></div>
+<div class="tile"><div class="num">1</div><div class="lbl">회전</div></div>
+<div class="tile"><div class="num">1</div><div class="lbl">실행 수</div></div>
+<div class="tile"><div class="num">0</div><div class="lbl">스킬 메모리 교훈</div></div>
+</div>
+<p class="muted">시간 기반: 매주 금 09:00 (+09:00) · 검토자 특수체육 현장 교육실습 담당 교수</p>
+<p class="sev-major">사람 검토 대기 중 (시작 2026-11-27T00:03:44.478887+00:00). 검토(review)를 기록해야 다음 실행이 시작됩니다.</p>
+<h3>실행</h3>
+<div class="tablewrap"><table><tr><th>run_id</th><th>상태</th><th>회전</th><th>시작</th></tr><tr><td>20261127-090030-weekly-special-pe-digest</td><td>사람 검토 대기</td><td>1</td><td>2026-11-27T00:00:30.230033+00:00</td></tr></table></div>
+<h3>최근 이력</h3>
+<div class="tablewrap"><table><tr><th>시각</th><th>이벤트</th><th>run_id</th></tr><tr><td>2026-11-27T00:03:44.478887+00:00</td><td>checked_pass</td><td>20261127-090030-weekly-special-pe-digest</td></tr><tr><td>2026-11-27T00:01:47.953749+00:00</td><td>merged</td><td>20261127-090030-weekly-special-pe-digest</td></tr><tr><td>2026-11-27T00:00:30.230033+00:00</td><td>started</td><td>20261127-090030-weekly-special-pe-digest</td></tr></table></div>
+<h3>스킬 메모리 교훈</h3>
+<ul><li class="muted">아직 없음</li></ul>
+<footer>루프 스테이션 — 98점 게이트 품질 시스템 (loopstation.py build 로 생성됨)</footer>
+</main>
+</body>
+</html>

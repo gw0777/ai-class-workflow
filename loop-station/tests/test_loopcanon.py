@@ -807,6 +807,68 @@ class TestWildLearningModes(SandboxTestCase):
         self.assertEqual(mem.read("history")[-1]["event"], "blocked")
 
 
+class TestLoopTimeAndDashboard(SandboxTestCase):
+    """기록 시각의 루프 시간대 통일 · 검토 대기 일수 · 루프 상태 페이지."""
+
+    def run_to_review(self):
+        spec = self.spec(INQUIRY)
+        utc = datetime.fromisoformat("2026-11-20T00:15:00+00:00")  # = 09:15 KST
+        run_dir = loopcanon.start_run(self.paths, spec, utc, make_event())
+        self.write_workers(
+            run_dir, {"manual-searcher": {"findings": {"절차": "영역③"}}}
+        )
+        loopcanon.merge_run(self.paths, run_dir, at=utc)
+        self.write_report(run_dir)
+        loopcanon.check_run(self.paths, run_dir, at=utc)
+        return run_dir
+
+    def test_all_records_use_loop_offset(self):
+        run_dir = self.run_to_review()
+        mem = loopcanon.Memory(self.paths, INQUIRY)
+        stamps = [h["at"] for h in mem.read("history")]
+        stamps += [e["at"] for e in mem.read("evaluations")]
+        stamps += [mem.state()["updated_at"]]
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+        stamps += [meta["started_at"], meta["updated_at"]]
+        self.assertTrue(all(t.endswith("+09:00") for t in stamps), stamps)
+        self.assertEqual(run_dir.name, f"20261120-091500-{INQUIRY}")
+
+    def test_review_wait_days(self):
+        self.run_to_review()
+        state = loopcanon.Memory(self.paths, INQUIRY).state()
+        later = datetime.fromisoformat("2026-11-27T09:16:00+09:00")
+        self.assertEqual(loopcanon.review_wait_days(state, later), 7)
+        self.assertIsNone(loopcanon.review_wait_days({"status": "done"}, later))
+
+    def test_describe_trigger(self):
+        self.assertEqual(
+            loopcanon.describe_trigger(real_spec(DIGEST)),
+            "시간 기반: 매주 금 09:00 (+09:00)",
+        )
+        self.assertIn(
+            "이벤트 기반: email", loopcanon.describe_trigger(real_spec(INQUIRY))
+        )
+
+    def test_loops_page_shows_waiting_review_and_is_idempotent(self):
+        run_dir = self.run_to_review()
+        first = loopcanon.build_loops_page(self.paths).read_text(encoding="utf-8")
+        second = loopcanon.build_loops_page(self.paths).read_text(encoding="utf-8")
+        self.assertEqual(first, second)
+        self.assertIn("사람 검토 대기 중", first)
+        self.assertIn(run_dir.name, first)
+        self.assertIn("실행 없음", first)  # 아직 실행하지 않은 다이제스트 루프
+
+    def test_loops_page_escapes_lesson_text(self):
+        run_dir = self.run_to_review()
+        loopcanon.review_run(
+            self.paths, run_dir, decision="approve", reviewer="교수", note="승인",
+            lesson="<b>검색식</b>에 학교 조건", at=FRI_0920,
+        )  # fmt: skip
+        page = loopcanon.build_loops_page(self.paths).read_text(encoding="utf-8")
+        self.assertIn("&lt;b&gt;검색식&lt;/b&gt;", page)
+        self.assertNotIn("<b>검색식</b>", page)
+
+
 class TestCli(SandboxTestCase):
     def run_cli(self, *args):
         out, err = io.StringIO(), io.StringIO()
