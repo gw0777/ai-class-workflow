@@ -1,0 +1,1070 @@
+{
+  "schema_version": 1,
+  "run_id": "20261222-002838-modoo-mvp-team",
+  "created_at": "2026-12-22T00:28:38+09:00",
+  "type": "general",
+  "title": "「모두의 창업」 MVP 계획서 작성팀 — 팀장(클로드 코드) + 직원 2(코덱스·안티그래비티 CLI) 구성과 내선 전화 도구",
+  "rubric": "loop-station/rubrics/general.md",
+  "gate_threshold": 98,
+  "requirements_summary": "소유자 요청: \"너부터 실행해서 하나의 팀으로 나에게 구조화 한 뒤 보고해줘 주제는 모두의 창업 mvp 계획서 작성팀 실제화 이제 너가 주축으로 두개를 불러서 해봐\" + 참고 영상 대본(팀장 1 + 직원 2, 연결 3단계, 노하우 5가지, 확인 규칙, 안전 수칙). 창업지원 문서 기준(논리적 구성·실제 사용·창업지원단 수용 수준)과 금액 대조(단가×수량·합계·승인 품목)를 팀 규칙에 넣는다.",
+  "deliverables": [
+    {
+      "path": "modoo-mvp-team/CLAUDE.md",
+      "format": "markdown",
+      "description": "팀장 안내문 — 조직·한 바퀴 순서·통과 기준·5가지 규칙·확인 규칙·문서 기준·안전 수칙·보고 형식·종료 코드"
+    },
+    {
+      "path": "modoo-mvp-team/README.md",
+      "format": "markdown",
+      "description": "사람용 따라 하기 — 연결 3단계, 첫 한 바퀴, 확인 상태 표(공식 원문 9개 인용)"
+    },
+    {
+      "path": "modoo-mvp-team/team.json",
+      "format": "json",
+      "description": "직원 명부 — 코덱스 읽기 전용 실행, 안티그래비티 미확인(비활성), 대체 순서, 회전 상한"
+    },
+    {
+      "path": "modoo-mvp-team/tools/team.py",
+      "format": "python",
+      "description": "내선 전화 도구 — ping·dispatch·log-lead·check-sources·check-budget, 한도 메모·재확인, 작성자 자동 제외"
+    },
+    {
+      "path": "modoo-mvp-team/tests/test_team.py",
+      "format": "python",
+      "description": "단위 테스트(가짜 직원 스크립트로 호출·한도·판정·출처·금액 대조 검증)"
+    },
+    {
+      "path": "modoo-mvp-team/templates/brief.md",
+      "format": "markdown",
+      "description": "초안 지시서 양식 — 기준 자료 필수 칸, 금액표 형식, 출처 형식"
+    },
+    {
+      "path": "modoo-mvp-team/templates/review-brief.md",
+      "format": "markdown",
+      "description": "검수 지시서 양식 — 심사위원 관점 6개 기준, 등급, 통과/고침 한 단어"
+    }
+  ],
+  "iterations": [
+    {
+      "round": 1,
+      "total": 69,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 2,
+          "max": 5,
+          "comment": "코덱스 설치 명령·ChatGPT 로그인·agy 이동(2026-06-18)은 공식 README에서 직접 확인했다. 하지만 도구의 자동 판정이 실제 입력에서 틀린다. 직접 실행해 보니 소계 행을 두 번 더하고, 표 여러 개를 합계 하나로 대조하고, '2명×6개월' 같은 수량을 잘못 읽고, 합계 열이 있는 지표표를 예산표로 봤다. 본문에 있는 '## 결론 및 기대효과'를 결론으로 뽑기도 했다"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "팀장, 직원 1·2, 통과/고침, 한도 메모장이라는 용어가 문서 전체에서 같다. `lead`의 두 가지 뜻(팀장 직접 / 새 창)도 team.json:25에 풀이돼 있다"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 2,
+          "max": 5,
+          "comment": "검수 양식은 팀장에게 초안 본문 전체를 붙여 넣으라고 한다. 이것은 '팀장은 결론만 읽는다', '긴 자료는 직접 읽지 않는다'는 규칙과 정면으로 부딪친다"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 5,
+          "max": 5,
+          "comment": "6개 파일을 모두 읽었지만 철자 오류는 찾지 못했다"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 2,
+          "max": 5,
+          "comment": "한 바퀴 순서와 종료 코드 흐름은 명확하다. 그런데 9절은 98점 게이트(루브릭 채점, 최대 5회전)를 따른다고 하고, 2절과 team.json은 최대 3회전에 통과/고침 한 단어로 끝낸다. 종료 기준이 두 개다"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 2,
+          "max": 5,
+          "comment": "R1~R10은 반영됐다. R11의 '안티그래비티 데이터 제공 끄기'는 CLAUDE.md 6절에도 README에도 없다"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 2,
+          "max": 5,
+          "comment": "팀 폴더가 상위 저장소에 묶여 있다. 이 폴더를 열면 상위 CLAUDE.md(특수체육 실습, n8n ID, 브랜치)가 함께 읽힌다(Claude Code 공식 문서로 확인). 9절은 ../agent.md에 기댄다"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md 약 110줄, README 약 120줄이다. 종료 코드 표가 조금 겹치는 것 말고는 군더더기가 없다"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "문장이 짧은 평서문이고, 영상의 비유(내선 전화, 한도 메모장)를 그대로 써서 한 번에 이해된다"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 4,
+          "max": 5,
+          "comment": "비개발자에게 JSON 키를 직접 고치라고 안내한다(README:56). 클로드에게 맡길 한 줄 요청문이 없다"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 4,
+          "max": 5,
+          "comment": "'지금 연결된 직원 0명, 실제로 돌린 한 바퀴 0회'라는 사실이 README 맨 아래 표의 마지막 줄에만 있다. 첫머리는 이미 돌아가는 구조처럼 쓰여 있다"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 1,
+          "max": 5,
+          "comment": "한도 테스트는 실제 코덱스 문구가 아니라 지어낸 'Try again in 2 hours' 형식으로 통과한다. 실제 형식인 'Try again at <시각>'은 항상 기본 5시간으로 처리된다. `--sandbox read-only`는 열리는 공식 소스로 확인할 수 있는데도 '미확인'으로 남겨 뒀다"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "절 번호, 표 머리, 코드 블록, 명령 표기가 일관된다"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계·명령·확인 상태 표가 구조를 이해하는 데 도움이 된다"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 4,
+          "max": 5,
+          "comment": "코드 뒤에 조사를 띄어 쓴 곳이 3군데 있다"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "Markdown, JSON, 표준 라이브러리 Python의 관례를 지킨다. work/와 status/가 git에서 빠지는 것도 확인했다"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 2,
+          "max": 5,
+          "comment": "테스트 22개는 모두 통과했다. 하지만 README의 첫 한 바퀴 명령은 현재 설정(agy 꺼짐)에서 없는 파일을 가리켜 트레이스백(종료 코드 1)이 난다. 적힌 대로 `--exclude agy`를 쓰면 코덱스가 자기 초안을 검수한다"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "명부, 대체 순서, 양식이 team.json과 템플릿으로 분리돼 있어 직원 추가나 순서 변경이 설정만으로 된다"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 2,
+          "max": 5,
+          "comment": "'두 개를 불러서 해봐'(R13)에 미달한다. 코덱스는 설치돼 있지 않고 agy는 command가 null이라 실제 전화 성공이 0건이다. 초안 직원은 부를 방법 자체가 없다. 이 사실을 숨기지 않고 밝힌 점은 인정한다"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 2,
+          "max": 5,
+          "comment": "창업지원사업 맥락이 부족하다. 지시서와 검수 양식에 공고문·집행지침·지원 상한을 넣을 칸이 없다. PDF/HWP 공고문은 주소 확인 도구가 읽지 못해 '문구 없음'으로 나오고, 결국 근거를 빼게 만든다. '승인 품목 대조'는 입력할 곳도 도구도 없다"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:527, :535, :543-546, :551-556, :207-208",
+          "reason": "[사실/내용 정확성] 직접 실행해서 확인했다. ① '소계' 행이 항목으로 잡혀 두 번 더해진다(항목 합 5,000,000 ≠ 합계 3,000,000). ② 표가 둘이면 표마다 있는 합계를 전체 항목 합과 비교해 둘 다 불일치가 된다. ③ '산출근거' 열 양식과 '2명×6개월' 수량을 오판한다. ④ 합계 열이 있는 KPI 표를 예산표로 처리한다. ⑤ 결론 추출이 처음 나오는 '결론' 제목을 잡아 본문의 '## 결론 및 기대효과'를 읽는다. 결국 맞는 예산이 종료 코드 8로 되돌아간다",
+          "fix_directive": "소계 행은 항목에서 빼고, 합계는 표마다 따로 대조하라. 복합 수량과 산출근거 양식은 계산하거나 '사람 확인'으로 분류하라. 금액 열이 없는 표는 예산표에서 빼고, 결론은 마지막 결론 절을 기준으로 뽑아라. 경우마다 테스트를 추가하라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "templates/review-brief.md:20 ↔ CLAUDE.md:14, :35",
+          "reason": "[내부 일관성] 검수 지시서를 만들려면 팀장이 초안 본문 전체를 붙여 넣어야 한다. '팀장은 결론만 읽는다', '긴 자료 직접 읽기 금지'와 충돌하고, 영상이 경고한 '제일 비싼 사람에게 복사를 시키는' 구조가 된다",
+          "fix_directive": "검수 직원이 답 파일 경로를 직접 읽게 하거나 도구가 기계적으로 묶게 바꿔라. 팀장이 본문을 읽지 않는 절차를 CLAUDE.md 2절에 적어라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "CLAUDE.md:98-101 ↔ CLAUDE.md:30, team.json:29, templates/review-brief.md:26-30, ../agent.md:51",
+          "reason": "[논리적 구조] 9절은 98점 게이트(루브릭 채점, 최대 5회전)를 따른다고 한다. 하지만 검수 양식에는 채점이 없고, 회전 상한은 3이다. 코덱스의 '통과'가 곧 최종인지 알 수 없다",
+          "fix_directive": "종료 기준을 하나로 정하라. 98점 게이트를 유지하려면 검수 양식에 루브릭 채점을 넣고, 아니면 9절이 적용되는 범위를 좁혀라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "CLAUDE.md:70-76, README.md:28-56",
+          "reason": "[요구사항 전부 반영] R11의 '안티그래비티 설정에서 데이터 제공 끄기'가 빠져 있다. 공개 전 창업 아이디어 원문이 직원에게 넘어가므로 꼭 필요한 항목이다",
+          "fix_directive": "안전 수칙과 2단계(설치·로그인)에 넣고, 확인 상태 표에 공식 근거를 확인했는지 적어라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "README.md:32, CLAUDE.md:100",
+          "reason": "[자체 완결성] 저장소 안의 하위 폴더를 열라고 안내한다. Claude Code는 상위 폴더의 CLAUDE.md까지 읽는다. 근거: https://code.claude.com/docs/en/memory — \"Across the directory tree, content is ordered from the highest directory down to your working directory\". 그래서 특수체육 실습 프로젝트의 지침, n8n ID, 브랜치 지침이 팀장에게 섞인다. 다른 프로젝트 파일이 많은 폴더라 R11의 '중요한 파일 없는 새 폴더'와도 어긋난다",
+          "fix_directive": "팀 폴더를 저장소 밖 빈 폴더에서 쓰는 절차로 바꾸거나, 상위 지침이 섞인다는 점과 피하는 방법을 적어라. ../agent.md에 기대는 부분은 팀 폴더 안으로 옮겨라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:51-55, tests/test_team.py:62, tools/team.py:46-49, :186",
+          "reason": "[예시·근거] 코덱스의 실제 한도 문구는 공식 소스 codex-rs/protocol/src/error.rs:1039, :1048 기준으로 \" Try again at {formatted}.\"이다. 시각 형식은 \"%-I:%M %p\" 또는 \"%b %-d{suffix}, %Y %-I:%M %p\"이다. 도구의 정규식은 'in N hours/minutes'만 읽어서 실제로는 늘 기본 5시간이 메모된다. 테스트는 지어낸 형식이라 문제를 잡지 못한다. 그리고 '한도'라는 말이 키워드라서, 600자 미만인 정상 초안(예: '정부지원금 한도 … [확인 필요]')도 한도 걸림으로 잘못 분류된다(직접 실행해 확인)",
+          "fix_directive": "공식 형식(절대 시각, 날짜 포함)을 읽도록 바꾸고, 테스트 문구를 공식 소스 문구로 바꿔라. 창업 서류에 흔히 나오는 '한도'는 오류 종료일 때만 한도 판정에 쓰게 하라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "README.md:68-71 ↔ team.json:7-8, tools/team.py:251, :607",
+          "reason": "[즉시 사용 가능성] 지금 설정에서는 agy가 꺼져 있어 초안이 코덱스로 넘어간다. 그런데 README 예시는 draft_r1_agy.md를 가리켜 트레이스백(종료 코드 1, 표에 없는 코드)이 나고, `--exclude agy`를 그대로 쓰면 코덱스가 자기 초안을 검수한다(R5 위반). 도구도 초안을 쓴 직원을 자동으로 빼지 않는다",
+          "fix_directive": "검수를 보낼 때 log.jsonl에 기록된 초안 작성자를 자동으로 빼게 하라. 예시의 파일명은 도구 출력에서 받아 쓰게 하라. 파일이 없을 때는 사용법 오류 코드로 끝나게 하라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "team.json:7-8, status/STATUS.md, README.md:3, :62",
+          "reason": "[목적 부합] R13 '실제화'에 미달한다. 코덱스는 '미설치', agy는 '설정 필요'(command null)라서 '안녕' 응답을 실제로 받은 직원이 0명이다. 그런데 첫 한 바퀴 요청문은 안티그래비티에게 시키는 것을 기본 경로로 안내한다",
+          "fix_directive": "사용자 PC에서 두 직원의 '안녕' 응답(연결 기록 줄)을 받는 것을 완료 조건으로 적어라. agy 호출 명령을 확인하는 절차도 넣어라. 그 전까지는 '구성 완료, 실제 연결 미완'으로 보고하라"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "templates/brief.md:11-20, templates/review-brief.md:9-20, tools/team.py:418-423, CLAUDE.md:67-68",
+          "reason": "[맥락 적합성] ③ '창업지원단이 수용할 수 있는 수준'을 판단할 공고문·집행지침·지원 상한·승인 품목 목록을 넣을 칸이 두 양식 모두에 없다. 검수자는 기준 없이 판정하게 된다. 공고문은 보통 PDF/HWP인데 주소 확인 도구는 이를 텍스트로 풀어 읽어서 '문구 없음'(종료 코드 7)이 나오고, '근거 빼기'로 이어진다. '승인 품목과의 일치'는 문서에만 있고 입력할 곳도 도구도 없다",
+          "fix_directive": "두 양식에 공고와 상한을 넣는 필수 칸을 두라. PDF/HWP 근거는 '사람 확인'으로 분류하는 규칙을 넣어라. 승인 품목 대조는 도구로 만들거나 팀장의 수동 체크 항목으로 정하라"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:55-56",
+          "reason": "[대상 적합성] 비개발자에게 `agy.command`와 `enabled` 값을 직접 고치라고 안내한다. 이 값을 채울 때 자동 승인 계열 옵션을 넣지 말라는 주의(안전 수칙 1)도 없다",
+          "fix_directive": "클로드에게 맡기는 한 줄 요청문으로 바꾸고, 자동 승인 옵션 금지 주의를 함께 적어라"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:105 (첫머리 README.md:3과 대비)",
+          "reason": "[정보 위계] 현재 직원 연결 상태가 문서 맨 끝 표의 마지막 줄에만 있다",
+          "fix_directive": "현재 상태와 남은 일을 README 첫머리로 올려라"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:101, team.json:21",
+          "reason": "[예시·근거] `codex exec --sandbox read-only`는 열리는 공식 소스로 확인된다. raw.githubusercontent.com/openai/codex/main/codex-rs/utils/cli/src/shared_options.rs의 `#[arg(long = \"sandbox\", short = 's')]`, sandbox_mode_cli_arg.rs의 `ReadOnly`(kebab-case), 그리고 exec/src/cli.rs가 ExecSharedCliOptions로 이 옵션을 펼친다. 그런데 '공식 문서가 열리지 않아 미확인'으로 남겨 뒀다",
+          "fix_directive": "확인 상태와 `_확인` 메모를 공식 소스 근거로 갱신하라"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:21, CLAUDE.md:26, README.md:44",
+          "reason": "[한국어 어문 규범] 코드나 주소 뒤에 조사(에, 으로, 의)를 띄어 썼다",
+          "fix_directive": "조사를 앞말에 붙여 써라"
+        }
+      ],
+      "verdict": "revise"
+    },
+    {
+      "round": 2,
+      "total": 84,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 2,
+          "max": 5,
+          "comment": "README 출처 7개를 /tmp 복사본으로 `check-sources` 해 보니 모두 '확인됨'이었다. codex README·cli.rs·error.rs와 gemini-cli README, code.claude.com memory 문서도 직접 열어 대조했다. 그런데 `check-budget`이 흔한 창업지원사업 예산표를 통째로 건너뛰고 \"통과\"를 낸다(A)."
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "'승인(허용) 비목 목록', '승인 품목', `승인품목.txt`가 섞여 있다. 도구는 첫 열만 대조해서 오판한다(E)."
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 2,
+          "max": 5,
+          "comment": "CLAUDE.md 6절은 \"모든 지시서와 검수에\" 기준 자료 세 가지를 넣으라고 하는데 검수 양식에 두 가지가 빠졌다(C). '마지막 줄 한 단어' 규칙과 도구의 '마지막 3줄·판정: 허용'도 어긋난다(G)."
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 4,
+          "max": 5,
+          "comment": "'따라하기'는 '따라 하기'로 띄어야 한다(J). 다른 오탈자는 찾지 못했다."
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md는 조직 → 한 바퀴 → 통과 기준 → 규칙 → 확인 → 문서 기준 → 안전 → 보고 → 종료 코드 순이다. README는 상태 → 조직도 → 3단계 → 첫 한 바퀴 → 도구 → 확인 상태 순이다. 흐름이 자연스럽다."
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 4,
+          "max": 5,
+          "comment": "R1~R13 모두 문서나 도구에 대응하는 곳이 있다. 그러나 R5 '쓴 사람을 모르는 검수'가 첨부 머리말 때문에 깨진다(F)."
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "상위 폴더 의존이 없다. /tmp 복사본에서 테스트 37개가 통과했고 ping과 status가 작동했다."
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md 112줄, README 136줄이다. 반복이 적고 목적에 맞는 분량이다."
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "문장이 짧은 지시형이라 한 번에 읽힌다."
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "사용자는 한 줄 요청만 쓰고 명령은 클로드가 실행하는 구조라 비개발자에게 맞다."
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "현재 상태와 완료 조건이 맨 위에 있다."
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 5,
+          "max": 5,
+          "comment": "확인 상태 표의 모든 '확인' 행에 주소와 원문 문구가 붙어 있다. 미확인 항목은 미확인이라고 적었다."
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "절 번호, 표, 종료 코드 표기가 일관된다."
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계·파일 표가 이해를 돕는다."
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "문체(-다체)가 일관되고, 조사 띄어쓰기를 점검해 문제가 없었다."
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "마크다운 관례(코드 블록, 표, 상대 링크)를 지킨다."
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 2,
+          "max": 5,
+          "comment": "코덱스 오류를 한도로 오분류하고, 오류 메모도 쓸모가 없다(B). 도구 종료 코드도 실제 상태를 못 보여 준다(H)."
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "team.json의 fallback·직원 명부와 양식 두 개로 확장하기 쉽다."
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 4,
+          "max": 5,
+          "comment": "agy에 비대화식 실행이 없을 때의 대안이 없고, 표준입력 확인 항목도 없다(I)."
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 2,
+          "max": 5,
+          "comment": "운영체제 안내가 맥뿐이다. 윈도우에서 npm으로 설치한 codex는 도구가 '미설치'로 볼 가능성이 크다(D)."
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:679-690, 748-753, 838",
+          "reason": "**A.** 머리글에 '금액'이나 '단가'가 없는 표는 통째로 건너뛴다. 읽은 줄이 0이어도 종료 코드 0과 \"금액 대조: 통과\"를 낸다.",
+          "fix_directive": "지적 내용대로 수정"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:53-57, 185-201, 229-230",
+          "reason": "**B.** codex exec는 공식 소스(codex-rs/exec/src/event_processor_with_human_output.rs `print_config_summary`)상 stderr에 'OpenAI Codex v…' 머리말과 `user` + 프롬프트 원문을 찍는다.",
+          "fix_directive": "지적 내용대로 수정"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "templates/review-brief.md:9-13 ↔ CLAUDE.md:68-74",
+          "reason": "**C.** 6절은 \"모든 지시서와 검수에\" ①계획서 양식(목차), ②사업 기간·투입 인력·예산, ③공고·상한·승인 목록을 넣으라고 한다. 그런데 검수 양식의 '판단 기준 자료'에는 양식(목차)과 기간·인력 칸이 없다. 검수자는 ①과 ②를 기준 자료 없이 판정하게 된다.",
+          "fix_directive": "수정 지시: 검수 양식에 `계획서 양식(목차): {{첨부: briefs/양식.md}}` 칸과 `사업 기간 · 투입 인력` 칸을 초안 지시서와 같은 이름으로 넣는다."
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "README.md:37-38, team.json:17-24, tools/team.py:212-224",
+          "reason": "**D.** 복사와 실행 안내가 맥(`cp -R`, '맥 터미널')뿐이다. 윈도우에서 README 1순위 방법인 `npm install -g @openai/codex`로 깔면 실행 파일이 `codex.cmd`다. shell 없이 부르는 `subprocess.run([\"codex\", …])`는 PATH에서 `.exe`만 찾으므로 FileNotFoundError가 나고 '미설치'로 표시될 가능성이 크다. 파이썬과 윈도우의 알려진 동작이지만 이 환경에서는 재현하지 못했다. 영상 화자도 윈도우 사용자다.",
+          "fix_directive": "수정 지시: `shutil.which`로 실제 경로(`.cmd` 포함)를 찾아 실행한다. README에 윈도우 복사·실행 한 줄을 넣거나 '맥 전용'이라고 밝힌다."
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:23,74,76,81 · README.md:70,80,97 · templates/brief.md:22 · tools/team.py:648-654, 732-733",
+          "reason": "**E.** '승인(허용) 비목'과 '승인 품목'이 섞여 있다. 도구는 표의 첫 열만 대조해서 오판한다.",
+          "fix_directive": "지적 내용대로 수정"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:45 ↔ tools/team.py:79, 237-244",
+          "reason": "**G.** 규칙은 \"마지막 줄에 한 단어\"인데, 도구는 마지막 3줄 안의 `판정: 통과`나 `최종 판정：고침.`도 받아들인다. 재현: \"통과\\n## 참고\\n추가 의견 있음\"이 통과로 처리된다.",
+          "fix_directive": "수정 지시: 비어 있지 않은 마지막 줄의 단어 하나만 허용하거나, 문서를 도구 동작에 맞춘다."
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:411-424 · templates/review-brief.md:3, 28",
+          "reason": "**F.** 첨부로 붙는 답 파일 머리말에 '직원: `agy` (안티그래비티 CLI (제미나이))', 지시서 경로, 연결 기록이 그대로 들어간다. \"쓴 사람도 모른다\"는 검수 전제가 깨진다.",
+          "fix_directive": "수정 지시: 첨부를 펼칠 때 답 파일의 `---` 위 머리말을 떼고 본문만 보낸다."
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:498-501, 891, 324-331",
+          "reason": "**H.** 도구 신호가 실제 상태를 못 보여 준다.",
+          "fix_directive": "지적 내용대로 수정"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:61, 119 · team.json:4-11",
+          "reason": "**I.** Gemini CLI 공식 README는 `agy`를 \"Interactive multi-agent coding terminal\"로 적는다. 에이전트용 비대화식 도구로는 `gemini-api`를 따로 안내한다(\"Gives agents (`agy`, Claude Code, Codex) … direct commands\"). 그런데 agy에 한 줄 실행이 없을 때의 대안이 없다. 도구는 지시서를 표준입력으로만 넘기는데, 3단계에 표준입력을 읽는지 확인하는 항목도 없다.",
+          "fix_directive": "수정 지시: 3단계 확인 항목에 '표준입력으로 지시를 받는지'를 넣는다. 안 될 때의 대안을 한 줄 적는다(예: API 키가 필요한 gemini-api, 키는 채팅에 쓰지 않음; 또는 코덱스 1명 운영)."
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:4 · README.md:33 · tools/team.py:4",
+          "reason": "**J.** '따라하기'는 두 본용언이라 '따라 하기'로 띄어 쓴다.",
+          "fix_directive": "수정 지시: 세 곳을 '따라 하기'로 고친다."
+        }
+      ],
+      "verdict": "revise"
+    },
+    {
+      "round": 3,
+      "total": 88,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 2,
+          "max": 5,
+          "comment": "확인 상태 표의 주소 9개를 도구로 다시 열어 모두 '확인됨'(raw 소스, code.claude.com). 데스크톱 앱의 Local 선택과 폴더 선택도 공식 문서와 맞음. 그러나 check-budget과 초안 양식이 '지원 상한'을 자부담까지 더한 총사업비와 비교함(중대)"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "문서 용어는 '승인 품목'으로 통일됨. 하지만 양식 표의 열 이름은 '비목'이고 도구도 '비목' 열을 먼저 대조해서 품목 목록과 엇갈림(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "종료 코드 0–8, 최대 3회전, 대체 순서가 CLAUDE.md·README·team.json·코드에서 일치함. 다만 CLAUDE.md 2절이 다른 절을 가리키는 번호 두 곳이 틀림(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 5,
+          "max": 5,
+          "comment": "'따라 하기'로 고쳐짐. 맞춤법·띄어쓰기 오류는 못 찾음. 명령 자리표시 `<답파일>`·`<작업폴더>`를 붙여 쓴 것은 코드 관례로 봄"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "README는 현재 상태 → 조직도 → 1~3단계 → 첫 한 바퀴 → 도구 → 확인 상태 순서임. CLAUDE.md는 조직 → 순서 → 통과 기준 → 규칙 → 확인 → 금액 → 안전 → 보고 → 종료 코드로 끊김 없이 이어짐"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 4,
+          "max": 5,
+          "comment": "R1~R13이 모두 자리를 가짐. 다만 R10(두 번까지 다시 보냄)이 판정 없음 재전송이나 `--round` 직접 지정에서 어긋남(경미, H)"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "설치, 로그인, 전화 확인, 첫 바퀴, 종료 코드별 대처가 모두 문서 안에 있음. 확인하지 못한 항목은 '미확인'으로 솔직하게 표시함"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md 113줄, README 145줄. 같은 말 반복이나 건너뛸 문단을 못 찾음"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "한 문장에 한 규칙을 짧은 평서문으로 씀"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 4,
+          "max": 5,
+          "comment": "비개발자가 그대로 붙여 쓸 수 있는 요청 문구가 좋음. 하지만 코덱스 설치 표가 Node.js나 Homebrew가 먼저 있어야 하는 npm·brew만 싣고, 공식 README가 처음 안내하는 설치 스크립트는 빠짐(경미)"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "맨 위에 '실제 연결 0/2'와 완료 조건을 먼저 밝힘"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 4,
+          "max": 5,
+          "comment": "확인 상태 표가 주소와 그 안의 문구를 붙여 근거를 댐. 다만 README 72줄 'gemini-api는 요금이 따로 든다'는 출처 없는 단정이고, 공식 원문에는 Free Tier가 있음(경미)"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "절 번호 1–9, 표 머리글, 코드 블록 형식이 일관됨"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도, 단계·파일 표, 종료 코드별 다음 행동 표가 이해를 도움"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "'-한다' 문체가 일관되고 규범 오류를 못 찾음"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "마크다운·JSON·표준 라이브러리 파이썬 관례를 지킴. 단위 테스트 47개 통과"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 4,
+          "max": 5,
+          "comment": "도구와 테스트는 바로 돎. 하지만 빈 폴더를 먼저 만들고 복사하면 폴더가 한 단계 더 들어가고, 테스트 명령은 복사한 폴더에서 ImportError가 남(경미)"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "team.json 명부와 fallback, 양식 두 개, `{{첨부}}` 덕분에 다른 장이나 다른 사업에도 그대로 쓸 수 있음"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 2,
+          "max": 5,
+          "comment": "핵심 목적인 '금액 꼼꼼히'에서 '1억 5,000만원'을 1억으로 읽어 상한 초과를 '통과'시킴. 읽지 못한 `--cap`은 경고 없이 버림(중대)"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "자동 승인 금지, 새 폴더, 비밀번호 금지, 데이터 제공 끄기, work/·status/ git 제외, 창업지원 3기준이 사용 맥락에 맞음"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:888, templates/brief.md:37",
+          "reason": "'지원 상한'을 정부지원사업비가 아니라 자부담까지 더한 총사업비(합계 열)와 비교함. 정부지원이 상한과 같고 자부담이 붙은 정상 예산을 '상한 초과'로 막음. 재현: 정부지원 50,000,000·자부담 15,000,000·합계 65,000,000 표에 `check-budget --cap 5000만`을 돌리면 '1행 표의 항목 합 65,000,000 > 상한 50,000,000', exit 8",
+          "fix_directive": "정부지원·지원금 열이 있으면 그 열의 합을 상한과 비교하고, 구성 열이 없을 때만 금액 열을 씀. 양식 문구도 '정부지원 합계는 지원 상한을 넘지 않는다'로 바꿈"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:699, tools/team.py:973",
+          "reason": "parse_money가 앞부분만 읽고 나머지를 말없이 버려 억·만 혼합 금액이 틀린 값으로 '통과'됨. 재현: '1억 5,000만원' 1줄 표에 `--cap 120,000,000`을 주면 '항목 합 100,000,000원 · 금액 대조: 통과', exit 0(실제 150,000,000 > 상한). `--cap \"1억 5천만원\"`은 100,000,000, `--cap 오천만원`은 상한 없이 exit 0, `70%`는 100원, '1,500,000원×6개월 + 500,000원'은 9,000,000으로 읽힘",
+          "fix_directive": "칸 전체를 끝까지 읽고(억·천만·만 합산), 읽지 못한 칸과 `--cap`은 exit 2나 6으로 알림. %·덧셈이 든 칸은 사람 확인으로 보냄. 각 경우에 테스트 추가"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:25, CLAUDE.md:33",
+          "reason": "절 참조가 틀림. check-sources·check-budget을 '(4절)'이라 했지만 실제로는 5절·6절, log-lead를 '(5절)'이라 했지만 실제로는 4절 5항·9절. 재현: `grep -n \"(4절)\\|(5절)\" CLAUDE.md`를 절 제목과 대조",
+          "fix_directive": "번호를 바로잡음"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:388, CLAUDE.md:31",
+          "reason": "회전 세기가 R10과 어긋남. `--round`를 직접 주면 log.jsonl을 무시하고, 판정 없음(exit 4) 재전송도 1회전으로 셈. 재현: 스텁으로 초안1 → 검수(판정 없음) → 재전송 검수(고침) → 초안2 → 검수(고침) → 초안3 → 검수 순서면 마지막에 exit 5",
+          "fix_directive": "회전은 max(로그, --round)로 정하고, 판정 없음 재전송은 같은 회전으로 기록함. CLAUDE.md의 `--round 2/3` 안내는 지움"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:809, templates/brief.md:36",
+          "reason": "'승인 품목' 목록을 '비목' 열과 대조함. 재현: `| 비목 | 품목 | 단가 | 수량 | 금액 |` 표에 `| 재료비 | 노트북 | 2,000,000 | 1 | 2,000,000 |`, 승인 목록 '노트북'이면 '재료비: 승인 품목 목록에 없음', exit 8",
+          "fix_directive": "품목 열을 먼저 대조하고 양식에 비목·품목 구분을 명시함"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:37–39, README.md:110",
+          "reason": "복사 이후 경로 안내가 어긋남. 재현: 빈 폴더를 먼저 만들고 `cp -R`하면 AI팀/modoo-mvp-team이 생겨 CLAUDE.md가 루트에 없음. 복사한 폴더에서 `python3 -m unittest discover -s modoo-mvp-team/tests`는 ImportError",
+          "fix_directive": "'AI팀 폴더는 미리 만들지 않는다'를 명시하고 테스트 명령을 `-s tests`로 바꿈"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:52",
+          "reason": "코덱스 공식 README가 처음 안내하는 설치 방법(install.sh·PowerShell)이 빠지고, npm·brew의 선행 조건(Node.js·Homebrew) 안내가 없음. 재현: raw codex README 16–27줄·38–48줄",
+          "fix_directive": "공식 첫 안내를 먼저 싣고 npm·brew에 선행 조건을 적음"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "README.md:72",
+          "reason": "'gemini-api: 요금이 따로 든다'를 출처 없이 단정함. 공식 gemini-api-cli README 87줄은 Free Tier(gemini-4-hydrogen)가 있고 기본 모델만 유료 키가 필요하다고 함",
+          "fix_directive": "'기본 모델은 유료 키, 무료 등급은 제한 모델'로 고치고 확인 상태 표에 출처를 추가함"
+        }
+      ],
+      "verdict": "revise"
+    },
+    {
+      "round": 4,
+      "total": 91,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 5,
+          "max": 5,
+          "comment": "README 확인 상태 표의 출처 10행을 check-sources로 다시 열어 모두 확인됨. codex 0.179.0 도움말의 --device-auth, --sandbox read-only, --skip-git-repo-check, 표준입력 실재"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "팀장/직원·초안/검수·통과/고침, 종료 코드 0~8이 CLAUDE.md·README·team.py에서 같음"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "CLAUDE.md 7절 2항 '빈 폴더로 복사'와 README '미리 만들지 않는다'가 어긋남(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 5,
+          "max": 5,
+          "comment": "검수 대상 7개 파일에서 맞춤법·띄어쓰기 오류를 찾지 못함"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md·README 모두 흐름이 자연스러움"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 2,
+          "max": 5,
+          "comment": "R12 '합계 꼼꼼히' 누락: 합계 줄에서 합계 열만 대조하고 정부지원·자부담 열의 세로 합과 줄 안의 구성 합은 검사하지 않아 틀린 합계 줄이 통과(중대)"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "README만 보고 설치·로그인·ping·첫 한 바퀴를 따라갈 수 있음"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "목적에 비해 넘치거나 모자라지 않음"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "짧은 평서문과 명령 예시"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "비개발자가 그대로 붙여 넣을 수 있는 인용 블록 안내"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "README 맨 위에 현재 상태와 완료 조건"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 5,
+          "max": 5,
+          "comment": "주장마다 공식 주소와 원문 문구, 미확인은 미확인으로 밝힘"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "표·번호·코드 블록 체계가 같음"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계별 파일 표"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "'-다' 체 일관"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "Markdown·JSON·Python 관례, 테스트 55개 통과"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 4,
+          "max": 5,
+          "comment": "숫자 확인표가 '1억 5,000만원'을 '5,000만원'으로, '6개월'을 '6개'로 잘못 표시(경미)"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "team.json의 fallback과 명령만 바꾸면 구성 변경 가능"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 2,
+          "max": 5,
+          "comment": "상한을 표마다 따로 비교해, 예산표가 여러 개이고 정부지원 합계가 상한을 넘어도 통과(중대)"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 4,
+          "max": 5,
+          "comment": "첨부 이름으로 작성자를 가리면서 코덱스 작업 폴더는 log.jsonl·초안 답 파일이 있는 작업 폴더 전체(경미)"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:864-874",
+          "reason": "합계·소계 줄은 합계(금액) 열만 항목 합과 비교하고 정부지원·자부담 열의 세로 합과 그 줄의 구성 합은 검사하지 않음. 재현: 합계 줄 정부지원 45,000,000·자부담 15,000,000·합계 65,000,000(실제 정부지원 합 50,000,000)에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "합계·소계 줄의 구성 열마다 위 항목들의 열 합과 대조하고, 그 줄에도 구성 열 합=합계 검사를 적용, 테스트 추가"
+        },
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:909-920",
+          "reason": "상한을 표마다 비교하고 여러 예산표의 정부지원 합을 더하지 않음. 재현: 1·2단계 표 정부지원 30,000,000씩(합 60,000,000)에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "예산표가 2개 이상이면 전체 정부지원 합도 상한과 비교하고 기준을 CLAUDE.md 6절에 밝힘"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:570-573",
+          "reason": "NUM_RE가 '1억 5,000만원'에서 '5,000만원'만, '6개월'을 '6개'로 잡음",
+          "fix_directive": "복합 금액은 한 덩어리로, 단위는 긴 것부터"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "CLAUDE.md:91",
+          "reason": "'저장소 밖의 빈 폴더로 복사'가 README '미리 만들지 않는다'와 어긋남",
+          "fix_directive": "'새 이름으로 복사(폴더를 미리 만들지 않음)'로 맞춤"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "team.json:25 cwd \".\"",
+          "reason": "검수자가 작업 폴더 전체(초안 답 파일 머리말, log.jsonl)를 읽을 수 있는 곳에서 돎",
+          "fix_directive": "검수자 cwd를 빈 폴더로 하거나 CLAUDE.md에 밝힘"
+        }
+      ],
+      "verdict": "revise"
+    },
+    {
+      "round": 5,
+      "total": 95,
+      "criteria": [
+        {
+          "category": "정확성",
+          "item": "사실/내용 정확성",
+          "score": 2,
+          "max": 5,
+          "comment": "README 확인 상태 표 주소 10개를 다시 열어 모두 확인됨. 그러나 '읽을 수 없는 칸은 사람 확인(6)' 약속이 자부담 열에서 깨져 금액 대조가 거짓 통과(중대)"
+        },
+        {
+          "category": "정확성",
+          "item": "용어·표기 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "팀장/직원, 초안/검수, 통과/고침, 종료 코드 이름이 문서와 코드 사이에서 같음"
+        },
+        {
+          "category": "정확성",
+          "item": "내부 일관성",
+          "score": 4,
+          "max": 5,
+          "comment": "읽을 수 없는 구성 칸이 소계·합계 줄에서 0으로 계산되어 사람 확인(6)이어야 할 표가 거짓 '≠ 위 항목 합 0'과 함께 8로 나옴(경미)"
+        },
+        {
+          "category": "정확성",
+          "item": "오탈자 없음",
+          "score": 4,
+          "max": 5,
+          "comment": "출력 문구 조사 오류 '정부지원사업비을 읽을 수 없음'(경미)"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "논리적 구조",
+          "score": 5,
+          "max": 5,
+          "comment": "조직→순서→기준→규칙→확인→서류 기준→안전→보고→코드 순서"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "요구사항 전부 반영",
+          "score": 5,
+          "max": 5,
+          "comment": "R1~R13 모두 반영"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "자체 완결성",
+          "score": 5,
+          "max": 5,
+          "comment": "설치·로그인·전화 확인·첫 한 바퀴가 문서 안에서 끝남"
+        },
+        {
+          "category": "구조·완결성",
+          "item": "분량 적정",
+          "score": 5,
+          "max": 5,
+          "comment": "CLAUDE.md 118줄, README 148줄"
+        },
+        {
+          "category": "명료성",
+          "item": "문장 명료성",
+          "score": 5,
+          "max": 5,
+          "comment": "짧은 평서문, 명령마다 다음 행동"
+        },
+        {
+          "category": "명료성",
+          "item": "대상 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "맥·윈도우 복사 명령과 예문"
+        },
+        {
+          "category": "명료성",
+          "item": "정보 위계",
+          "score": 5,
+          "max": 5,
+          "comment": "README 맨 위에 현재 상태와 완료 조건"
+        },
+        {
+          "category": "명료성",
+          "item": "예시·근거",
+          "score": 5,
+          "max": 5,
+          "comment": "확인 상태 표의 주소와 인용 문구를 직접 확인"
+        },
+        {
+          "category": "형식·표현",
+          "item": "서식 일관성",
+          "score": 5,
+          "max": 5,
+          "comment": "표·번호·코드 블록 일관"
+        },
+        {
+          "category": "형식·표현",
+          "item": "시각 요소 품질",
+          "score": 5,
+          "max": 5,
+          "comment": "mermaid 조직도와 단계·파일 표"
+        },
+        {
+          "category": "형식·표현",
+          "item": "한국어 어문 규범",
+          "score": 5,
+          "max": 5,
+          "comment": "문서 본문 규범 준수"
+        },
+        {
+          "category": "형식·표현",
+          "item": "매체 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "마크다운·JSON·표준 라이브러리 파이썬"
+        },
+        {
+          "category": "실용성",
+          "item": "즉시 사용 가능성",
+          "score": 5,
+          "max": 5,
+          "comment": "테스트 59개 통과"
+        },
+        {
+          "category": "실용성",
+          "item": "재사용 용이성",
+          "score": 5,
+          "max": 5,
+          "comment": "명부와 fallback만 바꾸면 구성 변경"
+        },
+        {
+          "category": "실용성",
+          "item": "목적 부합",
+          "score": 5,
+          "max": 5,
+          "comment": "세 기준과 금액 점검이 도구와 양식에 들어감"
+        },
+        {
+          "category": "실용성",
+          "item": "맥락 적합성",
+          "score": 5,
+          "max": 5,
+          "comment": "저장소 밖 복사, 자동 승인 끄기, 비밀번호 금지"
+        }
+      ],
+      "deductions": [
+        {
+          "severity": "major",
+          "points": -3,
+          "where": "tools/team.py:917-928",
+          "reason": "자기부담처럼 정부지원이 아닌 구성 열을 읽을 수 없으면 '구성 열 합=합계' 대조를 조용히 건너뛰고 사람 확인도 남기지 않아 거짓 통과. 재현: `| 재료비 | 노트북 | 2,000,000원×10대 | 15,000,000 | 9,000,000(현물) | 20,000,000 |`에 --cap 5000만 → 통과 exit 0",
+          "fix_directive": "모든 구성 열에서 비어 있지 않은 칸을 읽을 수 없으면 needs_human에 올려 6을 내고, '(현물)'·'-' 테스트 추가"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:919-921",
+          "reason": "읽을 수 없는 구성 칸을 0으로 세로 합에 넣어 소계·합계 줄에 지어낸 불일치가 생김",
+          "fix_directive": "그 묶음·표에 읽을 수 없는 구성 칸이 있으면 세로 합 대조를 건너뛰고 사람 확인으로"
+        },
+        {
+          "severity": "minor",
+          "points": -1,
+          "where": "tools/team.py:927",
+          "reason": "'{header[k]}을 읽을 수 없음' 조사 오류",
+          "fix_directive": "'{header[k]} 칸을 읽을 수 없음'"
+        }
+      ],
+      "verdict": "revise"
+    }
+  ],
+  "final_total": 95,
+  "passed": false,
+  "notes": "5회전(품질 게이트 최대)까지 돌려 69 → 84 → 88 → 91 → 95, 마지막 판정 고침이라 미통과. 1~3회전은 팀 규칙(다시 보내기 최대 2번)대로 멈췄고, 사용자가 진행을 허가해 4·5회전을 이어 갔다(작업 기록은 새 실행으로 분리). 직원 연결: 이 클라우드 PC에 코덱스 CLI 0.179.0을 설치하고 로그인·작업 주소(auth.openai.com, chatgpt.com)를 허용한 개인 환경으로 옮겼지만, 사용자 기기 코드 로그인이 만료되어 0/2. 그래서 초안은 팀장(클로드), 검수는 앞 대화를 모르는 새 창(서브에이전트)이 맡았다. 같은 클로드끼리의 검수라 완전히 독립된 검사는 아니다. 5회전 지적(중대 1: 읽을 수 없는 자부담 칸을 조용히 건너뜀, 경미 2)은 회전을 다 쓴 뒤 테스트를 먼저 만들어 고쳤고 재검수는 받지 않았다. 검증: ruff check·format 통과, 단위 테스트 62개 통과, README 확인 상태 표 주소 10개 확인됨(설치 명령 속 주소 2개는 이 환경에서 막혀 공식 README 원문과 글자 대조)."
+}

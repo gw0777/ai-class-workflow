@@ -1,0 +1,56 @@
+{
+  "_설명": "모두의 창업 MVP 계획서 작성팀 명부. 팀장(클로드 코드)은 여기 없는 '최종 담당'이다. tools/team.py가 이 파일을 읽는다.",
+  "workers": {
+    "agy": {
+      "label": "안티그래비티 CLI (제미나이)",
+      "role": "초안 — 긴 자료 읽기·초안 쓰기 (빈 작업 폴더 sandbox/에서만)",
+      "enabled": false,
+      "command": null,
+      "cwd": "sandbox",
+      "todo": "agy --help로 비대화식(한 줄 실행) 옵션을 확인해 사용자에게 보여 주고, 승인받은 뒤 command에 넣고 enabled를 true로. 자동 승인·전체 권한 옵션은 넣지 않는다",
+      "_확인": "명령 이름 agy와 개인·무료 계정이 Gemini CLI에서 Antigravity CLI로 옮겨진 것(2026-06-18)은 google-gemini/gemini-cli 공식 README에서 확인. 비대화식 실행 옵션은 미확인."
+    },
+    "codex": {
+      "label": "코덱스 CLI (ChatGPT)",
+      "role": "검수 — 처음 보는 까다로운 심사위원, 읽기 전용, 통과/고침 한 단어",
+      "enabled": true,
+      "command": [
+        "codex",
+        "exec",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "read-only",
+        "-"
+      ],
+      "cwd": "review_sandbox",
+      "help_command": [
+        "codex",
+        "exec",
+        "--help"
+      ],
+      "help_must_contain": [
+        "--sandbox",
+        "read-only",
+        "--skip-git-repo-check"
+      ],
+      "_확인": "codex exec·표준입력 '-'·--skip-git-repo-check(codex-rs/exec/src/cli.rs), --sandbox(codex-rs/utils/cli/src/shared_options.rs), read-only 값(sandbox_mode_cli_arg.rs) 모두 openai/codex 공식 소스에서 확인. 설치된 버전과 다를 수 있으므로 ping이 도움말로 다시 대조한다. 실행 파일로도 확인: codex-cli 0.179.0의 `codex exec --help`에 --sandbox(read-only)·--skip-git-repo-check·표준입력 안내가 있음(2026-12-23)."
+    }
+  },
+  "fallback": {
+    "_설명": "앞에서부터 부른다. lead = 팀장이 직접(검수라면 앞 대화를 모르는 새 창=서브에이전트에 같은 지시서). 검수 때는 이 작업의 초안 작성자를 자동으로 뺀다.",
+    "draft": [
+      "agy",
+      "codex",
+      "lead"
+    ],
+    "review": [
+      "codex",
+      "agy",
+      "lead"
+    ]
+  },
+  "max_rounds": 3,
+  "timeout_sec": 900,
+  "ping_timeout_sec": 180,
+  "limit_default_hours": 5
+}
