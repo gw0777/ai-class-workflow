@@ -3,6 +3,7 @@
 
 사용: python verify_evidence.py out/T01/01_evidence.csv
 - journal: Crossref에서 DOI를 조회해 제목·연도를 대조하고 철회 여부를 본다.
+  정오표가 등록돼 있으면 메모에 DOI를 남긴다. 인용한 내용에 영향이 있는지는 사람이 확인한다.
   Crossref에 없는 DOI(국내 DOI 등록기관 등)는 doi.org 등록 여부를 확인하고 MANUAL로 남긴다.
 - book:    Open Library에서 ISBN을 조회해 제목을 대조한다(DOI가 있으면 Crossref).
 - official: 규정·법령·고시. 자동 확인하지 않고 MANUAL로 남긴다.
@@ -94,6 +95,12 @@ def is_retracted(msg: dict) -> bool:
     return any(norm(t).startswith(("retracted", "withdrawn")) for t in msg.get("title") or [])
 
 
+def corrections(msg: dict) -> str:
+    """등록된 정오표 DOI. 판정은 바꾸지 않고 메모로만 알린다."""
+    found = {u.get("DOI", "") for u in msg.get("updated-by") or [] if (u.get("type") or "").lower() in {"corrigendum", "erratum", "correction"}}
+    return f". 정오표 있음, 내용 확인 필요: {', '.join(sorted(found))}" if found else ""
+
+
 def check_doi(doi: str, row: dict, fetch) -> tuple[str, str]:
     data = fetch(CROSSREF + quote(doi, safe="/"))
     if data is None:
@@ -112,7 +119,7 @@ def check_doi(doi: str, row: dict, fetch) -> tuple[str, str]:
     year = re.search(r"\d{4}", row.get("year") or "")
     if years and (not year or all(abs(int(year.group()) - y) > 1 for y in years)):
         return "MISMATCH", f"연도 불일치. 등록 연도: {sorted(years)}"
-    return "VERIFIED", f"제목 일치 {best:.2f}"
+    return "VERIFIED", f"제목 일치 {best:.2f}{corrections(msg)}"
 
 
 def check_isbn(isbn: str, row: dict, fetch) -> tuple[str, str]:

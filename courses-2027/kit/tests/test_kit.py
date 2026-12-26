@@ -26,6 +26,11 @@ def test_doi_verified_and_mismatches():
     assert ve.check_row(row, lambda u: None)["check"] == "NOT_FOUND"
 
 
+def test_corrigendum_is_noted():
+    r = ve.check_row(ROW | {"DOI/url": "10.1000/abc"}, lambda u: ref(**{"updated-by": [{"type": "corrigendum", "DOI": "10.1000/fix"}]}))
+    assert r["check"] == "VERIFIED" and "10.1000/fix" in r["note"]
+
+
 def test_non_crossref_doi_and_network_error():
     row = ROW | {"DOI/url": "10.1000/abc"}
     assert ve.check_row(row, lambda u: None if "crossref" in u else {"responseCode": 1})["check"] == "MANUAL"
@@ -78,6 +83,14 @@ def test_lint_catches_leaks_and_bad_sources(course):
     (course / "06_student/a.md").write_text("정답: ③\n담당 a@b.kr\n[S99]", encoding="utf-8")
     err = "\n".join(lint_course.lint(course, 1)[0])
     assert "정답" in err and "이메일" in err and "S99" in err
+
+
+def test_phone_check_ignores_doi_digits(course):
+    page = course / "06_student/a.md"
+    page.write_text("https://doi.org/10.1080/07303084.2019.1568932", encoding="utf-8")
+    assert lint_course.lint(course, 1)[0] == []
+    page.write_text("연락처 010-1234-5678", encoding="utf-8")
+    assert any("휴대전화" in e for e in lint_course.lint(course, 1)[0])
 
 
 def test_lint_rejects_unverified(course):
