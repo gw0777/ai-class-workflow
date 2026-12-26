@@ -17,6 +17,7 @@ import re
 import sys
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import quote
@@ -38,9 +39,9 @@ def http_json(url: str):
     import requests
 
     last = ""
-    for attempt in range(4):
+    for attempt in range(3):
         try:
-            r = requests.get(url, timeout=30, headers={"User-Agent": "evidence-check/1.0"})
+            r = requests.get(url, timeout=15, headers={"User-Agent": "evidence-check/1.0"})
         except requests.RequestException as e:
             last = type(e).__name__
         else:
@@ -49,7 +50,8 @@ def http_json(url: str):
             if r.status_code == 200:
                 return r.json()
             last = f"HTTP {r.status_code}"
-        time.sleep(2**attempt)
+        if attempt < 2:  # 429는 여러 세션이 함께 쓸 때 나온다: 더 오래 쉰다
+            time.sleep(8 if last == "HTTP 429" else 1 + attempt)
     raise NetworkError(last)
 
 
@@ -114,7 +116,10 @@ def check_doi(doi: str, row: dict, fetch) -> tuple[str, str]:
 
 
 def check_isbn(isbn: str, row: dict, fetch) -> tuple[str, str]:
-    info = fetch(BOOKS + isbn + ".json")
+    try:
+        info = fetch(BOOKS + isbn + ".json")
+    except NetworkError as e:
+        return "MANUAL", f"Open Library 통신 실패({e}): 출판사·도서관 목록으로 사람이 확인"
     if not info:
         return "MANUAL", "Open Library에 없음: 출판사·도서관 목록으로 사람이 확인"
     best = max(similarity(row.get("title", ""), t) for t in (info.get("title", ""), f"{info.get('title', '')} {info.get('subtitle', '')}"))
@@ -150,7 +155,8 @@ def main(argv: list[str]) -> int:
     path = Path(argv[0])
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    results = [check_row(r) for r in rows]
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(check_row, rows))
     out = path.with_name("evidence_check.json")
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for r in results:
