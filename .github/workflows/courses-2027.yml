@@ -1,0 +1,21 @@
+name: courses-2027 kit
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["courses-2027/**", ".github/workflows/courses-2027.yml"]
+  pull_request:
+    paths: ["courses-2027/**", ".github/workflows/courses-2027.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install python-pptx requests pytest pillow
+      - run: python -m pytest -q courses-2027/kit/tests
+      - name: 산출물이 공개 저장소에 들어오지 않았는지 확인
+        run: test -z "$(git ls-files courses-2027/out)"
