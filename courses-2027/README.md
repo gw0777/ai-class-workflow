@@ -10,12 +10,14 @@
 | [`kit/verify_evidence.py`](./kit/verify_evidence.py) | 문헌이 실재하는지 Crossref·doi.org·Open Library로 확인하고 제목, 연도, 철회 여부 대조 |
 | [`kit/lint_course.py`](./kit/lint_course.py) | 인용 연결, 학생용 정답 노출, 개인정보, 빠진 파일 검사 |
 | [`kit/build_deck.py`](./kit/build_deck.py) | JSON 하나로 편집 가능한 PPTX와 미리캔버스 원고 생성. 글이 넘치면 오류로 멈춤 |
+| [`kit/build_pro_deck.py`](./kit/build_pro_deck.py) | 같은 JSON으로 보치아 코트 디자인의 발표용 PPTX 생성. 과목마다 색만 다르고 배치는 같음 |
 
 ```bash
 pip install python-pptx requests
 python courses-2027/kit/verify_evidence.py courses-2027/out/T01/01_evidence.csv
 python courses-2027/kit/lint_course.py courses-2027/out/T01 --weeks 3
 python courses-2027/kit/build_deck.py courses-2027/out/T01/07_slides/W01.json
+python courses-2027/kit/build_pro_deck.py courses-2027/out/T01/07_slides/W01.json --theme T01 -o courses-2027/out/T01/07_slides/W01_pro.pptx
 python -m pytest -q courses-2027/kit/tests
 ```
 

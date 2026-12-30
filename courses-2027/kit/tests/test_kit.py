@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_deck  # noqa: E402
+import build_pro_deck as pro  # noqa: E402
 import lint_course  # noqa: E402
 import verify_evidence as ve  # noqa: E402
 
@@ -129,3 +130,50 @@ def test_deck_all_layouts(tmp_path):
 def test_deck_overflow_is_error(tmp_path):
     with pytest.raises(build_deck.DeckError):
         build_deck.build(deck(tmp_path, [{"title": "제목", "notes": "n", "bullets": ["긴 문장입니다 " * 60] * 5}]))
+
+
+def contrast(a, b):
+    def lum(h):
+        v = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        r, g, bl = (c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in v)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@pytest.mark.parametrize("name", sorted(pro.THEMES))
+def test_pro_theme_contrast(name):
+    dark, _, light = pro.THEMES[name]
+    for fg, bg in ((pro.WHITE, dark), (dark, light), (pro.INK, light)):
+        assert contrast(fg, bg) >= 7
+
+
+@pytest.mark.parametrize("name", sorted(pro.THEMES))
+def test_pro_master_builds_every_layout(tmp_path, name):
+    from pptx import Presentation
+
+    spec = pro.master_spec()
+    prs = Presentation(pro.build(spec, name, "맑은 고딕", tmp_path / "m.pptx"))
+    assert len(prs.slides) == len(spec["slides"]) + 1
+    assert all(s.shapes.title.text_frame.text for s in prs.slides)
+    for s in prs.slides:
+        for sh in s.shapes:
+            assert sh.left >= 0 and sh.top >= 0
+            assert sh.left + sh.width <= prs.slide_width and sh.top + sh.height <= prs.slide_height
+
+
+def test_pro_notes_can_be_left_out(tmp_path):
+    from pptx import Presentation
+
+    src = deck(tmp_path, [{"title": "제목", "notes": "비공개 교수 원고", "bullets": ["가", "나"]}])
+    for flag, kept in (([], True), (["--no-notes"], False)):
+        out = tmp_path / "o.pptx"
+        pro.main([str(src), "--theme", "T01", "-o", str(out), *flag])
+        assert Presentation(out).slides[1].has_notes_slide is kept
+
+
+def test_pro_overflow_is_error(tmp_path):
+    d = json.loads(deck(tmp_path, [{"title": "제목", "notes": "n", "bullets": ["긴 문장입니다 " * 60] * 5}]).read_text(encoding="utf-8"))
+    with pytest.raises(pro.DeckError):
+        pro.build(d, "T01", "맑은 고딕", tmp_path / "o.pptx")
