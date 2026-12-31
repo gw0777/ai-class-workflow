@@ -177,3 +177,26 @@ def test_pro_overflow_is_error(tmp_path):
     d = json.loads(deck(tmp_path, [{"title": "제목", "notes": "n", "bullets": ["긴 문장입니다 " * 60] * 5}]).read_text(encoding="utf-8"))
     with pytest.raises(pro.DeckError):
         pro.build(d, "T01", "맑은 고딕", tmp_path / "o.pptx")
+
+
+def test_pro_quiz_answer_only_in_notes(tmp_path):
+    from pptx import Presentation
+
+    s = {"title": "확인", "notes": "n", "pro": "quiz", "quiz": {"q": "물음", "options": ["가", "나"]}}
+    d = json.loads(deck(tmp_path, [s | {"answer": "비밀 정답"}]).read_text(encoding="utf-8"))
+    page = Presentation(pro.build(d, "T01", "맑은 고딕", tmp_path / "a.pptx")).slides[1]
+    assert not any("비밀 정답" in sh.text_frame.text for sh in page.shapes if sh.has_text_frame)
+    assert "비밀 정답" in page.notes_slide.notes_text_frame.text
+    assert not Presentation(pro.build(d, "T01", "맑은 고딕", tmp_path / "b.pptx", notes=False)).slides[1].has_notes_slide
+    d["slides"] = [s]
+    with pytest.raises(pro.DeckError):
+        pro.build(d, "T01", "맑은 고딕", tmp_path / "c.pptx")
+
+
+def test_pro_chart_rejects_bad_ranges(tmp_path):
+    bad = [{"pro": "bars", "bars": {"items": [["가", 120, "120"]], "max": 100}},
+           {"pro": "forest", "forest": {"items": [["가", 0.5, 0.6, 0.8]], "min": 0, "max": 1}}]
+    for b in bad:
+        d = json.loads(deck(tmp_path, [{"title": "그래프", "notes": "n"} | b]).read_text(encoding="utf-8"))
+        with pytest.raises(pro.DeckError):
+            pro.build(d, "T01", "맑은 고딕", tmp_path / "o.pptx")
