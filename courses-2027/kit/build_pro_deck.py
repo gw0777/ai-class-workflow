@@ -153,9 +153,9 @@ class Page:
         self.text(course, X0, 0.45, 6.5, 0.32, 15, sub, True)
         self.text(title, X0, 0.84, 11.0, 0.85, 34, fg, True, L, M, box=self.s.shapes.title)
         self.jack(12.12, 0.82, dark=dark)
-        self.foot(n, sources, dark)
+        self.foot(n, sources, dark, source_label)
 
-    def foot(self, n, sources=None, dark=False):
+    def foot(self, n, sources=None, dark=False, source_label="근거"):
         c = self.m if dark else GRAY
         if sources:
             self.text(f"{source_label} " + ", ".join(sources), X0, 6.88, 9.5, 0.32, 14, c)

@@ -200,3 +200,15 @@ def test_pro_chart_rejects_bad_ranges(tmp_path):
         d = json.loads(deck(tmp_path, [{"title": "그래프", "notes": "n"} | b]).read_text(encoding="utf-8"))
         with pytest.raises(pro.DeckError):
             pro.build(d, "T01", "맑은 고딕", tmp_path / "o.pptx")
+
+
+def test_pro_source_label_shown_with_sources(tmp_path):
+    from pptx import Presentation
+
+    a = {"title": "가", "layout": "bullets", "notes": "n", "bullets": ["하나", "둘"], "sources": ["S01"]}
+    b = a | {"title": "나", "sources": ["S02"], "source_label": "수업용 정리 · 참고"}
+    d = json.loads(deck(tmp_path, [a, b]).read_text(encoding="utf-8"))
+    pages = Presentation(pro.build(d, "T01", "맑은 고딕", tmp_path / "a.pptx")).slides
+    texts = [[sh.text_frame.text for sh in p.shapes if sh.has_text_frame] for p in pages]
+    assert "근거 S01" in texts[1]
+    assert "수업용 정리 · 참고 S02" in texts[2]
