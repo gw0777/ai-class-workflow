@@ -11,7 +11,15 @@ layout은 build_deck.py의 여섯 가지에 다음을 더 받는다. 원고에 "
   goals(목표 3개)  columns(순서가 없는 3~4칸, steps를 읽음)  cards(항목 4개)  closing(마무리)
   panels(그림 4장) {"panels": [{"image", "alt", "text"}]}  venn {"venn": [왼쪽, 겹침, 오른쪽, 아래 문장]}
   observe {"observe": {"left": {"head","items"}, "right": {...}}}
-본문은 24pt 이상이다. 칸을 넘칠 양이면 글자를 줄이지 않고 오류로 알린다.
+  quiz {"quiz": {"q", "options" 또는 "parts", "ask"}} 확인 문제. "answer"가 있어야 하며 발표자 노트에만 들어간다
+  case {"case": 글, "ask": 물음}   ladder {"steps": ["머리말: 글" 3~4개]} 오른쪽으로 갈수록 높아지는 계단
+  bars {"bars": {"items": [[이름, 값, 표시]], "max", "note"}}   가로 막대
+  forest {"forest": {"items": [[이름, 추정값, 아래, 위]], "min", "max", "zero", "left", "right", "note"}} 효과크기와 신뢰구간
+  model {"model": {"nodes": [글 3개], "center": 글}, "bullets": [...]}   세 요소가 만나는 이론 그림
+  matrix {"matrix": {"cols": [2개], "rows": [2개], "cells": [[글, 글], [글, 글]]}}   refs {"refs": [서지]} 18pt
+논문을 참고해 수업용으로 만든 쪽은 "source_label": "수업용 정리 · 참고"로 아래쪽 "근거"를 바꾼다.
+모든 쪽에 "level": 1~5를 적으면 오른쪽 위에 학습 단계(LEVELS)를 보인다.
+본문은 24pt 이상이다(참고문헌만 18pt). 칸을 넘칠 양이면 글자를 줄이지 않고 오류로 알린다.
 """
 from __future__ import annotations
 
@@ -41,6 +49,7 @@ THEMES = {
     "T05": ("8A3216", "EBB7A2", "FBEDE7"),
 }
 MASTER_THEME = "T02"
+LEVELS = ("개념 이해", "이론 설명", "근거 분석", "사례 적용", "판단·설계")
 INK, GRAY, LINE, MIST, WHITE, BALL = "17211F", "56625F", "D5DBDA", "F3F5F5", "FFFFFF", "FFC83D"
 L, C, T, M = PP_ALIGN.LEFT, PP_ALIGN.CENTER, MSO_ANCHOR.TOP, MSO_ANCHOR.MIDDLE
 X0, X1, Y0, Y1 = 0.7, 12.63, 1.95, 6.65  # 본문 영역(인치)
@@ -100,9 +109,9 @@ class Page:
         c = self.s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, *(Inches(v) for v in (x1, y1, x2, y2)))
         flat(c)
         c.line.color.rgb, c.line.width = rgb(color), Pt(lw)
-        if arrow:
-            ln = c.line._get_or_add_ln()
-            ln.append(ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"}))
+        if arrow:  # 미리캔버스는 선 끝의 화살촉을 그리지 않아 도형으로 둔다(가로 화살표만 쓴다)
+            k = 0.1 + lw * 0.04
+            self.shape(MSO_SHAPE.CHEVRON, x2 - k, y2 - k, k * 1.3, k * 2, color)
         return c
 
     def text(self, text, x, y, w, h, pt, color=INK, bold=False, align=L, anchor=T, box=None):
@@ -133,17 +142,23 @@ class Page:
         self.ball(cx + 0.36 * k, cy - 0.17 * k, 0.34 * k, BALL)
         self.ball(cx + 0.33 * k, cy + 0.22 * k, 0.34 * k, self.m if dark else self.p)
 
-    def head(self, course, title, n, sources=None, dark=False):
+    def head(self, course, title, n, sources=None, dark=False, level=None, source_label="근거"):
         fg, sub = (WHITE, self.m) if dark else (INK, self.p)
-        self.text(course, X0, 0.45, 9.5, 0.32, 15, sub, True)
+        if level:
+            if level not in range(1, len(LEVELS) + 1):
+                raise DeckError(f"{self.where}: level은 1~{len(LEVELS)}")
+            for i in range(len(LEVELS)):
+                self.ball(10.0 + i * 0.27, 0.61, 0.18, sub if i < level else None, sub, 1.5)
+            self.text(f"{level}단계 {LEVELS[level - 1]}", 7.3, 0.45, 2.5, 0.32, 15, sub, True, PP_ALIGN.RIGHT)
+        self.text(course, X0, 0.45, 6.5, 0.32, 15, sub, True)
         self.text(title, X0, 0.84, 11.0, 0.85, 34, fg, True, L, M, box=self.s.shapes.title)
         self.jack(12.12, 0.82, dark=dark)
-        self.foot(n, sources, dark)
+        self.foot(n, sources, dark, source_label)
 
-    def foot(self, n, sources=None, dark=False):
+    def foot(self, n, sources=None, dark=False, source_label="근거"):
         c = self.m if dark else GRAY
         if sources:
-            self.text("근거 " + ", ".join(sources), X0, 6.88, 9.5, 0.32, 14, c)
+            self.text(f"{source_label} " + ", ".join(sources), X0, 6.88, 9.5, 0.32, 14, c)
         self.text(n, 11.63, 6.88, 1.0, 0.32, 14, c, align=PP_ALIGN.RIGHT)
 
     def court(self, x, y, w, h, color):
@@ -438,6 +453,139 @@ def panels(p, items, images):
         p.text(body, x + 0.2, y + hh + 0.05, w - 0.3, Y1 - y - hh - 0.08, 24)
 
 
+def quiz(p, q):
+    """확인 문제. 물음과 고를 것(또는 나눠 답할 것)만 보인다."""
+    opts, numbered = q.get("options") or q.get("parts") or [], not q.get("options")
+    w = BW - 0.8
+    qh = lines_needed(q["q"], Inches(w), 26) * 26 * 1.22 / 72 if "\n" not in q["q"] else sum(
+        lines_needed(x, Inches(w), 26) for x in q["q"].split("\n")) * 26 * 1.22 / 72
+    qh += 0.45
+    p.card(X0, Y0, BW, qh, p.t)
+    p.text(q["q"], X0 + 0.4, Y0 + 0.1, w, qh - 0.2, 26, INK, True, L, M)
+    ah = 0.72 if q.get("ask") else 0
+    y = Y0 + qh + 0.18
+    room = Y1 - y - (ah + 0.14 if ah else 0)
+    if opts:
+        hs = [lines_needed(o, Inches(BW - 1.5), 24) * 24 * 1.22 / 72 + 0.16 for o in opts]
+        gap = (room - sum(hs)) / len(opts)
+        if gap < 0.04:
+            raise DeckError(f"{p.where}: 확인 문제가 넘침. 보기나 물음을 줄이세요")
+        gap = min(gap, 0.4)
+        for i, (o, h) in enumerate(zip(opts, hs)):
+            p.number(i + 1 if numbered else "가나다라마"[i], X0 + 0.55, y + (h + gap) / 2, 0.58)
+            p.text(o, X0 + 1.15, y + gap / 2, BW - 1.5, h, 24, INK, False, L, M)
+            y += h + gap
+    if ah:
+        p.card(X0, Y1 - ah, BW, ah, p.p)
+        p.text(q["ask"], X0 + 0.4, Y1 - ah, BW - 0.8, ah, 24, WHITE, True, L, M)
+
+
+def case(p, body, ask):
+    ah = lines_needed(ask, Inches(BW - 0.8), 26) * 26 * 1.22 / 72 + 0.4
+    h = BH - ah - 0.2
+    p.card(X0, Y0, BW, h, p.t)
+    pt = fit([body], BW - 0.9, h / 0.78, (28, 26, 24))
+    p.text(body, X0 + 0.45, Y0 + 0.15, BW - 0.9, h - 0.3, pt, INK, False, L, M)
+    p.card(X0, Y1 - ah, BW, ah, p.p)
+    p.text(ask, X0 + 0.45, Y1 - ah, BW - 0.9, ah, 26, WHITE, True, L, M)
+
+
+def ladder(p, items):
+    n, gap = len(items), 0.2
+    w = (BW - gap * (n - 1)) / n
+    for i, (hd, body) in enumerate(split_all(items)):
+        h = BH - (n - 1 - i) * 0.62
+        x, y = X0 + i * (w + gap), Y1 - h
+        p.card(x, y, w, h, p.t)
+        s = p.card(x, y, w, 0.72, p.p)
+        p.text(f"{i + 1}. {hd}" if hd else i + 1, x, y, w, 0.72, 24, WHITE, True, C, M, box=s)
+        p.text(body, x + 0.25, y + 0.95, w - 0.45, h - 1.05, 24)
+
+
+def chart_note(p, note):
+    if note:
+        p.text(note, X0, Y1 - 0.85, BW, 0.85, 24, p.p, True, L, M)
+    return BH - (1.0 if note else 0)
+
+
+def bars(p, d):
+    items, top = d["items"], float(d["max"])
+    room = chart_note(p, d.get("note"))
+    step, bx, bw = room / len(items), X0 + 3.9, BW - 3.9 - 1.9
+    p.seg(bx, Y0, bx, Y0 + room, GRAY, 1.5)
+    for i, (name, v, shown) in enumerate(items):
+        if not 0 <= v <= top:
+            raise DeckError(f"{p.where}: 막대 값이 0~max 밖: {name}")
+        y, h = Y0 + i * step, min(0.72, step * 0.62)
+        p.text(name, X0, y, 3.7, step, 24, INK, False, L, M)
+        if v:
+            p.shape(MSO_SHAPE.RECTANGLE, bx, y + (step - h) / 2, bw * v / top, h, p.p if i % 2 == 0 else p.m)
+        p.text(shown, bx + bw * v / top + 0.15, y, 1.75, step, 24, p.p, True, L, M)
+
+
+def forest(p, d):
+    """효과크기(점)와 신뢰구간(선). 가운데 세로선은 차이가 없는 값이다."""
+    items, lo, hi, zero = d["items"], float(d["min"]), float(d["max"]), float(d.get("zero", 0))
+    room = chart_note(p, d.get("note")) - 0.62
+    bx, bw = X0 + 3.5, BW - 3.5 - 3.0
+    at = lambda v: bx + bw * (v - lo) / (hi - lo)
+    p.seg(at(zero), Y0, at(zero), Y0 + room, GRAY, 2)
+    step = room / len(items)
+    for i, (name, est, a, b) in enumerate(items):
+        if not lo <= a <= est <= b <= hi:
+            raise DeckError(f"{p.where}: 구간이 min~max 밖이거나 순서가 틀림: {name}")
+        y = Y0 + i * step
+        p.text(name, X0, y, 3.4, step, 24, INK, False, L, M)
+        cy = y + step / 2
+        p.seg(at(a), cy, at(b), cy, p.p, 4)
+        p.ball(at(est), cy, 0.28, p.p)
+        p.text(f"{est:g} ({a:g}~{b:g})", X1 - 2.8, y, 2.8, step, 24, p.p, True, L, M)
+    y = Y0 + room + 0.06
+    p.text(d.get("left") or " ", bx, y, max(0.5, at(zero) - bx - 0.15), 0.45, 18, GRAY, False, PP_ALIGN.RIGHT, M)
+    p.text(d.get("right") or " ", at(zero) + 0.15, y, X1 - at(zero) - 0.15, 0.45, 18, GRAY, False, L, M)
+
+
+def model(p, d, items):
+    pts = ((X0 + 2.85, Y0 + 0.95), (X0 + 1.0, Y1 - 0.95), (X0 + 4.7, Y1 - 0.95))
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        p.seg(*pts[a], *pts[b], p.m, 5)
+    for (x, y), t in zip(pts, d["nodes"]):
+        p.ball(x, y, 1.9, p.p)
+        p.text(t, x - 0.8, y - 0.8, 1.6, 1.6, 22, WHITE, True, C, M)
+    s = p.card(X0 + 1.9, Y0 + 2.12, 1.9, 0.98, BALL)
+    p.text(d["center"], X0 + 1.9, Y0 + 2.12, 1.9, 0.98, 22, INK, True, C, M, box=s)
+    side_list(p, items)
+
+
+def matrix(p, d):
+    lw, th, g = 2.3, 0.7, 0.16
+    w, h = (BW - lw - 2 * g) / 2, (BH - th - 2 * g) / 2
+    pt = fit([c for r in d["cells"] for c in r], w - 0.5, h, (28, 26, 24))
+    for j, t in enumerate(d["cols"]):
+        x = X0 + lw + g + j * (w + g)
+        s = p.card(x, Y0, w, th, p.p)
+        p.text(t, x, Y0, w, th, 24, WHITE, True, C, M, box=s)
+    for i, t in enumerate(d["rows"]):
+        y = Y0 + th + g + i * (h + g)
+        s = p.card(X0, y, lw, h, p.p)
+        p.text(t, X0, y, lw, h, 24, WHITE, True, C, M, box=s)
+        for j, c in enumerate(d["cells"][i]):
+            x = X0 + lw + g + j * (w + g)
+            p.card(x, y, w, h, p.t)
+            p.text(c, x + 0.25, y + 0.08, w - 0.5, h - 0.16, pt, INK, False, L, M)
+
+
+def refs(p, items):
+    hs = [lines_needed(r, Inches(BW), 18) * 18 * 1.22 / 72 + 0.04 for r in items]
+    gap = min(0.3, (BH - sum(hs)) / len(items))
+    if gap < 0.06:
+        raise DeckError(f"{p.where}: 참고문헌이 넘침. 쪽을 나누세요")
+    y = Y0
+    for r, h in zip(items, hs):
+        p.text(r, X0, y, BW, h, 18)
+        y += h + gap
+
+
 def cover(prs, theme, font, d):
     p = Page(prs, theme, font, "표지", theme[0])
     p.text(d["course"], 0.9, 1.0, 7.9, 0.5, 22, p.m, True)
@@ -473,12 +621,18 @@ def build(d, theme, font, out, images=Path("."), notes=True):
     cover(prs, th, font, d)
     total = len(d["slides"]) + 1
     for n, s in enumerate(d["slides"], 2):
+        notes_text = s.get("notes") or ""
+        if s.get("pro") == "quiz" and not (s.get("answer") or "").strip():
+            raise DeckError(f"슬라이드 {n}: 확인 문제에는 answer(정답·채점 기준, 노트에만 들어감)가 필요")
+        if s.get("answer"):
+            notes_text += "\n\n[정답과 채점 기준: 교수용]\n" + s["answer"]
         if not s.get("title") or not (s.get("notes") or "").strip():
             raise DeckError(f"슬라이드 {n}: title과 notes(교수 원고)가 필요")
         k = kind_of(s, n == total)
         dark = k in ("big", "closing")
         p = Page(prs, th, font, f"슬라이드 {n}", th[0] if dark else WHITE)
-        p.head(d.get("label") or d["course"], s["title"], n, s.get("sources"), dark)
+        p.head(d.get("label") or d["course"], s["title"], n, s.get("sources"), dark, s.get("level"),
+               s.get("source_label") or "근거")
         if k == "big":
             p.text(s["text"], X0 + 0.4, Y0 + 0.2, BW - 2.6, BH - 0.4, 44, WHITE, True, L, M)
             p.ball(11.75, 5.55, 0.9, WHITE)
@@ -502,12 +656,28 @@ def build(d, theme, font, out, images=Path("."), notes=True):
             panels(p, s["panels"], images)
         elif k == "observe":
             observe(p, s["observe"])
+        elif k == "quiz":
+            quiz(p, s["quiz"])
+        elif k == "case":
+            case(p, s["case"], s["ask"])
+        elif k == "ladder":
+            ladder(p, s["steps"])
+        elif k == "bars":
+            bars(p, s["bars"])
+        elif k == "forest":
+            forest(p, s["forest"])
+        elif k == "model":
+            model(p, s["model"], s["bullets"])
+        elif k == "matrix":
+            matrix(p, s["matrix"])
+        elif k == "refs":
+            refs(p, s["refs"])
         elif k == "image":
             picture(p, images / s["image"], s.get("alt"), s.get("bullets"))
         else:
             raise DeckError(f"슬라이드 {n}: 모르는 layout {k}")
         if notes:
-            p.s.notes_slide.notes_text_frame.text = s["notes"]
+            p.s.notes_slide.notes_text_frame.text = notes_text
     prs.save(out)
     return out
 
@@ -533,6 +703,15 @@ def master_spec():
          {"title": "겹치는 두 원", "pro": "venn", "venn": ["왼쪽\n개념", "겹치는\n개념", "오른쪽\n개념", "그림을 한 줄로 요약합니다"], "bullets": it(3)},
          {"title": "본 것에서 생각한 것으로", "pro": "observe", "observe": {"left": side(3, "본 것"), "right": side(3, "생각한 것")}},
          {"title": "그림 네 장", "pro": "panels", "panels": [{"image": BLANK, "alt": "그림 자리", "text": "그림 제목\n설명을 씁니다"}] * 4},
+         {"title": "확인 문제: 고르기", "pro": "quiz", "level": 1, "answer": "견본", "quiz": {"q": "물음을 한 문장으로 씁니다", "options": it(4, "보기를 씁니다"), "ask": "고른 까닭을 한 문장으로 씁니다"}},
+         {"title": "확인 문제: 나눠 쓰기", "pro": "quiz", "level": 5, "answer": "견본", "quiz": {"q": "상황과 물음을 씁니다", "parts": it(3, "나눠 답할 것을 씁니다")}},
+         {"title": "사례 읽기", "pro": "case", "level": 4, "case": "가상 사례를 세 문장 안팎으로 씁니다", "ask": "사례에 대한 물음을 씁니다"},
+         {"title": "올라가는 단계", "pro": "ladder", "steps": [f"단계: {t}" for t in it(4, "할 수 있는 일을 씁니다")]},
+         {"title": "값 비교하기", "pro": "bars", "level": 3, "bars": {"items": [["항목 1", 60, "60%"], ["항목 2", 40, "40%"], ["항목 3", 25, "25%"]], "max": 100, "note": "그래프에서 읽을 한 가지를 씁니다"}},
+         {"title": "효과크기 읽기", "pro": "forest", "level": 3, "forest": {"items": [["결과 1", 0.5, 0.2, 0.8], ["결과 2", 0.1, -0.2, 0.4]], "min": -0.5, "max": 1, "left": "비교 쪽이 큼", "right": "실험 쪽이 큼", "note": "구간이 0을 지나는지 봅니다"}},
+         {"title": "세 요소의 만남", "pro": "model", "level": 2, "model": {"nodes": ["요소 1", "요소 2", "요소 3"], "center": "결과"}, "bullets": it(3)},
+         {"title": "두 기준으로 나누기", "pro": "matrix", "level": 3, "matrix": {"cols": ["열 1", "열 2"], "rows": ["행 1", "행 2"], "cells": [it(2, "내용을 씁니다"), it(2, "내용을 씁니다")]}},
+         {"title": "참고문헌", "pro": "refs", "refs": it(4, "[S00] 저자 (연도). 제목. 학술지, 권(호), 쪽. DOI")},
          {"title": "마무리 3개", "pro": "closing", "bullets": it(3)},
          {"title": "마무리 4개", "pro": "closing", "bullets": it(4)}]
     for x in s:
