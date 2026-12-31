@@ -17,6 +17,7 @@ layout은 build_deck.py의 여섯 가지에 다음을 더 받는다. 원고에 "
   forest {"forest": {"items": [[이름, 추정값, 아래, 위]], "min", "max", "zero", "left", "right", "note"}} 효과크기와 신뢰구간
   model {"model": {"nodes": [글 3개], "center": 글}, "bullets": [...]}   세 요소가 만나는 이론 그림
   matrix {"matrix": {"cols": [2개], "rows": [2개], "cells": [[글, 글], [글, 글]]}}   refs {"refs": [서지]} 18pt
+논문을 참고해 수업용으로 만든 쪽은 "source_label": "수업용 정리 · 참고"로 아래쪽 "근거"를 바꾼다.
 모든 쪽에 "level": 1~5를 적으면 오른쪽 위에 학습 단계(LEVELS)를 보인다.
 본문은 24pt 이상이다(참고문헌만 18pt). 칸을 넘칠 양이면 글자를 줄이지 않고 오류로 알린다.
 """
@@ -141,7 +142,7 @@ class Page:
         self.ball(cx + 0.36 * k, cy - 0.17 * k, 0.34 * k, BALL)
         self.ball(cx + 0.33 * k, cy + 0.22 * k, 0.34 * k, self.m if dark else self.p)
 
-    def head(self, course, title, n, sources=None, dark=False, level=None):
+    def head(self, course, title, n, sources=None, dark=False, level=None, source_label="근거"):
         fg, sub = (WHITE, self.m) if dark else (INK, self.p)
         if level:
             if level not in range(1, len(LEVELS) + 1):
@@ -157,7 +158,7 @@ class Page:
     def foot(self, n, sources=None, dark=False):
         c = self.m if dark else GRAY
         if sources:
-            self.text("근거 " + ", ".join(sources), X0, 6.88, 9.5, 0.32, 14, c)
+            self.text(f"{source_label} " + ", ".join(sources), X0, 6.88, 9.5, 0.32, 14, c)
         self.text(n, 11.63, 6.88, 1.0, 0.32, 14, c, align=PP_ALIGN.RIGHT)
 
     def court(self, x, y, w, h, color):
@@ -630,7 +631,8 @@ def build(d, theme, font, out, images=Path("."), notes=True):
         k = kind_of(s, n == total)
         dark = k in ("big", "closing")
         p = Page(prs, th, font, f"슬라이드 {n}", th[0] if dark else WHITE)
-        p.head(d.get("label") or d["course"], s["title"], n, s.get("sources"), dark, s.get("level"))
+        p.head(d.get("label") or d["course"], s["title"], n, s.get("sources"), dark, s.get("level"),
+               s.get("source_label") or "근거")
         if k == "big":
             p.text(s["text"], X0 + 0.4, Y0 + 0.2, BW - 2.6, BH - 0.4, 44, WHITE, True, L, M)
             p.ball(11.75, 5.55, 0.9, WHITE)
